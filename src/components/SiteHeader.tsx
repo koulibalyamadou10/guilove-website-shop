@@ -44,7 +44,8 @@ export function SiteHeader() {
           {user && (
             <>
               {staff && <Link to="/admin" className="px-2 text-sm text-accent hover:text-foreground">Admin</Link>}
-              <Link to="/mes-cadeaux" className="px-2 text-sm text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground" }}>My Gifts</Link>
+              <Link to="/mes-cadeaux" className="hidden px-2 text-sm text-muted-foreground hover:text-foreground sm:block" activeProps={{ className: "text-foreground" }}>My Gifts</Link>
+              <Link to="/profil" className="px-2 text-sm text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground" }}>Mon profil</Link>
               <Link to="/notifications" aria-label={`Notifications, ${unread} non lue(s)`} className="relative grid h-9 w-9 place-items-center rounded-full hover:bg-secondary">
                 <Bell className="h-5 w-5" />
                 {unread > 0 && <span data-testid="unread-count" className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{unread}</span>}
