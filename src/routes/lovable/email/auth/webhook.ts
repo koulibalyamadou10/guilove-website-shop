@@ -1,11 +1,8 @@
 import * as React from 'react'
 import { createAuthEmailHandler } from '@lovable.dev/email-js'
 import { createFileRoute } from '@tanstack/react-router'
-import { SignupEmail } from '@/lib/email-templates/signup'
+import { CodeEmail } from '@/lib/email-templates/code-email'
 import { InviteEmail } from '@/lib/email-templates/invite'
-import { MagicLinkEmail } from '@/lib/email-templates/magic-link'
-import { RecoveryEmail } from '@/lib/email-templates/recovery'
-import { EmailChangeEmail } from '@/lib/email-templates/email-change'
 import { ReauthenticationEmail } from '@/lib/email-templates/reauthentication'
 
 // Configuration
@@ -28,17 +25,16 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
           sendUrl: process.env['LOVABLE_SEND_URL'],
           emails: {
             signup: {
-              subject: 'Confirm your email',
+              subject: 'Votre code de vérification GuiLove.shop',
               render: (data) =>
-                React.createElement(SignupEmail, {
-                  siteName: SITE_NAME,
-                  siteUrl: SITE_URL,
-                  recipient: data.email,
-                  confirmationUrl: data.url,
+                React.createElement(CodeEmail, {
+                  title: 'Vérifiez votre adresse e-mail',
+                  intro: 'Bienvenue sur GuiLove.shop ! Saisissez ce code pour vérifier votre adresse et activer votre compte :',
+                  token: data.token ?? '',
                 }),
             },
             invite: {
-              subject: "You've been invited",
+              subject: "Vous êtes invité sur GuiLove.shop",
               render: (data) =>
                 React.createElement(InviteEmail, {
                   siteName: SITE_NAME,
@@ -47,30 +43,30 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
                 }),
             },
             magiclink: {
-              subject: 'Your login link',
+              subject: 'Votre code de connexion GuiLove.shop',
               render: (data) =>
-                React.createElement(MagicLinkEmail, {
-                  siteName: SITE_NAME,
-                  confirmationUrl: data.url,
+                React.createElement(CodeEmail, {
+                  title: 'Votre code de connexion',
+                  intro: 'Voici votre code de connexion :',
+                  token: data.token ?? '',
                 }),
             },
             recovery: {
-              subject: 'Reset your password',
+              subject: 'Réinitialisation de votre mot de passe',
               render: (data) =>
-                React.createElement(RecoveryEmail, {
-                  siteName: SITE_NAME,
-                  confirmationUrl: data.url,
+                React.createElement(CodeEmail, {
+                  title: 'Mot de passe oublié',
+                  intro: 'Saisissez ce code sur GuiLove.shop pour choisir un nouveau mot de passe :',
+                  token: data.token ?? '',
                 }),
             },
             email_change: {
-              subject: 'Confirm your new email',
+              subject: 'Confirmez votre nouvelle adresse e-mail',
               render: (data) =>
-                React.createElement(EmailChangeEmail, {
-                  siteName: SITE_NAME,
-                  oldEmail: data.old_email ?? '',
-                  email: data.email,
-                  newEmail: data.new_email ?? '',
-                  confirmationUrl: data.url,
+                React.createElement(CodeEmail, {
+                  title: 'Changement d’adresse e-mail',
+                  intro: `Une demande de changement d’adresse a été faite pour votre compte GuiLove.shop (${data.old_email ?? data.email} → ${data.new_email ?? ''}). Saisissez ce code dans Mon profil :`,
+                  token: (data.email === data.new_email ? data.new_token : data.token) ?? data.token ?? data.new_token ?? '',
                 }),
             },
             reauthentication: {
