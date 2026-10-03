@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Minus, Plus, Trash2, CheckCircle2 } from "lucide-react";
+import { Minus, Plus, Trash2, CheckCircle2, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductVisual } from "@/components/ProductCard";
@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { available, categoriesQuery, productsQuery, useLiveStock } from "@/lib/catalog";
 import { useCart, MAX_ITEMS } from "@/lib/cart";
 import { formatGNF } from "@/lib/format";
+import { haptic } from "@/lib/haptics";
+import { ConfirmSheet } from "@/components/ConfirmSheet";
 
 export const Route = createFileRoute("/panier")({
   head: () => ({
@@ -36,6 +38,7 @@ function CartPage() {
   const cats = useQuery(categoriesQuery);
   const [checking, setChecking] = useState(false);
   const [verified, setVerified] = useState(false);
+  const [toRemove, setToRemove] = useState<{ id: string; name: string } | null>(null);
   const byId = new Map((products.data ?? []).map((p) => [p.id, p]));
   const catById = new Map((cats.data ?? []).map((c) => [c.id, c]));
 
@@ -84,7 +87,7 @@ function CartPage() {
               const short = a < line.quantity;
               const change = (q: number) => {
                 const err = cart.setQty(p.id, q, a);
-                if (err) toast.error(err);
+                if (err) { haptic("error"); toast.error(err); } else haptic("tap");
                 setVerified(false);
               };
               return (
@@ -93,15 +96,15 @@ function CartPage() {
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex items-start justify-between gap-2">
                       <Link to="/produits/$slug" params={{ slug: p.slug }} className="truncate text-sm font-semibold">{p.name}</Link>
-                      <button onClick={() => { cart.remove(p.id); setVerified(false); }} aria-label={`Supprimer ${p.name}`} className="text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                      <button onClick={() => { haptic("tap"); setToRemove({ id: p.id, name: p.name }); }} aria-label={`Supprimer ${p.name}`} className="pressable -m-2 grid h-10 w-10 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
                     </div>
                     <p className="text-xs text-muted-foreground">{formatGNF(p.price_gnf)} · {a} disponible(s)</p>
                     {short && <p className="text-xs text-destructive">Cet article n’est plus disponible dans la quantité demandée.</p>}
                     <div className="mt-auto flex items-center justify-between pt-2">
                       <div className="flex items-center rounded-full border border-border">
-                        <button className="grid h-8 w-8 place-items-center" onClick={() => change(line.quantity - 1)} aria-label="Diminuer"><Minus className="h-3.5 w-3.5" /></button>
-                        <span className="w-6 text-center text-sm" data-testid="qty">{line.quantity}</span>
-                        <button className="grid h-8 w-8 place-items-center disabled:opacity-40" disabled={line.quantity >= a || cart.count >= MAX_ITEMS} onClick={() => change(line.quantity + 1)} aria-label="Augmenter"><Plus className="h-3.5 w-3.5" /></button>
+                        <button className="pressable grid h-10 w-10 place-items-center rounded-full hover:bg-secondary disabled:opacity-30" disabled={line.quantity <= 1} onClick={() => change(line.quantity - 1)} aria-label="Diminuer"><Minus className="h-3.5 w-3.5" /></button>
+                        <span key={line.quantity} className="pop w-6 text-center text-sm font-semibold" data-testid="qty">{line.quantity}</span>
+                        <button className="pressable grid h-10 w-10 place-items-center rounded-full hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-30" disabled={line.quantity >= a || cart.count >= MAX_ITEMS} onClick={() => change(line.quantity + 1)} aria-label="Augmenter"><Plus className="h-3.5 w-3.5" /></button>
                       </div>
                       <span className="text-sm font-semibold">{formatGNF(p.price_gnf * line.quantity)}</span>
                     </div>
@@ -126,17 +129,20 @@ function CartPage() {
             )}
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">Total provisoire (hors livraison)</span>
-              <span className="text-lg font-semibold" data-testid="cart-total">{formatGNF(total)}</span>
+              <span key={total} className="fade-up text-xl font-bold text-accent" data-testid="cart-total">{formatGNF(total)}</span>
             </div>
             <div className="flex gap-2">
-              <Button variant="secondary" asChild className="flex-1"><Link to="/boutique">Retour</Link></Button>
-              <Button className="flex-1" disabled={problems.length > 0 || checking} onClick={verify}>
-                {checking ? "Vérification…" : "Continuer"}
+              <Button variant="secondary" size="lg" asChild className="w-[34%]"><Link to="/boutique">← Retour</Link></Button>
+              <Button size="lg" className="flex-1" disabled={problems.length > 0 || checking} onClick={verify}>
+                {checking ? <><Loader2 className="animate-spin" /> Vérification…</> : "Continuer →"}
               </Button>
             </div>
           </div>
         </div>
       )}
+      <ConfirmSheet open={!!toRemove} onOpenChange={(o) => !o && setToRemove(null)} danger
+        title="Retirer cet article ?" description={toRemove?.name} confirmLabel="Retirer du panier"
+        onConfirm={() => { if (toRemove) { cart.remove(toRemove.id); setVerified(false); } }} />
     </div>
   );
 }

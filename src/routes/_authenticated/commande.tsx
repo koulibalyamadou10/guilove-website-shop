@@ -165,7 +165,7 @@ function Checkout() {
             </li>
           ))}
         </ol>
-        <div key={step} className={dir}>
+        <div key={step} className={dir} onBlur={() => setTouched(true)}>
 
         {step === 2 && (
           <section className="mt-6 space-y-4">
