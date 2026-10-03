@@ -52,7 +52,7 @@ function MyGifts() {
             </li>
           ))}
         </ul>
-        <div className="mt-8"><WhatsAppButton /></div>
+        <p className="mt-8 text-center text-sm text-muted-foreground">Besoin d'aide ? Ouvrez le cadeau concerné, puis « Contacter GuiLove Team ».</p>
       </div>
     </div>
   );

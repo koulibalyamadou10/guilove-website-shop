@@ -104,7 +104,7 @@ function OrderDetail() {
             ))}
           </TabsContent>
         </Tabs>
-        <div className="mt-6"><WhatsAppButton reference={o.reference} /></div>
+        <SupportSection orderId={o.id} orderReference={o.reference} senderWhatsapp={o.sender_whatsapp} />
       </div>
     </div>
   );
