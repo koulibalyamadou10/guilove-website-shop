@@ -1,0 +1,1 @@
+ALTER TABLE public.gift_products ADD COLUMN IF NOT EXISTS main_image_index integer NOT NULL DEFAULT 0;
