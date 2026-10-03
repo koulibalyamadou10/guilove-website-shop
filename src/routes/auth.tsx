@@ -33,7 +33,7 @@ function AuthPage() {
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState("");
   async function sendCode() {
-    if (!email) return toast.error("Indiquez votre email.");
+    if (!email) { toast.error("Indiquez votre email."); return; }
     setBusy(true);
     const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin + dest } });
     setBusy(false);

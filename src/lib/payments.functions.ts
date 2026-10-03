@@ -54,8 +54,8 @@ export const createGiftOrder = createServerFn({ method: "POST" })
       _sender_whatsapp: data.senderWhatsapp,
       _payer_phone: data.payerPhone,
       _card_enabled: card,
-      _card_template: card ? data.cardTemplate : null,
-      _card_text: card ? data.cardText : null,
+      ...(card && data.cardTemplate ? { _card_template: data.cardTemplate } : {}),
+      ...(card && data.cardText ? { _card_text: data.cardText } : {}),
     });
     if (error) return { ok: false as const, error: friendly(error.message) };
     const res = r as { order_id: string; reference: string; payment_reference: string; total_gnf: number; expires_in_minutes: number };

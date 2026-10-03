@@ -94,7 +94,7 @@ function Checkout() {
 
   function next() {
     const err = validate(step, s, slotList);
-    if (err) return toast.error(err);
+    if (err) { toast.error(err); return; }
     go(step + 1);
   }
 
