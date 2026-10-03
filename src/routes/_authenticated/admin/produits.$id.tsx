@@ -15,8 +15,8 @@ import { PRODUCT_STATUS } from "./produits.index";
 
 export const Route = createFileRoute("/_authenticated/admin/produits/$id")({ component: Page });
 
-type Form = { name: string; slug: string; category_id: string; description: string; price_gnf: number; stock_physical: number; low_stock_threshold: number; images: string[]; is_featured: boolean; status: string };
-const EMPTY: Form = { name: "", slug: "", category_id: "", description: "", price_gnf: 0, stock_physical: 0, low_stock_threshold: 2, images: [], is_featured: false, status: "draft" };
+type Form = { name: string; slug: string; category_id: string; description: string; price_gnf: number; stock_physical: number; low_stock_threshold: number; images: string[]; thumbnails: string[]; is_featured: boolean; status: string };
+const EMPTY: Form = { name: "", slug: "", category_id: "", description: "", price_gnf: 0, stock_physical: 0, low_stock_threshold: 2, images: [], thumbnails: [], is_featured: false, status: "draft" };
 const slugify = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 function Page() {
@@ -36,7 +36,7 @@ function Page() {
   useEffect(() => {
     const p = prod.data;
     if (p) {
-      setF({ name: p.name, slug: p.slug, category_id: p.category_id, description: p.description, price_gnf: p.price_gnf, stock_physical: p.stock_physical, low_stock_threshold: p.low_stock_threshold, images: p.images, is_featured: p.is_featured, status: p.status });
+      setF({ name: p.name, slug: p.slug, category_id: p.category_id, description: p.description, price_gnf: p.price_gnf, stock_physical: p.stock_physical, low_stock_threshold: p.low_stock_threshold, images: p.images, thumbnails: p.thumbnails ?? [], is_featured: p.is_featured, status: p.status });
       setStock({ physical: p.stock_physical, reserved: p.stock_reserved });
     }
   }, [prod.data]);
@@ -54,7 +54,7 @@ function Page() {
     if (status === "published" && f.images.length === 0) { toast.error("Ajoutez au moins une photo avant de publier."); return; }
     setBusy(true);
     const row = { name: f.name.trim(), slug: f.slug || slugify(f.name), category_id: f.category_id, description: f.description, price_gnf: f.price_gnf,
-      low_stock_threshold: f.low_stock_threshold, images: f.images, is_featured: f.is_featured, status: (status ?? f.status) as never, is_demo: false };
+      low_stock_threshold: f.low_stock_threshold, images: f.images, thumbnails: pad(f), is_featured: f.is_featured, status: (status ?? f.status) as never, is_demo: false };
     const res = isNew
       ? await supabase.from("gift_products").insert({ ...row, stock_physical: Math.max(0, f.stock_physical) }).select("id").single()
       : await supabase.from("gift_products").update(row).eq("id", id).select("id").single();
@@ -69,15 +69,20 @@ function Page() {
   async function addPhotos(files: FileList) {
     setBusy(true);
     try {
-      const urls: string[] = [];
-      for (const file of Array.from(files)) urls.push(await uploadProductImage(file));
-      setF((x) => ({ ...x, images: [...x.images, ...urls] }));
-      toast.success(`${urls.length} photo(s) ajoutée(s) — pensez à enregistrer`);
+      const ups: { url: string; thumb: string }[] = [];
+      for (const file of Array.from(files)) ups.push(await uploadProductImage(file));
+      setF((x) => ({ ...x, images: [...x.images, ...ups.map((u) => u.url)], thumbnails: [...pad(x), ...ups.map((u) => u.thumb)] }));
+      toast.success(`${ups.length} photo(s) ajoutée(s) — pensez à enregistrer`);
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
-  const move = (i: number, d: number) => setF((x) => { const a = [...x.images]; const t = a[i]!; a[i] = a[i + d]!; a[i + d] = t; return { ...x, images: a }; });
-  const makeMain = (i: number) => setF((x) => { const a = [...x.images]; const [m] = a.splice(i, 1); return { ...x, images: m ? [m, ...a] : a }; });
-  const remove = async (i: number) => { const url = f.images[i]; setF((x) => ({ ...x, images: x.images.filter((_, j) => j !== i) })); if (url?.includes("product-images")) await deleteProductImage(url!); };
+  const pad = (x: Form) => x.images.map((u, i) => x.thumbnails[i] || u);
+  const apply = (x: Form, fn: (a: [string, string][]) => [string, string][]) => {
+    const pairs = fn(x.images.map((u, i) => [u, pad(x)[i]!] as [string, string]));
+    return { ...x, images: pairs.map((p) => p[0]), thumbnails: pairs.map((p) => p[1]) };
+  };
+  const move = (i: number, d: number) => setF((x) => apply(x, (a) => { const t = a[i]!; a[i] = a[i + d]!; a[i + d] = t; return a; }));
+  const makeMain = (i: number) => setF((x) => apply(x, (a) => { const [m] = a.splice(i, 1); return m ? [m, ...a] : a; }));
+  const remove = async (i: number) => { const url = f.images[i]; setF((x) => apply(x, (a) => a.filter((_, j) => j !== i))); if (url?.includes("product-images")) await deleteProductImage(url!); };
 
   const previewProduct: Product = { id: "preview", name: f.name || "Nom du produit", slug: "preview", description: f.description, price_gnf: f.price_gnf, stock_physical: stock.physical || f.stock_physical, stock_reserved: stock.reserved, low_stock_threshold: f.low_stock_threshold, images: f.images, is_featured: f.is_featured, category_id: f.category_id, created_at: "" };
   const field = "block text-sm";
