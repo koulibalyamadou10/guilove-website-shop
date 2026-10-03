@@ -6,6 +6,8 @@ import { haptic } from "@/lib/haptics";
 import { ChevronLeft, ShoppingBag } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductVisual } from "@/components/ProductCard";
+import { GalleryLightbox, Slider } from "@/components/ProductGallery";
+import { QuantityControl } from "@/components/QuantityControl";
 import { StockBadge } from "@/components/StockBadge";
 import { Button } from "@/components/ui/button";
 import { available, categoriesQuery, productBySlugQuery, useLiveStock } from "@/lib/catalog";
@@ -33,6 +35,7 @@ function ProductPage() {
   const cats = useQuery(categoriesQuery);
   const cart = useCart();
   const [idx, setIdx] = useState(0);
+  const [open, setOpen] = useState(false);
 
   if (isLoading) return <div className="min-h-screen"><SiteHeader /><p className="p-10 text-center text-muted-foreground">Chargement…</p></div>;
   if (!p)
@@ -56,17 +59,18 @@ function ProductPage() {
           <Link to="/boutique" className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground"><ChevronLeft className="h-4 w-4" /> Boutique</Link>
           <div className="aspect-square overflow-hidden rounded-3xl border border-border">
             {imgs.length ? (
-              <img src={imgs[idx]} alt={`${p.name} — photo ${idx + 1}`} className="h-full w-full object-cover" />
+              <Slider images={imgs} alt={p.name} index={idx} onIndex={setIdx} onImageClick={() => setOpen(true)} className="h-full w-full" />
             ) : (
               <ProductVisual product={p} emoji={cat?.emoji} className="text-8xl" />
             )}
           </div>
+          {imgs.length > 0 && <GalleryLightbox images={imgs} alt={p.name} open={open} onOpenChange={setOpen} start={idx} />}
           {imgs.length > 1 && (
             <div className="mt-3 flex gap-2 overflow-x-auto">
               {imgs.map((src, i) => (
-                <button key={src} onClick={() => setIdx(i)} aria-label={`Photo ${i + 1}`}
+                <button key={src + i} onClick={() => setIdx(i)} aria-label={`Photo ${i + 1}`}
                   className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 ${i === idx ? "border-primary" : "border-transparent"}`}>
-                  <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <img src={p.thumbnails?.[i] || src} alt="" loading="lazy" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
@@ -78,23 +82,32 @@ function ProductPage() {
           <p className="mt-3 text-2xl font-semibold text-accent">{formatGNF(p.price_gnf)}</p>
           <div className="mt-2"><StockBadge product={p} /></div>
           <p className="mt-6 whitespace-pre-line leading-relaxed text-muted-foreground">{p.description}</p>
-          {inCart > 0 && <p className="mt-4 text-sm">Dans votre panier : <strong>{inCart}</strong></p>}
-          <p className="mt-2 text-xs text-muted-foreground">Maximum {MAX_ITEMS} articles par commande.</p>
+          <p className="mt-4 text-xs text-muted-foreground">Maximum {MAX_ITEMS} articles par commande.</p>
         </div>
       </div>
       <div className="fixed inset-x-0 bottom-0 border-t border-border bg-background/95 p-3 backdrop-blur md:static md:mx-auto md:mt-6 md:max-w-6xl md:border-0 md:bg-transparent md:px-4">
-        <Button
-          size="lg"
-          className="w-full md:ml-auto md:block md:w-1/2"
-          disabled={avail <= 0}
-          onClick={() => {
-            const err = cart.add(p.id, avail);
-            if (err) { haptic("error"); toast.error(err); } else { haptic("success"); toast.success("Ajouté au panier ✓"); }
-          }}
-        >
-          <ShoppingBag className="mr-2 inline h-4 w-4" />
-          {avail <= 0 ? "Rupture de stock" : "Ajouter au panier"}
-        </Button>
+        {inCart > 0 ? (
+          <div className="flex items-center gap-3 md:ml-auto md:w-1/2">
+            <div className="flex flex-1 items-center justify-between rounded-full border border-success/50 bg-success/10 px-4 py-2">
+              <span className="text-sm text-success">Dans votre panier</span>
+              <QuantityControl productId={p.id} productName={p.name} avail={avail} />
+            </div>
+            <Link to="/panier" className="pressable rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">Panier →</Link>
+          </div>
+        ) : (
+          <Button
+            size="lg"
+            className="w-full md:ml-auto md:block md:w-1/2"
+            disabled={avail <= 0}
+            onClick={() => {
+              const err = cart.add(p.id, avail);
+              if (err) { haptic("error"); toast.error(err); } else { haptic("success"); toast.success("Ajouté au panier ✓"); }
+            }}
+          >
+            <ShoppingBag className="mr-2 inline h-4 w-4" />
+            {avail <= 0 ? "Rupture de stock" : "Ajouter au panier"}
+          </Button>
+        )}
       </div>
     </div>
   );
