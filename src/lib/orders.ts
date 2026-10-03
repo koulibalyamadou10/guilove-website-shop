@@ -26,7 +26,7 @@ export const myOrdersQuery = queryOptions({
     const { data, error } = await supabase
       .from("gift_orders")
       .select("id, reference, status, total_gnf, delivery_mode, delivery_date, delivery_slot, created_at, gift_order_items(product_name, quantity)")
-      .neq("status", "awaiting_payment")
+      .not("status", "in", "(awaiting_payment,payment_failed)")
       .order("created_at", { ascending: false })
       .limit(50);
     if (error) throw error;
