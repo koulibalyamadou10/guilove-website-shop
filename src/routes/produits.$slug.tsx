@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
+import { haptic } from "@/lib/haptics";
 import { ChevronLeft, ShoppingBag } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductVisual } from "@/components/ProductCard";
@@ -88,7 +89,7 @@ function ProductPage() {
           disabled={avail <= 0}
           onClick={() => {
             const err = cart.add(p.id, avail);
-            err ? toast.error(err) : toast.success("Ajouté au panier");
+            if (err) { haptic("error"); toast.error(err); } else { haptic("success"); toast.success("Ajouté au panier ✓"); }
           }}
         >
           <ShoppingBag className="mr-2 inline h-4 w-4" />

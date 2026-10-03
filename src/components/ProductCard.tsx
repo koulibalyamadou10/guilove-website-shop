@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { haptic } from "@/lib/haptics";
 import { Plus } from "lucide-react";
 import { available, type Category, type Product } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
@@ -44,7 +45,7 @@ export function ProductCard({ product, category }: { product: Product; category?
             aria-label={`Ajouter ${product.name} au panier`}
             onClick={() => {
               const err = cart.add(product.id, avail);
-              err ? toast.error(err) : toast.success("Ajouté au panier");
+              if (err) { haptic("error"); toast.error(err); } else { haptic("success"); toast.success("Ajouté au panier ✓"); }
             }}
           >
             <Plus className="h-4 w-4" />

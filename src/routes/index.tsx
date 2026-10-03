@@ -82,7 +82,11 @@ function Home() {
         </div>
       </section>
 
-      {products.isLoading && <p className="py-10 text-center text-sm text-muted-foreground">Chargement…</p>}
+      {products.isLoading && (
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 px-4 py-10 md:grid-cols-4" aria-label="Chargement">
+          {[0, 1, 2, 3].map((i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-3xl bg-card" />)}
+        </div>
+      )}
       <Row title="Cadeaux populaires" items={popular} />
       <Row title="Nouveautés" items={newest} />
       <Row title="Articles disponibles" items={inStock} />
