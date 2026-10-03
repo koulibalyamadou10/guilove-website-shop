@@ -221,3 +221,5 @@ html.light .theme-dark {
   .fade-up, .pop, .slide-from-right, .slide-from-left, .shake, .scale-in-soft, .breathe { animation: none; }
   .draw-check { animation: none; stroke-dashoffset: 0; }
 }
+
+@utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }

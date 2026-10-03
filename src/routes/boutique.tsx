@@ -1,3 +1,4 @@
+import { CategoryRail } from "@/components/CategoryRail";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
@@ -58,14 +59,7 @@ function Shop() {
       <div className="mx-auto max-w-6xl px-4 pt-6">
         <h1 className="text-3xl">{activeCat ? activeCat.name : "Boutique"}</h1>
 
-        <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-2">
-          <Link to="/boutique" search={{ ...search, categorie: undefined }} className={chip(!activeCat)}>Tout</Link>
-          {(cats.data ?? []).map((c) => (
-            <Link key={c.id} to="/boutique" search={{ ...search, categorie: c.slug }} className={chip(activeCat?.id === c.id)}>
-              {c.emoji} {c.name}
-            </Link>
-          ))}
-        </div>
+        <div className="mt-3"><CategoryRail categories={cats.data ?? []} active={activeCat?.slug} showAll search={search} /></div>
 
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <Input
