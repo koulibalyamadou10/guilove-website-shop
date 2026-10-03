@@ -1,12 +1,14 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Gift, LogOut } from "lucide-react";
+import { Gift, LogOut, ShoppingBag } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthUser } from "@/hooks/use-auth";
+import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/button";
 
 export function SiteHeader() {
   const { user } = useAuthUser();
+  const { count } = useCart();
   const qc = useQueryClient();
   const navigate = useNavigate();
   async function signOut() {
@@ -16,24 +18,34 @@ export function SiteHeader() {
     navigate({ to: "/auth", replace: true });
   }
   return (
-    <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
+    <header className="sticky top-0 z-30 border-b border-border/60 bg-background/85 backdrop-blur">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4">
         <Link to="/" className="flex items-center gap-2">
           <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground">
             <Gift className="h-4 w-4" />
           </span>
           <span className="font-display text-lg">GuiLove <em className="text-accent">Gifts</em></span>
         </Link>
-        {user ? (
-          <div className="flex items-center gap-2">
-            <span className="hidden text-sm text-muted-foreground sm:inline">{user.email}</span>
+        <nav className="flex items-center gap-1">
+          <Link to="/boutique" className="hidden px-3 text-sm text-muted-foreground hover:text-foreground sm:block" activeProps={{ className: "text-foreground" }}>
+            Boutique
+          </Link>
+          <Link to="/panier" aria-label={`Panier, ${count} article(s)`} className="relative grid h-9 w-9 place-items-center rounded-full hover:bg-secondary">
+            <ShoppingBag className="h-5 w-5" />
+            {count > 0 && (
+              <span data-testid="cart-count" className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                {count}
+              </span>
+            )}
+          </Link>
+          {user ? (
             <Button variant="ghost" size="icon" onClick={signOut} aria-label="Se déconnecter">
               <LogOut className="h-4 w-4" />
             </Button>
-          </div>
-        ) : (
-          <Button asChild size="sm"><Link to="/auth">Se connecter</Link></Button>
-        )}
+          ) : (
+            <Button asChild size="sm" variant="secondary"><Link to="/auth">Connexion</Link></Button>
+          )}
+        </nav>
       </div>
     </header>
   );
