@@ -24,7 +24,7 @@ export const Route = createFileRoute("/sso")({
 });
 
 function SsoPage() {
-  const { code } = Route.useSearch();
+  const { code: searchCode } = Route.useSearch();
   const exchange = useServerFn(exchangeSsoCode);
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
@@ -33,6 +33,7 @@ function SsoPage() {
   useEffect(() => {
     if (ran.current) return;
     ran.current = true;
+    const code = new URLSearchParams(window.location.search).get("code") ?? searchCode;
     // remove the code from the address bar / history immediately
     window.history.replaceState(null, "", "/sso");
     if (!code) { setError("Lien de connexion invalide."); return; }
@@ -43,7 +44,7 @@ function SsoPage() {
       if (error) { setError("Connexion impossible."); return; }
       navigate({ to: "/", replace: true });
     })();
-  }, [code, exchange, navigate]);
+  }, [searchCode, exchange, navigate]);
 
   return (
     <div className="min-h-screen"><SiteHeader />
