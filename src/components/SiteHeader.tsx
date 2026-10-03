@@ -28,7 +28,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/50 bg-background/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-primary/15 bg-background/80 shadow-[0_6px_20px_-16px_var(--primary)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-1">
           {!isHome && (
@@ -41,12 +41,12 @@ export function SiteHeader() {
             <span className="hidden font-display text-lg sm:inline">GuiLove <em className="text-accent">Gifts</em></span>
           </Link>
           <Link to="/" className="pressable flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
-            activeOptions={{ exact: true }} activeProps={{ className: "bg-secondary text-foreground" }}>
+            activeOptions={{ exact: true }} activeProps={{ className: "nav-active" }}>
             <Home className="h-4 w-4" /> Accueil
           </Link>
         </div>
         <nav className="flex items-center gap-0.5" aria-label="Navigation principale">
-          <Link to="/boutique" className="hidden h-10 items-center rounded-full px-3 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground md:flex" activeProps={{ className: "text-foreground" }}>Boutique</Link>
+          <Link to="/boutique" className="hidden h-10 items-center rounded-full px-3 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground md:flex" activeProps={{ className: "nav-active" }}>Boutique</Link>
           {staff && <Link to="/admin" className="hidden h-10 items-center rounded-full px-3 text-sm text-accent hover:bg-secondary sm:flex">Admin</Link>}
           <Link to="/panier" aria-label={`Panier, ${count} article(s)`}
             className="group relative flex h-11 items-center gap-1 rounded-full border border-primary/30 bg-gradient-to-b from-primary/15 to-primary/5 pl-3 pr-2.5 text-foreground shadow-sm transition-all duration-150 hover:border-primary/60 active:translate-y-px active:scale-[0.94] active:shadow-none"
