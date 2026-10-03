@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Gift } from "lucide-react";
 import coverAsset from "@/assets/guilove-cover-notext.png.asset.json";
 import logoAsset from "@/assets/guilove-shop-logo.png.asset.json";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -33,12 +33,12 @@ function Home() {
 
   const Row = ({ title, items }: { title: string; items: typeof all }) =>
     items.length ? (
-      <section className="mx-auto max-w-6xl px-4 py-8">
-        <div className="mb-4 flex items-end justify-between">
-          <h2 className="text-2xl">{title}</h2>
-          <Link to="/boutique" className="flex items-center gap-1 text-sm text-accent">Tout voir <ArrowRight className="h-4 w-4" /></Link>
+      <section className="mx-auto max-w-6xl px-4 py-10">
+        <div className="mb-5 flex items-end justify-between">
+          <h2 className="text-2xl sm:text-3xl">{title}</h2>
+          <Link to="/boutique" className="flex items-center gap-1 text-sm font-medium text-accent">Tout voir <ArrowRight className="h-4 w-4" /></Link>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-4">
           {items.map((p) => <ProductCard key={p.id} product={p} category={catById.get(p.category_id)} />)}
         </div>
       </section>
@@ -47,22 +47,27 @@ function Home() {
   return (
     <div className="min-h-screen pb-16">
       <SiteHeader />
-      <section className="relative overflow-hidden">
+      <section className="theme-dark relative overflow-hidden">
         <img src={coverAsset.url} alt="" aria-hidden fetchPriority="high"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center blur-[1px]" />
         <div className="pointer-events-none absolute inset-0 bg-background/25" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-background" />
-        <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-10 text-center [text-shadow:0_2px_12px_rgb(0_0_0/0.75)] sm:pb-20 sm:pt-16">
-          <img src={logoAsset.url} alt="GuiLove.shop" width={96} height={96} className="mx-auto h-20 w-20 rounded-3xl shadow-[var(--shadow-glow)] sm:h-24 sm:w-24" />
+        <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-10 text-center [text-shadow:0_2px_12px_rgb(0_0_0/0.75)] sm:pb-24 sm:pt-16">
+          <img src={logoAsset.url} alt="GuiLove.shop" width={96} height={96} className="fade-up mx-auto h-20 w-20 rounded-3xl shadow-[var(--shadow-glow)] sm:h-24 sm:w-24" />
           <p className="mt-5 text-xs uppercase tracking-[0.3em] text-accent">GuiLove.shop</p>
-          <h1 className="mx-auto mt-4 max-w-2xl text-4xl leading-tight sm:text-6xl">
+          <h1 className="fade-up mx-auto mt-4 max-w-2xl text-4xl leading-tight sm:text-6xl">
             Offrez plus qu’un cadeau, <em className="text-primary">offrez une émotion.</em>
           </h1>
-          <p className="mx-auto mt-4 max-w-md text-muted-foreground">
+          <p className="mx-auto mt-5 max-w-md text-muted-foreground">
             Composez jusqu’à 5 articles, programmez la livraison et laissez GuiLove Team créer la surprise.
           </p>
-          <Link to="/boutique" className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-glow)]">
-            Composer mon cadeau <ArrowRight className="h-4 w-4" />
+          <Link to="/boutique" data-testid="compose-cta"
+            className="group mt-8 inline-flex items-center gap-4 rounded-full bg-rose-gradient py-3 pl-3 pr-7 text-left text-primary-foreground shadow-[var(--shadow-glow)] transition duration-300 [text-shadow:none] hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97]">
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-primary-foreground/20 transition group-hover:rotate-[-8deg]"><Gift className="h-5 w-5" /></span>
+            <span className="flex flex-col leading-tight">
+              <span className="text-base font-bold">Composer un cadeau</span>
+              <span className="text-xs opacity-85">Créez une attention unique</span>
+            </span>
           </Link>
         </div>
       </section>

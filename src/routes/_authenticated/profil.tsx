@@ -6,7 +6,9 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { savePin } from "@/lib/account.functions";
 import { useAuthUser } from "@/hooks/use-auth";
-import { STATUS_LABELS, fmtDate, myOrdersQuery, statusTone } from "@/lib/orders";
+import { STATUS_LABELS, fmtDate, myOrdersQuery, statusPill, statusProgress } from "@/lib/orders";
+import { currentTheme, setTheme, type Theme } from "@/lib/theme";
+import { LogOut } from "lucide-react";
 import { formatGNF } from "@/lib/format";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PinInput } from "@/components/PinInput";
@@ -31,7 +33,7 @@ export const Route = createFileRoute("/_authenticated/profil")({
   component: Profile,
 });
 
-const card = "rounded-2xl border border-border bg-card p-5";
+const card = "fade-up rounded-3xl border border-border/70 bg-card p-5 shadow-card sm:p-6";
 
 function Profile() {
   const { user } = useAuthUser();
@@ -47,6 +49,13 @@ function Profile() {
   const [curPw, setCurPw] = useState(""); const [newPw, setNewPw] = useState("");
   const [pinPw, setPinPw] = useState(""); const [pin, setPin] = useState(""); const [pin2, setPin2] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const [theme, setThemeState] = useState<Theme>("dark");
+  useEffect(() => {
+    setThemeState(currentTheme());
+    const on = (e: Event) => setThemeState((e as CustomEvent<Theme>).detail);
+    window.addEventListener("guilove-theme", on);
+    return () => window.removeEventListener("guilove-theme", on);
+  }, []);
 
   useEffect(() => { if (profile.data) { setFirst(profile.data.first_name ?? ""); setLast(profile.data.last_name ?? ""); } }, [profile.data]);
 
@@ -81,47 +90,58 @@ function Profile() {
     navigate({ to: "/auth", replace: true });
   }
 
+  const fullName = [profile.data?.first_name, profile.data?.last_name].filter(Boolean).join(" ") || profile.data?.full_name || "";
+  const initials = (fullName || user?.email || "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+
   return (
     <div className="min-h-screen pb-16"><SiteHeader />
       <div className="mx-auto max-w-2xl space-y-5 px-4 pt-6">
-        <h1 className="text-3xl">Mon profil</h1>
-        <nav className="flex gap-2 overflow-x-auto text-sm">
-          {[["#infos", "Mes informations"], ["#cadeaux", "Mes cadeaux"], ["#securite", "Sécurité"], ["#code", "Modifier mon code"]].map(([h, l]) => (
-            <a key={h} href={h} className="shrink-0 rounded-full bg-secondary px-3 py-1.5 text-muted-foreground hover:text-foreground">{l}</a>
+        <header className="fade-up flex items-center gap-4 rounded-3xl border border-border/70 bg-card p-5 shadow-card">
+          <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-rose-gradient font-display text-2xl text-primary-foreground shadow-[var(--shadow-glow)]" aria-hidden>{initials}</div>
+          <div className="min-w-0">
+            <h1 className="truncate text-2xl">{fullName || "Mon profil"}</h1>
+            <p className="truncate text-sm text-muted-foreground">{user?.email}</p>
+            <p className={`mt-1 inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${user?.email_confirmed_at ? "bg-success/12 text-success" : "bg-destructive/12 text-destructive"}`}>
+              {user?.email_confirmed_at ? "✓ E-mail vérifié" : "E-mail non vérifié"}</p>
+          </div>
+        </header>
+        <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 text-sm">
+          {[["#cadeaux", "Mes cadeaux"], ["#infos", "Mes informations"], ["#securite", "Sécurité"], ["#code", "Mon code"], ["#apparence", "Apparence"], ["#aide", "Assistance"]].map(([h, l]) => (
+            <a key={h} href={h} className="pressable shrink-0 rounded-full border border-border bg-card px-4 py-2 text-muted-foreground hover:text-foreground">{l}</a>
           ))}
         </nav>
 
+        <section id="cadeaux" className={card}>
+          <div className="flex items-center justify-between"><h2 className="text-xl">Mes cadeaux</h2>
+            <Link to="/mes-cadeaux" className="text-sm font-medium text-accent">Tout voir</Link></div>
+          {orders.data?.length === 0 && <p className="mt-3 text-sm text-muted-foreground">Vous n’avez encore envoyé aucun cadeau.</p>}
+          <ul className="mt-4 space-y-2.5">
+            {orders.data?.slice(0, 4).map((o) => (
+              <li key={o.id}><Link to="/mes-cadeaux/$reference" params={{ reference: o.reference }} className="pressable block rounded-2xl border border-border p-3.5 hover:border-primary/40">
+                <div className="flex items-center justify-between gap-2 text-xs"><span className="font-mono text-muted-foreground">{o.reference}</span><span className={statusPill(o.status)}>{STATUS_LABELS[o.status]}</span></div>
+                <div className="mt-2 flex justify-between text-xs text-muted-foreground"><span>{fmtDate(o.delivery_date)}</span><span className="font-semibold text-foreground">{formatGNF(o.total_gnf)}</span></div>
+                <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-secondary"><div className="h-full rounded-full bg-rose-gradient" style={{ width: `${statusProgress(o.status)}%` }} /></div>
+              </Link></li>
+            ))}
+          </ul>
+          <div className="mt-4 flex flex-wrap gap-2 text-sm">
+            <Link to="/notifications" className="rounded-full bg-secondary px-3 py-1.5">Notifications</Link>
+            <Link to="/mes-cadeaux" className="rounded-full bg-secondary px-3 py-1.5">Suivi, messages et remboursements</Link>
+          </div>
+        </section>
+
         <section id="infos" className={card}>
           <h2 className="text-xl">Mes informations</h2>
-          <form onSubmit={saveNames} className="mt-4 space-y-3">
+          <form onSubmit={saveNames} className="mt-4 space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5"><Label htmlFor="fn">Prénom</Label><Input id="fn" value={first} onChange={(e) => setFirst(e.target.value)} maxLength={60} /></div>
               <div className="space-y-1.5"><Label htmlFor="ln">Nom</Label><Input id="ln" value={last} onChange={(e) => setLast(e.target.value)} maxLength={60} /></div>
             </div>
-            <div className="space-y-1.5"><Label htmlFor="em">Adresse e-mail</Label><Input id="em" value={user?.email ?? ""} disabled />
-              <p className={`text-xs ${user?.email_confirmed_at ? "text-emerald-400" : "text-destructive"}`}>{user?.email_confirmed_at ? "✓ Adresse e-mail vérifiée" : "Adresse e-mail non vérifiée"}</p></div>
+            <div className="space-y-1.5"><Label htmlFor="em">Adresse e-mail</Label><Input id="em" value={user?.email ?? ""} disabled /></div>
             {profile.data?.created_at && <p className="text-xs text-muted-foreground">Compte créé le {new Date(profile.data.created_at).toLocaleDateString("fr-FR", { timeZone: "Africa/Conakry" })}</p>}
             <Button type="submit" disabled={busy === "names"}>Enregistrer</Button>
           </form>
           <EmailChange currentEmail={user?.email ?? ""} />
-        </section>
-
-        <section id="cadeaux" className={card}>
-          <div className="flex items-center justify-between"><h2 className="text-xl">Mes cadeaux</h2>
-            <Link to="/mes-cadeaux" className="text-sm text-accent">Tout voir</Link></div>
-          {orders.data?.length === 0 && <p className="mt-3 text-sm text-muted-foreground">Vous n’avez encore envoyé aucun cadeau.</p>}
-          <ul className="mt-3 space-y-2">
-            {orders.data?.map((o) => (
-              <li key={o.id}><Link to="/mes-cadeaux/$reference" params={{ reference: o.reference }} className="block rounded-xl border border-border p-3 hover:border-primary/50">
-                <div className="flex justify-between gap-2 text-xs"><span className="font-mono text-muted-foreground">{o.reference}</span><span className={`font-semibold ${statusTone(o.status)}`}>{STATUS_LABELS[o.status]}</span></div>
-                <div className="mt-1 flex justify-between text-xs text-muted-foreground"><span>{fmtDate(o.delivery_date)}</span><span className="text-foreground">{formatGNF(o.total_gnf)}</span></div>
-              </Link></li>
-            ))}
-          </ul>
-          <div className="mt-3 flex flex-wrap gap-2 text-sm">
-            <Link to="/notifications" className="rounded-full bg-secondary px-3 py-1.5">Notifications</Link>
-            <Link to="/mes-cadeaux" className="rounded-full bg-secondary px-3 py-1.5">Suivi, messages et remboursements</Link>
-          </div>
         </section>
 
         <section id="securite" className={card}>
@@ -144,8 +164,26 @@ function Profile() {
           </form>
         </section>
 
-        <Button variant="secondary" className="w-full" onClick={signOut}>Se déconnecter</Button>
-        <WhatsAppButton />
+        <section id="apparence" className={card}>
+          <h2 className="text-xl">Apparence</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Mémorisée sur cet appareil et dans votre compte.</p>
+          <div className="mt-4 grid grid-cols-2 gap-3" role="radiogroup" aria-label="Apparence">
+            {([["light", "☀️", "Clair"], ["dark", "🌙", "Sombre"]] as const).map(([t, ic, l]) => (
+              <button key={t} type="button" role="radio" aria-checked={theme === t} onClick={() => { setThemeState(t); void setTheme(t); }}
+                className={`pressable flex h-14 items-center justify-center gap-2 rounded-2xl border text-sm font-semibold ${theme === t ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:text-foreground"}`}>
+                <span aria-hidden>{ic}</span>{l}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section id="aide" className={card}>
+          <h2 className="text-xl">Assistance</h2>
+          <p className="mt-1 mb-4 text-sm text-muted-foreground">Une question sur un cadeau ? GuiLove Team vous répond.</p>
+          <WhatsAppButton />
+        </section>
+
+        <Button variant="secondary" className="w-full" onClick={signOut}><LogOut /> Se déconnecter</Button>
       </div>
     </div>
   );

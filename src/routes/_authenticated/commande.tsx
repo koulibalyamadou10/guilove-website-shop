@@ -135,8 +135,13 @@ function Checkout() {
     <div className="min-h-screen pb-36">
       <SiteHeader />
       <div className="mx-auto max-w-xl px-4 pt-6">
-        <p className="text-xs uppercase tracking-widest text-muted-foreground" data-testid="step">Étape {step}/6</p>
-        <div className="mt-2 flex gap-1">{[1, 2, 3, 4, 5, 6].map((i) => <div key={i} className={`h-1 flex-1 rounded-full ${i <= step ? "bg-primary" : "bg-secondary"}`} />)}</div>
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-semibold uppercase tracking-widest text-accent" data-testid="step">Étape {step}/6</p>
+          <p className="text-xs text-muted-foreground">{Math.round((step / 6) * 100)} %</p>
+        </div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuemin={1} aria-valuemax={6} aria-valuenow={step}>
+          <div className="h-full rounded-full bg-rose-gradient transition-[width] duration-500" style={{ width: `${(step / 6) * 100}%` }} />
+        </div>
 
         {step === 2 && (
           <section className="mt-6 space-y-4">

@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { SiteHeader } from "@/components/SiteHeader";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { Button } from "@/components/ui/button";
-import { STATUS_LABELS, SLOT_LABELS, fmtDate, myOrdersQuery, statusTone } from "@/lib/orders";
+import { STATUS_LABELS, SLOT_LABELS, fmtDate, myOrdersQuery, statusPill, statusProgress } from "@/lib/orders";
 import { formatGNF } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/mes-cadeaux/")({
@@ -37,16 +37,17 @@ function MyGifts() {
           {data?.map((o) => (
             <li key={o.id}>
               <Link to="/mes-cadeaux/$reference" params={{ reference: o.reference }} data-order={o.reference}
-                className="block rounded-2xl border border-border bg-card p-4 hover:border-primary/50">
+                className="fade-up pressable block rounded-3xl border border-border/70 bg-card p-5 shadow-card hover:border-primary/40">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs text-muted-foreground">{o.reference}</span>
-                  <span className={`text-xs font-semibold ${statusTone(o.status)}`}>{STATUS_LABELS[o.status]}</span>
+                  <span className={statusPill(o.status)}>{STATUS_LABELS[o.status]}</span>
                 </div>
                 <p className="mt-2 text-sm">{o.gift_order_items.map((i) => `${i.product_name} × ${i.quantity}`).join(", ")}</p>
                 <div className="mt-2 flex justify-between text-xs text-muted-foreground">
                   <span>{o.delivery_mode === "romantic" ? "Romantique" : "Simple"} · {fmtDate(o.delivery_date)} · {SLOT_LABELS[o.delivery_slot]}</span>
                   <span className="font-semibold text-foreground">{formatGNF(o.total_gnf)}</span>
                 </div>
+                <div className="mt-3 h-1 overflow-hidden rounded-full bg-secondary"><div className="h-full rounded-full bg-rose-gradient" style={{ width: `${statusProgress(o.status)}%` }} /></div>
               </Link>
             </li>
           ))}
