@@ -83,7 +83,7 @@ function AuthPage() {
   async function resend() {
     if (cooldown > 0) return;
     setBusy(true);
-    const { error } = await supabase.auth.resend({ type: mode === "reset" ? "signup" : "signup", email: email.trim() });
+    const { error } = await supabase.auth.resend({ type: "signup", email: email.trim() });
     setBusy(false);
     setCooldown(RESEND_S);
     if (error && error.status === 429) toast.error("Trop de demandes. Patientez avant de redemander un code.");
