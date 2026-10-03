@@ -28,7 +28,6 @@ export const savePin = createServerFn({ method: "POST" })
       const anon = createClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!, { auth: { persistSession: false, autoRefreshToken: false } });
       const { error } = await anon.auth.signInWithPassword({ email: email ?? "", password: data.currentPassword });
       if (error) return { ok: false as const, error: "Mot de passe actuel incorrect." };
-      await anon.auth.signOut();
     }
     const { error } = await supabaseAdmin.from("gift_user_pins").upsert(
       { user_id: context.userId, pin_hash: hashPin(data.pin), failed_count: 0, locked_until: null, updated_at: new Date().toISOString() },
