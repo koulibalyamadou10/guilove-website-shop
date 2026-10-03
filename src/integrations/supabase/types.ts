@@ -450,6 +450,7 @@ export type Database = {
           description: string
           id: string
           images: string[]
+          is_demo: boolean
           is_featured: boolean
           name: string
           price_gnf: number
@@ -465,6 +466,7 @@ export type Database = {
           description?: string
           id?: string
           images?: string[]
+          is_demo?: boolean
           is_featured?: boolean
           name: string
           price_gnf: number
@@ -480,6 +482,7 @@ export type Database = {
           description?: string
           id?: string
           images?: string[]
+          is_demo?: boolean
           is_featured?: boolean
           name?: string
           price_gnf?: number
@@ -581,6 +584,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      gift_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: Json
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: Json
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: Json
+        }
+        Relationships: []
       }
       gift_stock_movements: {
         Row: {
@@ -686,6 +707,10 @@ export type Database = {
           _recipient_phone: string
           _sender_whatsapp: string
         }
+        Returns: Json
+      }
+      gift_mark_payment_verifying: {
+        Args: { _payment_reference: string }
         Returns: Json
       }
       gift_release_expired: { Args: never; Returns: number }
