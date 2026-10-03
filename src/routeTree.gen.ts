@@ -17,7 +17,9 @@ import { Route as PanierRouteImport } from './routes/panier'
 import { Route as SsoRouteImport } from './routes/sso'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedCommandeRouteImport } from './routes/_authenticated/commande'
+import { Route as AuthenticatedCreerCodeRouteImport } from './routes/_authenticated/creer-code'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
+import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
 import { Route as ProduitsSlugRouteImport } from './routes/produits.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminCategoriesRouteImport } from './routes/_authenticated/admin/categories'
@@ -76,12 +78,22 @@ const AuthenticatedCommandeRoute = AuthenticatedCommandeRouteImport.update({
   path: '/commande',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCreerCodeRoute = AuthenticatedCreerCodeRouteImport.update({
+  id: '/creer-code',
+  path: '/creer-code',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedNotificationsRoute =
   AuthenticatedNotificationsRouteImport.update({
     id: '/notifications',
     path: '/notifications',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedProfilRoute = AuthenticatedProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ProduitsSlugRoute = ProduitsSlugRouteImport.update({
   id: '/produits/$slug',
   path: '/produits/$slug',
@@ -195,7 +207,9 @@ export interface FileRoutesByFullPath {
   '/sso': typeof SsoRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/commande': typeof AuthenticatedCommandeRoute
+  '/creer-code': typeof AuthenticatedCreerCodeRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
+  '/profil': typeof AuthenticatedProfilRoute
   '/produits/$slug': typeof ProduitsSlugRoute
   '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/admin/equipe': typeof AuthenticatedAdminEquipeRoute
@@ -222,7 +236,9 @@ export interface FileRoutesByTo {
   '/panier': typeof PanierRoute
   '/sso': typeof SsoRoute
   '/commande': typeof AuthenticatedCommandeRoute
+  '/creer-code': typeof AuthenticatedCreerCodeRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
+  '/profil': typeof AuthenticatedProfilRoute
   '/produits/$slug': typeof ProduitsSlugRoute
   '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/admin/equipe': typeof AuthenticatedAdminEquipeRoute
@@ -252,7 +268,9 @@ export interface FileRoutesById {
   '/sso': typeof SsoRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/commande': typeof AuthenticatedCommandeRoute
+  '/_authenticated/creer-code': typeof AuthenticatedCreerCodeRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
+  '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/produits/$slug': typeof ProduitsSlugRoute
   '/_authenticated/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/_authenticated/admin/equipe': typeof AuthenticatedAdminEquipeRoute
@@ -282,7 +300,9 @@ export interface FileRouteTypes {
     | '/sso'
     | '/admin'
     | '/commande'
+    | '/creer-code'
     | '/notifications'
+    | '/profil'
     | '/produits/$slug'
     | '/admin/categories'
     | '/admin/equipe'
@@ -309,7 +329,9 @@ export interface FileRouteTypes {
     | '/panier'
     | '/sso'
     | '/commande'
+    | '/creer-code'
     | '/notifications'
+    | '/profil'
     | '/produits/$slug'
     | '/admin/categories'
     | '/admin/equipe'
@@ -338,7 +360,9 @@ export interface FileRouteTypes {
     | '/sso'
     | '/_authenticated/admin'
     | '/_authenticated/commande'
+    | '/_authenticated/creer-code'
     | '/_authenticated/notifications'
+    | '/_authenticated/profil'
     | '/produits/$slug'
     | '/_authenticated/admin/categories'
     | '/_authenticated/admin/equipe'
@@ -428,11 +452,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCommandeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/creer-code': {
+      id: '/_authenticated/creer-code'
+      path: '/creer-code'
+      fullPath: '/creer-code'
+      preLoaderRoute: typeof AuthenticatedCreerCodeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/notifications': {
       id: '/_authenticated/notifications'
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/profil': {
+      id: '/_authenticated/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof AuthenticatedProfilRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/produits/$slug': {
@@ -607,7 +645,9 @@ const AuthenticatedAdminRouteRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedCommandeRoute: typeof AuthenticatedCommandeRoute
+  AuthenticatedCreerCodeRoute: typeof AuthenticatedCreerCodeRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
+  AuthenticatedProfilRoute: typeof AuthenticatedProfilRoute
   AuthenticatedMesCadeauxReferenceRoute: typeof AuthenticatedMesCadeauxReferenceRoute
   AuthenticatedPaiementRefRoute: typeof AuthenticatedPaiementRefRoute
   AuthenticatedMesCadeauxIndexRoute: typeof AuthenticatedMesCadeauxIndexRoute
@@ -616,7 +656,9 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedCommandeRoute: AuthenticatedCommandeRoute,
+  AuthenticatedCreerCodeRoute: AuthenticatedCreerCodeRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
+  AuthenticatedProfilRoute: AuthenticatedProfilRoute,
   AuthenticatedMesCadeauxReferenceRoute: AuthenticatedMesCadeauxReferenceRoute,
   AuthenticatedPaiementRefRoute: AuthenticatedPaiementRefRoute,
   AuthenticatedMesCadeauxIndexRoute: AuthenticatedMesCadeauxIndexRoute,
