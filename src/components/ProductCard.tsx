@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { StockBadge } from "@/components/StockBadge";
 
 export function ProductVisual({ product, emoji, className = "" }: { product: Product; emoji?: string | null | undefined; className?: string }) {
-  const img = product.images[0];
+  const img = product.thumbnails?.[0] || product.images[0];
   return img ? (
     <img src={img} alt={product.name} loading="lazy" decoding="async" className={`h-full w-full object-cover ${className}`} />
   ) : (
