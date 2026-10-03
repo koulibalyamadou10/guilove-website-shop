@@ -577,7 +577,9 @@ export type Database = {
           order_id: string
           payment_id: string | null
           processed_at: string | null
+          proof_url: string | null
           status: string
+          transaction_reference: string | null
         }
         Insert: {
           amount_gnf: number
@@ -588,7 +590,9 @@ export type Database = {
           order_id: string
           payment_id?: string | null
           processed_at?: string | null
+          proof_url?: string | null
           status?: string
+          transaction_reference?: string | null
         }
         Update: {
           amount_gnf?: number
@@ -599,7 +603,9 @@ export type Database = {
           order_id?: string
           payment_id?: string | null
           processed_at?: string | null
+          proof_url?: string | null
           status?: string
+          transaction_reference?: string | null
         }
         Relationships: [
           {
@@ -821,6 +827,14 @@ export type Database = {
           _date: string
           _slot: Database["public"]["Enums"]["gift_delivery_slot"]
         }
+        Returns: string
+      }
+      gift_status_message: {
+        Args: { _s: Database["public"]["Enums"]["gift_order_status"] }
+        Returns: string
+      }
+      gift_status_title: {
+        Args: { _s: Database["public"]["Enums"]["gift_order_status"] }
         Returns: string
       }
       has_role: {
