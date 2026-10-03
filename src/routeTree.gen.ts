@@ -16,7 +16,10 @@ import { Route as BoutiqueRouteImport } from './routes/boutique'
 import { Route as PanierRouteImport } from './routes/panier'
 import { Route as SsoRouteImport } from './routes/sso'
 import { Route as AuthenticatedCommandeRouteImport } from './routes/_authenticated/commande'
+import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as ProduitsSlugRouteImport } from './routes/produits.$slug'
+import { Route as AuthenticatedMesCadeauxIndexRouteImport } from './routes/_authenticated/mes-cadeaux.index'
+import { Route as AuthenticatedMesCadeauxReferenceRouteImport } from './routes/_authenticated/mes-cadeaux.$reference'
 import { Route as AuthenticatedPaiementRefRouteImport } from './routes/_authenticated/paiement.$ref'
 import { Route as ApiPublicSsoIssueRouteImport } from './routes/api/public/sso/issue'
 
@@ -54,11 +57,29 @@ const AuthenticatedCommandeRoute = AuthenticatedCommandeRouteImport.update({
   path: '/commande',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedNotificationsRoute =
+  AuthenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ProduitsSlugRoute = ProduitsSlugRouteImport.update({
   id: '/produits/$slug',
   path: '/produits/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedMesCadeauxIndexRoute =
+  AuthenticatedMesCadeauxIndexRouteImport.update({
+    id: '/mes-cadeaux/',
+    path: '/mes-cadeaux/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMesCadeauxReferenceRoute =
+  AuthenticatedMesCadeauxReferenceRouteImport.update({
+    id: '/mes-cadeaux/$reference',
+    path: '/mes-cadeaux/$reference',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPaiementRefRoute =
   AuthenticatedPaiementRefRouteImport.update({
     id: '/paiement/$ref',
@@ -78,8 +99,11 @@ export interface FileRoutesByFullPath {
   '/panier': typeof PanierRoute
   '/sso': typeof SsoRoute
   '/commande': typeof AuthenticatedCommandeRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/produits/$slug': typeof ProduitsSlugRoute
+  '/mes-cadeaux/$reference': typeof AuthenticatedMesCadeauxReferenceRoute
   '/paiement/$ref': typeof AuthenticatedPaiementRefRoute
+  '/mes-cadeaux/': typeof AuthenticatedMesCadeauxIndexRoute
   '/api/public/sso/issue': typeof ApiPublicSsoIssueRoute
 }
 export interface FileRoutesByTo {
@@ -89,8 +113,11 @@ export interface FileRoutesByTo {
   '/panier': typeof PanierRoute
   '/sso': typeof SsoRoute
   '/commande': typeof AuthenticatedCommandeRoute
+  '/notifications': typeof AuthenticatedNotificationsRoute
   '/produits/$slug': typeof ProduitsSlugRoute
+  '/mes-cadeaux/$reference': typeof AuthenticatedMesCadeauxReferenceRoute
   '/paiement/$ref': typeof AuthenticatedPaiementRefRoute
+  '/mes-cadeaux': typeof AuthenticatedMesCadeauxIndexRoute
   '/api/public/sso/issue': typeof ApiPublicSsoIssueRoute
 }
 export interface FileRoutesById {
@@ -102,8 +129,11 @@ export interface FileRoutesById {
   '/panier': typeof PanierRoute
   '/sso': typeof SsoRoute
   '/_authenticated/commande': typeof AuthenticatedCommandeRoute
+  '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/produits/$slug': typeof ProduitsSlugRoute
+  '/_authenticated/mes-cadeaux/$reference': typeof AuthenticatedMesCadeauxReferenceRoute
   '/_authenticated/paiement/$ref': typeof AuthenticatedPaiementRefRoute
+  '/_authenticated/mes-cadeaux/': typeof AuthenticatedMesCadeauxIndexRoute
   '/api/public/sso/issue': typeof ApiPublicSsoIssueRoute
 }
 export interface FileRouteTypes {
@@ -115,8 +145,11 @@ export interface FileRouteTypes {
     | '/panier'
     | '/sso'
     | '/commande'
+    | '/notifications'
     | '/produits/$slug'
+    | '/mes-cadeaux/$reference'
     | '/paiement/$ref'
+    | '/mes-cadeaux/'
     | '/api/public/sso/issue'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -126,8 +159,11 @@ export interface FileRouteTypes {
     | '/panier'
     | '/sso'
     | '/commande'
+    | '/notifications'
     | '/produits/$slug'
+    | '/mes-cadeaux/$reference'
     | '/paiement/$ref'
+    | '/mes-cadeaux'
     | '/api/public/sso/issue'
   id:
     | '__root__'
@@ -138,8 +174,11 @@ export interface FileRouteTypes {
     | '/panier'
     | '/sso'
     | '/_authenticated/commande'
+    | '/_authenticated/notifications'
     | '/produits/$slug'
+    | '/_authenticated/mes-cadeaux/$reference'
     | '/_authenticated/paiement/$ref'
+    | '/_authenticated/mes-cadeaux/'
     | '/api/public/sso/issue'
   fileRoutesById: FileRoutesById
 }
@@ -205,12 +244,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCommandeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/notifications': {
+      id: '/_authenticated/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/produits/$slug': {
       id: '/produits/$slug'
       path: '/produits/$slug'
       fullPath: '/produits/$slug'
       preLoaderRoute: typeof ProduitsSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/mes-cadeaux/': {
+      id: '/_authenticated/mes-cadeaux/'
+      path: '/mes-cadeaux'
+      fullPath: '/mes-cadeaux/'
+      preLoaderRoute: typeof AuthenticatedMesCadeauxIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/mes-cadeaux/$reference': {
+      id: '/_authenticated/mes-cadeaux/$reference'
+      path: '/mes-cadeaux/$reference'
+      fullPath: '/mes-cadeaux/$reference'
+      preLoaderRoute: typeof AuthenticatedMesCadeauxReferenceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/paiement/$ref': {
       id: '/_authenticated/paiement/$ref'
@@ -231,12 +291,18 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedCommandeRoute: typeof AuthenticatedCommandeRoute
+  AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
+  AuthenticatedMesCadeauxReferenceRoute: typeof AuthenticatedMesCadeauxReferenceRoute
   AuthenticatedPaiementRefRoute: typeof AuthenticatedPaiementRefRoute
+  AuthenticatedMesCadeauxIndexRoute: typeof AuthenticatedMesCadeauxIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCommandeRoute: AuthenticatedCommandeRoute,
+  AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
+  AuthenticatedMesCadeauxReferenceRoute: AuthenticatedMesCadeauxReferenceRoute,
   AuthenticatedPaiementRefRoute: AuthenticatedPaiementRefRoute,
+  AuthenticatedMesCadeauxIndexRoute: AuthenticatedMesCadeauxIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
