@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { SiteHeader } from "@/components/SiteHeader";
-import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { Button } from "@/components/ui/button";
 import { STATUS_LABELS, SLOT_LABELS, fmtDate, myOrdersQuery, statusPill, statusProgress } from "@/lib/orders";
 import { formatGNF } from "@/lib/format";

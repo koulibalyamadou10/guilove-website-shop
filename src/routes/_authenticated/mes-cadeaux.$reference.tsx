@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
-import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { SupportSection } from "@/components/SupportSection";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { STATUS_LABELS, SLOT_LABELS, fmtDate, fmtDateTime, orderDetailQuery, statusTone } from "@/lib/orders";
 import { IDENTITY_LABELS } from "@/lib/checkout";
