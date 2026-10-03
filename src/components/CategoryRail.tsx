@@ -40,7 +40,7 @@ export function CategoryRail({ categories, active, showAll, search = {} }: {
     `relative h-[80px] w-[80px] overflow-hidden rounded-[1.4rem] border-2 shadow-card transition duration-300 ${isActive ? "border-primary shadow-[var(--shadow-glow)]" : "border-primary/15 group-hover:border-primary/50"}`;
 
   return (
-    <div ref={ref} className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 py-2" aria-label="Catégories">
+    <div ref={ref} className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto scroll-smooth px-4 py-2" aria-label="Catégories">
       {showAll && (
         <Link to="/boutique" search={{ ...search, categorie: undefined }} className={item(!active)}>
           <span className={`${ring(!active)} grid place-items-center bg-rose-gradient font-display text-lg text-primary-foreground`}>Tout</span>
