@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { createClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const GENERIC = "E-mail ou code incorrect.";
@@ -24,10 +23,8 @@ export const savePin = createServerFn({ method: "POST" })
     const { data: existing } = await supabaseAdmin.from("gift_user_pins").select("user_id").eq("user_id", context.userId).maybeSingle();
     if (existing) {
       if (!data.currentPassword) return { ok: false as const, error: "Mot de passe actuel requis." };
-      const email = context.claims.email as string | undefined;
-      const anon = createClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_PUBLISHABLE_KEY"]!, { auth: { persistSession: false, autoRefreshToken: false } });
-      const { error } = await anon.auth.signInWithPassword({ email: email ?? "", password: data.currentPassword });
-      if (error) return { ok: false as const, error: "Mot de passe actuel incorrect." };
+      const { data: okPw } = await supabaseAdmin.rpc("gift_check_password" as never, { _user: context.userId, _password: data.currentPassword } as never);
+      if (!okPw) return { ok: false as const, error: "Mot de passe actuel incorrect." };
     }
     const { error } = await supabaseAdmin.from("gift_user_pins").upsert(
       { user_id: context.userId, pin_hash: hashPin(data.pin), failed_count: 0, locked_until: null, updated_at: new Date().toISOString() },
