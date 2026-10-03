@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +21,17 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const qc = useQueryClient();
+  // Realtime: availability updates instantly when stock changes
+  useEffect(() => {
+    const ch = supabase
+      .channel("products-stock")
+      .on("postgres_changes", { event: "*", schema: "public", table: "gift_products" }, () =>
+        qc.invalidateQueries({ queryKey: ["products"] }),
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [qc]);
   const cats = useQuery({
     queryKey: ["categories"],
     queryFn: async () => (await supabase.from("gift_categories").select("id,slug,name,emoji").order("sort_order")).data ?? [],
@@ -66,7 +78,7 @@ function Home() {
             const available = p.stock_physical - p.stock_reserved;
             const cat = catById.get(p.category_id);
             return (
-              <article key={p.id} className="overflow-hidden rounded-2xl border border-border bg-card">
+              <article key={p.id} data-product={p.name} className="overflow-hidden rounded-2xl border border-border bg-card">
                 <div className="grid aspect-square place-items-center bg-secondary text-5xl">{cat?.emoji ?? "🎁"}</div>
                 <div className="space-y-1 p-3">
                   <h3 className="font-sans text-sm font-semibold">{p.name}</h3>
