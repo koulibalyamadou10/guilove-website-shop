@@ -2,15 +2,12 @@ import * as React from 'react'
 import { createAuthEmailHandler } from '@lovable.dev/email-js'
 import { createFileRoute } from '@tanstack/react-router'
 import { CodeEmail } from '@/lib/email-templates/code-email'
-import { InviteEmail } from '@/lib/email-templates/invite'
 import { ReauthenticationEmail } from '@/lib/email-templates/reauthentication'
 
 // Configuration
 const SITE_NAME = "GuiLove Gifts"
 const SENDER_DOMAIN = "notify.guilove.shop"
-const ROOT_DOMAIN = "guilove.shop"
 const FROM_DOMAIN = "guilove.shop"
-const SITE_URL = `https://${ROOT_DOMAIN}`
 
 // The SDK handler owns verification, dispatch, and retry semantics; this file
 // owns only the email decisions: subjects, templates, and per-type props.
