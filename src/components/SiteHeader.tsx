@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Bell, Gift, LogOut, ShoppingBag } from "lucide-react";
+import { Bell, LogOut, ShoppingBag } from "lucide-react";
+import logoAsset from "@/assets/guilove-shop-logo.png.asset.json";
 import { useUnreadCount } from "@/lib/orders";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,10 +23,8 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-border/60 bg-background/85 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4">
-        <Link to="/" className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground">
-            <Gift className="h-4 w-4" />
-          </span>
+        <Link to="/" className="flex items-center gap-2" aria-label="GuiLove.shop — accueil">
+          <img src={logoAsset.url} alt="GuiLove.shop" width={40} height={40} className="h-10 w-10 rounded-xl" />
           <span className="font-display text-lg">GuiLove <em className="text-accent">Gifts</em></span>
         </Link>
         <nav className="flex items-center gap-1">
