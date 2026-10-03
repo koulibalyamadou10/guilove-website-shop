@@ -17,8 +17,8 @@ import { PRODUCT_STATUS } from "./produits.index";
 
 export const Route = createFileRoute("/_authenticated/admin/produits/$id")({ component: Page });
 
-type Form = { name: string; slug: string; category_id: string; description: string; price_gnf: number; stock_physical: number; low_stock_threshold: number; images: string[]; thumbnails: string[]; is_featured: boolean; status: string };
-const EMPTY: Form = { name: "", slug: "", category_id: "", description: "", price_gnf: 0, stock_physical: 0, low_stock_threshold: 2, images: [], thumbnails: [], is_featured: false, status: "draft" };
+type Form = { name: string; slug: string; category_id: string; description: string; price_gnf: number; stock_physical: number; low_stock_threshold: number; images: string[]; thumbnails: string[]; main: number; is_featured: boolean; status: string };
+const EMPTY: Form = { name: "", slug: "", category_id: "", description: "", price_gnf: 0, stock_physical: 0, low_stock_threshold: 2, images: [], thumbnails: [], main: 0, is_featured: false, status: "draft" };
 const slugify = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 function Page() {
@@ -39,7 +39,7 @@ function Page() {
   useEffect(() => {
     const p = prod.data;
     if (p) {
-      setF({ name: p.name, slug: p.slug, category_id: p.category_id, description: p.description, price_gnf: p.price_gnf, stock_physical: p.stock_physical, low_stock_threshold: p.low_stock_threshold, images: p.images, thumbnails: p.thumbnails ?? [], is_featured: p.is_featured, status: p.status });
+      setF({ name: p.name, slug: p.slug, category_id: p.category_id, description: p.description, price_gnf: p.price_gnf, stock_physical: p.stock_physical, low_stock_threshold: p.low_stock_threshold, images: p.images, thumbnails: p.thumbnails ?? [], main: p.main_image_index ?? 0, is_featured: p.is_featured, status: p.status });
       setStock({ physical: p.stock_physical, reserved: p.stock_reserved });
     }
   }, [prod.data]);
@@ -57,7 +57,7 @@ function Page() {
     if (status === "published" && f.images.length === 0) { toast.error("Ajoutez au moins une photo avant de publier."); return; }
     setBusy(true);
     const row = { name: f.name.trim(), slug: f.slug || slugify(f.name), category_id: f.category_id, description: f.description, price_gnf: f.price_gnf,
-      low_stock_threshold: f.low_stock_threshold, images: f.images, thumbnails: pad(f), is_featured: f.is_featured, status: (status ?? f.status) as never, is_demo: false };
+      low_stock_threshold: f.low_stock_threshold, images: f.images, thumbnails: pad(f), main_image_index: f.images.length ? Math.min(f.main, f.images.length - 1) : 0, is_featured: f.is_featured, status: (status ?? f.status) as never, is_demo: false };
     const res = isNew
       ? await supabase.from("gift_products").insert({ ...row, stock_physical: Math.max(0, f.stock_physical) }).select("id").single()
       : await supabase.from("gift_products").update(row).eq("id", id).select("id").single();
@@ -83,11 +83,17 @@ function Page() {
     const pairs = fn(x.images.map((u, i) => [u, pad(x)[i]!] as [string, string]));
     return { ...x, images: pairs.map((p) => p[0]), thumbnails: pairs.map((p) => p[1]) };
   };
-  const move = (i: number, d: number) => setF((x) => apply(x, (a) => { const t = a[i]!; a[i] = a[i + d]!; a[i + d] = t; return a; }));
-  const makeMain = (i: number) => setF((x) => apply(x, (a) => { const [m] = a.splice(i, 1); return m ? [m, ...a] : a; }));
-  const remove = async (i: number) => { const url = f.images[i]; setF((x) => apply(x, (a) => a.filter((_, j) => j !== i))); if (url?.includes("product-images")) await deleteProductImage(url!); };
+  const move = (i: number, d: number) => setF((x) => ({ ...apply(x, (a) => { const t = a[i]!; a[i] = a[i + d]!; a[i + d] = t; return a; }), main: x.main === i ? i + d : x.main === i + d ? i : x.main }));
+  const makeMain = (i: number) => { setF((x) => ({ ...x, main: i })); toast.success("Photo principale choisie — pensez à enregistrer"); };
+  const remove = async (i: number) => {
+    const url = f.images[i];
+    const wasMain = f.main === i;
+    setF((x) => ({ ...apply(x, (a) => a.filter((_, j) => j !== i)), main: wasMain ? 0 : x.main > i ? x.main - 1 : x.main }));
+    if (wasMain && f.images.length > 1) toast.info("La photo principale a été supprimée : la première photo restante devient la photo principale.");
+    if (url?.includes("product-images")) await deleteProductImage(url!);
+  };
 
-  const previewProduct: Product = { id: "preview", name: f.name || "Nom du produit", slug: "preview", description: f.description, price_gnf: f.price_gnf, stock_physical: stock.physical || f.stock_physical, stock_reserved: stock.reserved, low_stock_threshold: f.low_stock_threshold, images: f.images, is_featured: f.is_featured, category_id: f.category_id, created_at: "" };
+  const previewProduct: Product = { id: "preview", name: f.name || "Nom du produit", slug: "preview", description: f.description, price_gnf: f.price_gnf, stock_physical: stock.physical || f.stock_physical, stock_reserved: stock.reserved, low_stock_threshold: f.low_stock_threshold, images: f.images, thumbnails: pad(f), main_image_index: f.main, is_featured: f.is_featured, category_id: f.category_id, created_at: "" };
   const field = "block text-sm";
 
   return (
@@ -132,15 +138,15 @@ function Page() {
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {f.images.map((u, i) => (
-                <div key={u} className={`overflow-hidden rounded-2xl border-2 bg-background ${i === 0 ? "border-primary" : "border-border"}`}>
+                <div key={u} className={`overflow-hidden rounded-2xl border-2 bg-background ${i === f.main ? "border-primary ring-2 ring-primary/40" : "border-border"}`}>
                   <div className="relative">
                     <img src={pad(f)[i]} alt={`Photo ${i + 1}`} loading="lazy" className="aspect-square w-full object-cover" />
                     <span className="absolute left-2 top-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-semibold backdrop-blur">{i + 1}</span>
-                    {i === 0 && <span className="absolute bottom-2 left-2 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground">Photo principale</span>}
+                    {i === f.main && <span className="absolute bottom-2 left-2 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground">Photo principale</span>}
                   </div>
                   <div className="grid grid-cols-4 border-t border-border">
                     <button type="button" className={photoBtn} aria-label="Déplacer à gauche" onClick={() => move(i, -1)} disabled={i === 0}><ArrowLeft className="h-4 w-4" /></button>
-                    <button type="button" className={photoBtn} aria-label="Choisir comme photo principale" onClick={() => makeMain(i)} disabled={i === 0}><Star className={`h-4 w-4 ${i === 0 ? "fill-primary text-primary" : ""}`} /></button>
+                    <button type="button" className={photoBtn} aria-label="Choisir comme photo principale" onClick={() => makeMain(i)} disabled={i === f.main}><Star className={`h-4 w-4 ${i === f.main ? "fill-primary text-primary" : ""}`} /></button>
                     <button type="button" className={photoBtn} aria-label="Déplacer à droite" onClick={() => move(i, 1)} disabled={i === f.images.length - 1}><ArrowRight className="h-4 w-4" /></button>
                     <button type="button" className={photoBtn} aria-label="Supprimer la photo" onClick={() => remove(i)}><Trash2 className="h-4 w-4 text-destructive" /></button>
                   </div>

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { haptic } from "@/lib/haptics";
 import { ChevronLeft, ShoppingBag } from "lucide-react";
@@ -10,7 +10,7 @@ import { GalleryLightbox, Slider } from "@/components/ProductGallery";
 import { QuantityControl } from "@/components/QuantityControl";
 import { StockBadge } from "@/components/StockBadge";
 import { Button } from "@/components/ui/button";
-import { available, categoriesQuery, productBySlugQuery, useLiveStock } from "@/lib/catalog";
+import { available, mainIndex, categoriesQuery, productBySlugQuery, useLiveStock } from "@/lib/catalog";
 import { useCart, MAX_ITEMS } from "@/lib/cart";
 import { formatGNF } from "@/lib/format";
 
@@ -36,6 +36,8 @@ function ProductPage() {
   const cart = useCart();
   const [idx, setIdx] = useState(0);
   const [open, setOpen] = useState(false);
+  const mainI = p ? mainIndex(p) : 0;
+  useEffect(() => { setIdx(mainI); }, [p?.id, mainI]);
 
   if (isLoading) return <div className="min-h-screen"><SiteHeader /><p className="p-10 text-center text-muted-foreground">Chargement…</p></div>;
   if (!p)
