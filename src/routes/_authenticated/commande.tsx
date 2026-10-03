@@ -1,7 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Loader2 } from "lucide-react";
+import { haptic } from "@/lib/haptics";
+import { ConfirmSheet } from "@/components/ConfirmSheet";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -85,6 +88,12 @@ function Checkout() {
   const [order, setOrder] = useState<{ payment_reference: string; reference: string; total_gnf: number } | null>(null);
   const slotList = slots.data ?? [];
   const go = (n: number) => navigate({ to: "/commande", search: { etape: n } });
+  const prevStep = useRef(step);
+  const dir = step >= prevStep.current ? "slide-from-right" : "slide-from-left";
+  useEffect(() => { prevStep.current = step; window.scrollTo({ top: 0, behavior: "smooth" }); }, [step]);
+  const [touched, setTouched] = useState(false);
+  const [leaveOpen, setLeaveOpen] = useState(false);
+  useEffect(() => setTouched(false), [step]);
 
   useEffect(() => { if (loaded && cart.count === 0 && !order) navigate({ to: "/panier" }); }, [loaded, cart.count, order, navigate]);
   useEffect(() => {
@@ -103,7 +112,8 @@ function Checkout() {
 
   function next() {
     const err = validate(step, s, slotList);
-    if (err) { toast.error(err); return; }
+    if (err) { haptic("error"); setTouched(true); return; }
+    haptic("tap");
     go(step + 1);
   }
 
@@ -124,11 +134,17 @@ function Checkout() {
     }
     const p = await startPay({ data: { paymentReference: o.payment_reference, scenario } });
     setBusy(false);
-    if (!p.ok) { toast.error(p.error); return; }
+    if (!p.ok) { haptic("error"); toast.error(p.error); return; }
+    haptic("success");
     navigate({ to: "/paiement/$ref", params: { ref: o.payment_reference } });
   }
 
-  const choice = (active: boolean) => `w-full rounded-2xl border p-4 text-left transition ${active ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/50"}`;
+  const choice = (active: boolean) => `relative w-full rounded-2xl border p-4 pr-12 text-left transition duration-200 active:scale-[0.98] ${active ? "-translate-y-0.5 border-primary bg-primary/10 shadow-[var(--shadow-glow)]" : "border-border bg-card hover:border-primary/50"}`;
+  const Tick = ({ on }: { on: boolean }) => on ? <span className="scale-in-soft absolute right-4 top-4 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="h-3.5 w-3.5" /></span> : null;
+  const pick = (patch: Partial<CheckoutState>) => { haptic("tap"); update(patch); };
+  const stepError = step < 6 ? validate(step, s, slotList) : null;
+  const fieldErr = (bad: boolean) => touched && bad;
+  const Err = ({ show, children }: { show: boolean; children: React.ReactNode }) => show ? <p className="shake text-xs text-destructive">{children}</p> : null;
   const slotLabel = slotList.find((x) => x.key === s.deliverySlot);
 
   return (
@@ -140,15 +156,23 @@ function Checkout() {
           <p className="text-xs text-muted-foreground">{Math.round((step / 6) * 100)} %</p>
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuemin={1} aria-valuemax={6} aria-valuenow={step}>
-          <div className="h-full rounded-full bg-rose-gradient transition-[width] duration-500" style={{ width: `${(step / 6) * 100}%` }} />
+          <div className="h-full rounded-full bg-rose-gradient transition-[width] duration-500 ease-out" style={{ width: `${(step / 6) * 100}%` }} />
         </div>
+        <ol className="mt-3 flex justify-between" aria-hidden>
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <li key={i} className={`grid h-6 w-6 place-items-center rounded-full text-[10px] font-bold transition-colors duration-300 ${i < step ? "bg-primary text-primary-foreground" : i === step ? "border-2 border-primary text-accent" : "bg-secondary text-muted-foreground"}`}>
+              {i < step ? <Check key={`c${i}`} className="scale-in-soft h-3 w-3" /> : i}
+            </li>
+          ))}
+        </ol>
+        <div key={step} className={dir}>
 
         {step === 2 && (
           <section className="mt-6 space-y-4">
             <h1 className="text-3xl">Destinataire</h1>
             <p className="text-sm text-muted-foreground">GuiLove Team contactera cette personne pour organiser la remise. Aucune adresse ne vous est demandée.</p>
-            <div className="space-y-1.5"><Label htmlFor="rn">Nom du destinataire</Label><Input id="rn" maxLength={100} value={s.recipientName} onChange={(e) => update({ recipientName: e.target.value })} /></div>
-            <div className="space-y-1.5"><Label htmlFor="rp">Numéro de téléphone</Label><Input id="rp" type="tel" inputMode="tel" placeholder="+224 6XX XX XX XX" value={s.recipientPhone} onChange={(e) => update({ recipientPhone: e.target.value })} /></div>
+            <div className="space-y-1.5"><Label htmlFor="rn">Nom du destinataire</Label><Input id="rn" maxLength={100} aria-invalid={fieldErr(s.recipientName.trim().length < 2)} value={s.recipientName} onChange={(e) => update({ recipientName: e.target.value })} /><Err show={fieldErr(s.recipientName.trim().length < 2)}>Indiquez le nom du destinataire.</Err></div>
+            <div className="space-y-1.5"><Label htmlFor="rp">Numéro de téléphone</Label><Input id="rp" type="tel" inputMode="tel" placeholder="+224 6XX XX XX XX" aria-invalid={fieldErr(!PHONE_RE.test(s.recipientPhone.trim()))} value={s.recipientPhone} onChange={(e) => update({ recipientPhone: e.target.value })} /><Err show={fieldErr(!PHONE_RE.test(s.recipientPhone.trim()))}>Numéro invalide. Exemple : +224 6XX XX XX XX</Err></div>
           </section>
         )}
 
@@ -162,7 +186,8 @@ function Checkout() {
             </div>
             <div className="space-y-2" role="radiogroup" aria-label="Identité">
               {(Object.keys(IDENTITY_LABELS) as (keyof typeof IDENTITY_LABELS)[]).map((k) => (
-                <button key={k} type="button" role="radio" aria-checked={s.identityMode === k} className={choice(s.identityMode === k)} onClick={() => update({ identityMode: k })}>
+                <button key={k} type="button" role="radio" aria-checked={s.identityMode === k} className={choice(s.identityMode === k)} onClick={() => pick({ identityMode: k })}>
+                  <Tick on={s.identityMode === k} />
                   <p className="font-semibold">{IDENTITY_LABELS[k]}</p>
                   <p className="text-xs text-muted-foreground">
                     {k === "revealed" && "Le destinataire sait que le cadeau vient de vous."}
@@ -179,12 +204,14 @@ function Checkout() {
           <section className="mt-6 space-y-5">
             <h1 className="text-3xl">Livraison</h1>
             <div className="space-y-2">
-              <button type="button" className={choice(s.deliveryMode === "simple")} onClick={() => update({ deliveryMode: "simple" })}>
-                <div className="flex justify-between"><p className="font-semibold">Livraison simple</p><p className="text-accent">{formatGNF(fees.simple)}</p></div>
+              <button type="button" className={choice(s.deliveryMode === "simple")} role="radio" aria-checked={s.deliveryMode === "simple"} onClick={() => pick({ deliveryMode: "simple" })}>
+                <Tick on={s.deliveryMode === "simple"} />
+                <div className="flex justify-between gap-2"><p className="font-semibold">Livraison simple</p><p className="text-accent">{formatGNF(fees.simple)}</p></div>
                 <p className="text-xs text-muted-foreground">Remise normale par un livreur.</p>
               </button>
-              <button type="button" className={choice(s.deliveryMode === "romantic")} onClick={() => update({ deliveryMode: "romantic" })}>
-                <div className="flex justify-between"><p className="font-semibold">Livraison romantique</p><p className="text-accent">{formatGNF(fees.romantic)}</p></div>
+              <button type="button" className={choice(s.deliveryMode === "romantic")} role="radio" aria-checked={s.deliveryMode === "romantic"} onClick={() => pick({ deliveryMode: "romantic" })}>
+                <Tick on={s.deliveryMode === "romantic"} />
+                <div className="flex justify-between gap-2"><p className="font-semibold">Livraison romantique</p><p className="text-accent">{formatGNF(fees.romantic)}</p></div>
                 <ul className="mt-1 list-inside list-disc text-xs text-muted-foreground">
                   <li>Accompagnateur et présentation romantique</li><li>Musique douce et lecture de votre message</li>
                   <li>Vidéo souvenir si le destinataire accepte</li><li>Carte personnalisée gratuite et facultative</li>
@@ -199,7 +226,7 @@ function Checkout() {
                 </label>
                 {s.cardEnabled && (<>
                   <div className="flex gap-2">{CARD_TEMPLATES.map((t) => (
-                    <button key={t.key} type="button" onClick={() => update({ cardTemplate: t.key })} className={`flex-1 rounded-xl border p-2 text-xs ${s.cardTemplate === t.key ? "border-primary" : "border-border"}`}>{t.emoji} {t.label}</button>
+                    <button key={t.key} type="button" onClick={() => pick({ cardTemplate: t.key })} className={`flex-1 rounded-xl border p-2 text-xs transition active:scale-95 ${s.cardTemplate === t.key ? "border-primary bg-primary/10" : "border-border"}`}>{t.emoji} {t.label}</button>
                   ))}</div>
                   <Textarea rows={3} maxLength={300} placeholder="Texte de la carte" value={s.cardText} onChange={(e) => update({ cardText: e.target.value })} />
                   <div className="rounded-xl bg-gradient-to-br from-primary/30 to-accent/20 p-5 text-center" aria-label="Aperçu de la carte">
@@ -219,8 +246,8 @@ function Checkout() {
               {slotList.filter((x) => x.enabled).map((x) => {
                 const ok = !!s.deliveryDate && isSlotAllowed(s.deliveryDate, x.start);
                 return (
-                  <button key={x.key} type="button" disabled={!ok} onClick={() => update({ deliverySlot: x.key })}
-                    className={`rounded-xl border p-2 text-xs disabled:opacity-40 ${s.deliverySlot === x.key && ok ? "border-primary bg-primary/10" : "border-border"}`}>
+                  <button key={x.key} type="button" disabled={!ok} onClick={() => pick({ deliverySlot: x.key })} aria-pressed={s.deliverySlot === x.key && ok}
+                    className={`rounded-xl border p-2.5 text-xs transition duration-200 active:scale-95 disabled:opacity-40 ${s.deliverySlot === x.key && ok ? "-translate-y-0.5 border-primary bg-primary/10 shadow-[var(--shadow-glow)]" : "border-border"}`}>
                     <p className="font-semibold">{x.label}</p><p className="text-muted-foreground">{x.start}–{x.end}</p>
                   </button>
                 );
@@ -228,7 +255,8 @@ function Checkout() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="wa">Votre numéro WhatsApp</Label>
-              <Input id="wa" type="tel" inputMode="tel" placeholder="+224 6XX XX XX XX" value={s.senderWhatsapp} onChange={(e) => update({ senderWhatsapp: e.target.value })} />
+              <Input id="wa" type="tel" inputMode="tel" placeholder="+224 6XX XX XX XX" aria-invalid={fieldErr(!PHONE_RE.test(s.senderWhatsapp.trim()))} value={s.senderWhatsapp} onChange={(e) => update({ senderWhatsapp: e.target.value })} />
+              <Err show={fieldErr(!PHONE_RE.test(s.senderWhatsapp.trim()))}>Votre numéro WhatsApp est obligatoire.</Err>
               <p className="text-xs text-muted-foreground">Pour les informations de commande{s.deliveryMode === "romantic" ? " et la vidéo souvenir" : ""}. GuiLove Team : {GUILOVE_TEAM_PHONE}.</p>
             </div>
           </section>
@@ -273,6 +301,7 @@ function Checkout() {
             </div>
             <p className="text-lg">Montant : <strong>{order ? formatGNF(order.total_gnf) : serverTotal ? formatGNF(serverTotal.items + fee) : "…"}</strong></p>
             <div className="rounded-2xl border border-warning/60 bg-warning/10 p-4">
+              {busy && <p className="mb-3 flex items-center gap-2 text-sm font-semibold" role="status"><Loader2 className="h-4 w-4 animate-spin" /> Vérification du paiement…</p>}
               <p className="text-sm font-semibold text-warning">Mode simulation — aucun débit réel, aucun appel à Djomy</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <Button disabled={busy} onClick={() => pay("success")}>Simuler : succès</Button>
@@ -284,19 +313,27 @@ function Checkout() {
             </div>
           </section>
         )}
+        </div>
       </div>
 
       {step < 6 && (
-        <div className="fixed inset-x-0 bottom-0 border-t border-border bg-background/95 backdrop-blur">
-          <div className="mx-auto flex max-w-xl gap-2 p-4">
-            <Button variant="secondary" className="flex-1" onClick={() => (step === 2 ? navigate({ to: "/panier" }) : go(step - 1))}>Retour</Button>
-            <Button className="flex-1" disabled={step === 5 && !!serverTotal && !serverTotal.ok} onClick={next}>Continuer</Button>
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
+          <div className="mx-auto max-w-xl px-4 pt-3 pb-4">
+            {stepError && <p className="mb-2 text-center text-xs text-muted-foreground">{stepError}</p>}
+            <div className="flex gap-3">
+              <Button variant="secondary" size="lg" className="w-[34%]" onClick={() => { haptic("tap"); step === 2 ? setLeaveOpen(true) : go(step - 1); }}>← Retour</Button>
+              <Button size="lg" className="flex-1 transition-[filter,opacity,transform] duration-300" aria-disabled={!!stepError}
+                disabled={!!stepError || (step === 5 && (!serverTotal || !serverTotal.ok))} onClick={next}>Suivant →</Button>
+            </div>
           </div>
         </div>
       )}
       {step === 6 && (
-        <div className="mx-auto max-w-xl px-4 pt-4"><Button variant="ghost" onClick={() => go(5)}>Retour au récapitulatif</Button></div>
+        <div className="mx-auto max-w-xl px-4 pt-4"><Button variant="ghost" disabled={busy} onClick={() => go(5)}>← Retour au récapitulatif</Button></div>
       )}
+      <ConfirmSheet open={leaveOpen} onOpenChange={setLeaveOpen} title="Revenir au panier ?"
+        description="Vos informations saisies sont conservées. Vous pourrez reprendre à tout moment."
+        confirmLabel="Revenir au panier" cancelLabel="Rester ici" onConfirm={() => navigate({ to: "/panier" })} />
     </div>
   );
 }
