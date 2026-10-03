@@ -7,7 +7,7 @@ import { formatGNF } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { StockBadge } from "@/components/StockBadge";
 
-export function ProductVisual({ product, emoji, className = "" }: { product: Product; emoji?: string | null; className?: string }) {
+export function ProductVisual({ product, emoji, className = "" }: { product: Product; emoji?: string | null | undefined; className?: string }) {
   const img = product.images[0];
   return img ? (
     <img src={img} alt={product.name} loading="lazy" decoding="async" className={`h-full w-full object-cover ${className}`} />
@@ -18,7 +18,7 @@ export function ProductVisual({ product, emoji, className = "" }: { product: Pro
   );
 }
 
-export function ProductCard({ product, category }: { product: Product; category?: Category }) {
+export function ProductCard({ product, category }: { product: Product; category?: Category | undefined }) {
   const cart = useCart();
   const avail = available(product);
   return (
