@@ -2,15 +2,12 @@ import * as React from 'react'
 import { createAuthEmailHandler } from '@lovable.dev/email-js'
 import { createFileRoute } from '@tanstack/react-router'
 import { CodeEmail } from '@/lib/email-templates/code-email'
-import { InviteEmail } from '@/lib/email-templates/invite'
 import { ReauthenticationEmail } from '@/lib/email-templates/reauthentication'
 
 // Configuration
 const SITE_NAME = "GuiLove Gifts"
 const SENDER_DOMAIN = "notify.guilove.shop"
-const ROOT_DOMAIN = "guilove.shop"
 const FROM_DOMAIN = "guilove.shop"
-const SITE_URL = `https://${ROOT_DOMAIN}`
 
 // The SDK handler owns verification, dispatch, and retry semantics; this file
 // owns only the email decisions: subjects, templates, and per-type props.
@@ -25,21 +22,25 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
           sendUrl: process.env['LOVABLE_SEND_URL'],
           emails: {
             signup: {
-              subject: 'Votre code de vérification GuiLove.shop',
+              subject: 'Bienvenue sur GuiLove Gifts – Confirmez votre e-mail',
               render: (data) =>
                 React.createElement(CodeEmail, {
-                  title: 'Vérifiez votre adresse e-mail',
-                  intro: 'Bienvenue sur GuiLove.shop ! Saisissez ce code pour vérifier votre adresse et activer votre compte :',
+                  title: 'Bienvenue sur GuiLove Gifts 🎁',
+                  intro: 'Merci d’avoir créé votre compte GuiLove Gifts. Pour protéger votre compte et terminer votre inscription, confirmez votre adresse e-mail en saisissant ce code sur GuiLove.shop :',
                   token: data.token ?? '',
+                  after: 'Après confirmation, vous pourrez créer votre code personnel à 5 chiffres et accéder à GuiLove.shop.',
+                  footer: 'Si vous n’êtes pas à l’origine de cette inscription, ignorez simplement cet e-mail.',
                 }),
             },
             invite: {
-              subject: "Vous êtes invité sur GuiLove.shop",
+              subject: 'Vous êtes invité à rejoindre GuiLove Gifts',
               render: (data) =>
-                React.createElement(InviteEmail, {
-                  siteName: SITE_NAME,
-                  siteUrl: SITE_URL,
-                  confirmationUrl: data.url,
+                React.createElement(CodeEmail, {
+                  title: 'Rejoignez l’équipe GuiLove Gifts',
+                  intro: 'Vous avez été invité à rejoindre GuiLove.shop. Cliquez sur le bouton pour accepter l’invitation et créer votre compte.',
+                  buttonLabel: 'Accepter l’invitation',
+                  buttonUrl: data.url,
+                  footer: 'Si vous n’attendiez pas cette invitation, ignorez simplement cet e-mail.',
                 }),
             },
             magiclink: {

@@ -1,63 +1,19 @@
 import * as React from 'react'
 import { render } from '@react-email/render'
 import { createFileRoute } from '@tanstack/react-router'
-import { SignupEmail } from '@/lib/email-templates/signup'
-import { InviteEmail } from '@/lib/email-templates/invite'
-import { MagicLinkEmail } from '@/lib/email-templates/magic-link'
-import { RecoveryEmail } from '@/lib/email-templates/recovery'
-import { EmailChangeEmail } from '@/lib/email-templates/email-change'
-import { ReauthenticationEmail } from '@/lib/email-templates/reauthentication'
+import { CodeEmail } from '@/lib/email-templates/code-email'
 
 const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
-  signup: SignupEmail,
-  invite: InviteEmail,
-  magiclink: MagicLinkEmail,
-  recovery: RecoveryEmail,
-  email_change: EmailChangeEmail,
-  reauthentication: ReauthenticationEmail,
+  signup: CodeEmail, invite: CodeEmail, magiclink: CodeEmail, recovery: CodeEmail, email_change: CodeEmail, reauthentication: CodeEmail,
 }
-
-// Configuration
-const SITE_NAME = "GuiLove Gifts"
-const ROOT_DOMAIN = "guilove.shop"
-
-// Sample data for preview mode ONLY (not used in actual email sending).
-// URLs are baked in at scaffold time from the project's real data.
-// The sample email uses a fixed placeholder (RFC 6761 .test TLD) so the Go backend
-// can always find-and-replace it with the actual recipient when sending test emails,
-// even if the project's domain has changed since the template was scaffolded.
-const SAMPLE_PROJECT_URL = "https://guiloveshop.lovable.app"
-const SAMPLE_EMAIL = "user@example.test"
+const SAMPLE_PROJECT_URL = "https://guilove.shop"
 const SAMPLE_DATA: Record<string, object> = {
-  signup: {
-    siteName: SITE_NAME,
-    siteUrl: SAMPLE_PROJECT_URL,
-    recipient: SAMPLE_EMAIL,
-    confirmationUrl: SAMPLE_PROJECT_URL,
-  },
-  magiclink: {
-    siteName: SITE_NAME,
-    confirmationUrl: SAMPLE_PROJECT_URL,
-  },
-  recovery: {
-    siteName: SITE_NAME,
-    confirmationUrl: SAMPLE_PROJECT_URL,
-  },
-  invite: {
-    siteName: SITE_NAME,
-    siteUrl: SAMPLE_PROJECT_URL,
-    confirmationUrl: SAMPLE_PROJECT_URL,
-  },
-  email_change: {
-    siteName: SITE_NAME,
-    oldEmail: SAMPLE_EMAIL,
-    email: SAMPLE_EMAIL,
-    newEmail: SAMPLE_EMAIL,
-    confirmationUrl: SAMPLE_PROJECT_URL,
-  },
-  reauthentication: {
-    token: '123456',
-  },
+  signup: { title: 'Bienvenue sur GuiLove Gifts 🎁', intro: 'Merci d’avoir créé votre compte GuiLove Gifts. Pour protéger votre compte et terminer votre inscription, confirmez votre adresse e-mail en saisissant ce code sur GuiLove.shop :', token: '123456', after: 'Après confirmation, vous pourrez créer votre code personnel à 5 chiffres et accéder à GuiLove.shop.', footer: 'Si vous n’êtes pas à l’origine de cette inscription, ignorez simplement cet e-mail.' },
+  invite: { title: 'Rejoignez l’équipe GuiLove Gifts', intro: 'Vous avez été invité à rejoindre GuiLove.shop.', buttonLabel: 'Accepter l’invitation', buttonUrl: SAMPLE_PROJECT_URL },
+  magiclink: { title: 'Votre code de connexion', intro: 'Voici votre code de connexion :', token: '123456' },
+  recovery: { title: 'Mot de passe oublié', intro: 'Saisissez ce code sur GuiLove.shop pour choisir un nouveau mot de passe :', token: '123456' },
+  email_change: { title: 'Changement d’adresse e-mail', intro: 'Saisissez ce code dans Mon profil pour valider votre nouvelle adresse :', token: '123456' },
+  reauthentication: { title: 'Code de sécurité', intro: 'Saisissez ce code pour confirmer votre action sur GuiLove.shop :', token: '123456' },
 }
 
 export const Route = createFileRoute("/lovable/email/auth/preview")({
