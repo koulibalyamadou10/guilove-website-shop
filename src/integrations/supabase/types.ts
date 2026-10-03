@@ -168,6 +168,33 @@ export type Database = {
           },
         ]
       }
+      gift_identity_links: {
+        Row: {
+          created_at: string
+          external_user_id: string
+          id: string
+          last_login_at: string
+          provider: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          external_user_id: string
+          id?: string
+          last_login_at?: string
+          provider: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          external_user_id?: string
+          id?: string
+          last_login_at?: string
+          provider?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       gift_notifications: {
         Row: {
           body: string
@@ -609,6 +636,48 @@ export type Database = {
         }
         Relationships: []
       }
+      gift_sso_codes: {
+        Row: {
+          audience: string
+          code_hash: string
+          created_at: string
+          email: string
+          expires_at: string
+          external_user_id: string
+          full_name: string | null
+          id: string
+          issuer: string
+          request_nonce: string
+          used_at: string | null
+        }
+        Insert: {
+          audience: string
+          code_hash: string
+          created_at?: string
+          email: string
+          expires_at: string
+          external_user_id: string
+          full_name?: string | null
+          id?: string
+          issuer: string
+          request_nonce: string
+          used_at?: string | null
+        }
+        Update: {
+          audience?: string
+          code_hash?: string
+          created_at?: string
+          email?: string
+          expires_at?: string
+          external_user_id?: string
+          full_name?: string | null
+          id?: string
+          issuer?: string
+          request_nonce?: string
+          used_at?: string | null
+        }
+        Relationships: []
+      }
       gift_stock_movements: {
         Row: {
           created_at: string
@@ -716,6 +785,18 @@ export type Database = {
         }
         Returns: Json
       }
+      gift_fail_payment: {
+        Args: {
+          _note?: string
+          _payment_reference: string
+          _status: Database["public"]["Enums"]["gift_payment_status"]
+        }
+        Returns: Json
+      }
+      gift_mark_payment_pending: {
+        Args: { _payment_reference: string }
+        Returns: Json
+      }
       gift_mark_payment_verifying: {
         Args: { _payment_reference: string }
         Returns: Json
@@ -730,6 +811,10 @@ export type Database = {
           _transaction_id: string
         }
         Returns: Json
+      }
+      gift_slot_enabled: {
+        Args: { _slot: Database["public"]["Enums"]["gift_delivery_slot"] }
+        Returns: boolean
       }
       gift_slot_start: {
         Args: {

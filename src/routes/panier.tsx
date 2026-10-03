@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -31,6 +31,7 @@ type CheckResult = { ok: boolean; max_ok: boolean; items: { product_id: string; 
 function CartPage() {
   useLiveStock();
   const cart = useCart();
+  const navigate = useNavigate();
   const products = useQuery(productsQuery);
   const cats = useQuery(categoriesQuery);
   const [checking, setChecking] = useState(false);
@@ -52,6 +53,7 @@ function CartPage() {
     if (!r.max_ok) { toast.error(`Maximum ${MAX_ITEMS} articles par commande.`); return; }
     if (!r.ok) { toast.error("Cet article n’est plus disponible dans la quantité demandée. Veuillez modifier votre panier."); return; }
     setVerified(true);
+    navigate({ to: "/commande", search: { etape: 2 } });
     return;
   }
 
@@ -119,7 +121,7 @@ function CartPage() {
           <div className="mx-auto max-w-2xl space-y-3 p-4">
             {verified && (
               <p className="flex items-center gap-2 rounded-xl bg-success/15 p-3 text-sm text-success" data-testid="verified">
-                <CheckCircle2 className="h-4 w-4" /> Stock vérifié. La suite de la commande arrive à l’étape suivante.
+                <CheckCircle2 className="h-4 w-4" /> Stock vérifié.
               </p>
             )}
             <div className="flex items-center justify-between">
