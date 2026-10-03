@@ -49,10 +49,10 @@ function Home() {
       <SiteHeader />
       <section className="relative overflow-hidden">
         <img src={coverAsset.url} alt="" aria-hidden fetchPriority="high"
-          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-[center_80%] opacity-45 blur-[6px]" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/70 via-background/60 to-background" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,var(--background)_85%)] opacity-70" />
-        <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-10 text-center sm:pb-20 sm:pt-16">
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center blur-[1px]" />
+        <div className="pointer-events-none absolute inset-0 bg-background/25" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-background" />
+        <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-10 text-center [text-shadow:0_2px_12px_rgb(0_0_0/0.75)] sm:pb-20 sm:pt-16">
           <img src={logoAsset.url} alt="GuiLove.shop" width={96} height={96} className="mx-auto h-20 w-20 rounded-3xl shadow-[var(--shadow-glow)] sm:h-24 sm:w-24" />
           <p className="mt-5 text-xs uppercase tracking-[0.3em] text-accent">GuiLove.shop</p>
           <h1 className="mx-auto mt-4 max-w-2xl text-4xl leading-tight sm:text-6xl">
