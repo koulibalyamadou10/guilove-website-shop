@@ -12,7 +12,7 @@ import { LogOut } from "lucide-react";
 import { formatGNF } from "@/lib/format";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PinInput } from "@/components/PinInput";
-import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { Mail } from "lucide-react";
 import { EmailChange } from "@/components/EmailChange";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
