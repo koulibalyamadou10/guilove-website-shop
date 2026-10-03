@@ -42,16 +42,17 @@ function CartPage() {
   const problems = rows.filter(({ line, p }) => !p || available(p) < line.quantity);
   const total = rows.reduce((s, { line, p }) => s + (p ? p.price_gnf * line.quantity : 0), 0);
 
-  async function verify() {
+  async function verify(): Promise<void> {
     setChecking(true);
     setVerified(false);
     const { data, error } = await supabase.rpc("gift_check_cart", { _items: cart.lines });
     setChecking(false);
-    if (error) return toast.error("Vérification impossible, réessayez.");
+    if (error) { toast.error("Vérification impossible, réessayez."); return; }
     const r = data as unknown as CheckResult;
-    if (!r.max_ok) return toast.error(`Maximum ${MAX_ITEMS} articles par commande.`);
-    if (!r.ok) return toast.error("Cet article n’est plus disponible dans la quantité demandée. Veuillez modifier votre panier.");
+    if (!r.max_ok) { toast.error(`Maximum ${MAX_ITEMS} articles par commande.`); return; }
+    if (!r.ok) { toast.error("Cet article n’est plus disponible dans la quantité demandée. Veuillez modifier votre panier."); return; }
     setVerified(true);
+    return;
   }
 
   return (
