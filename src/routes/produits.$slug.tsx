@@ -6,6 +6,8 @@ import { haptic } from "@/lib/haptics";
 import { ChevronLeft, ShoppingBag } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductVisual } from "@/components/ProductCard";
+import { GalleryLightbox, Slider } from "@/components/ProductGallery";
+import { QuantityControl } from "@/components/QuantityControl";
 import { StockBadge } from "@/components/StockBadge";
 import { Button } from "@/components/ui/button";
 import { available, categoriesQuery, productBySlugQuery, useLiveStock } from "@/lib/catalog";
@@ -33,6 +35,7 @@ function ProductPage() {
   const cats = useQuery(categoriesQuery);
   const cart = useCart();
   const [idx, setIdx] = useState(0);
+  const [open, setOpen] = useState(false);
 
   if (isLoading) return <div className="min-h-screen"><SiteHeader /><p className="p-10 text-center text-muted-foreground">Chargement…</p></div>;
   if (!p)
