@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { SiteHeader } from "@/components/SiteHeader";
-import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { Button } from "@/components/ui/button";
 import { STATUS_LABELS, SLOT_LABELS, fmtDate, myOrdersQuery, statusPill, statusProgress } from "@/lib/orders";
 import { formatGNF } from "@/lib/format";
@@ -52,7 +51,7 @@ function MyGifts() {
             </li>
           ))}
         </ul>
-        <div className="mt-8"><WhatsAppButton /></div>
+        <p className="mt-8 text-center text-sm text-muted-foreground">Besoin d'aide ? Ouvrez le cadeau concerné, puis « Contacter GuiLove Team ».</p>
       </div>
     </div>
   );
