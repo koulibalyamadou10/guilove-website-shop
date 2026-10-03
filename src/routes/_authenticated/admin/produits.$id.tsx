@@ -2,7 +2,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, Star, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, Plus, Star, Trash2 } from "lucide-react";
+
+const photoBtn = "grid h-10 place-items-center text-muted-foreground transition hover:bg-secondary hover:text-foreground active:scale-90 disabled:opacity-30";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +30,7 @@ function Page() {
   const [stock, setStock] = useState({ physical: 0, reserved: 0 });
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [pending, setPending] = useState(0);
   const cats = useQuery({ queryKey: ["admin-categories"], queryFn: async () => (await supabase.from("gift_categories").select("id, name, is_active").order("sort_order")).data ?? [] });
   const prod = useQuery({
     queryKey: ["admin-product", id], enabled: !isNew,
@@ -115,23 +118,44 @@ function Page() {
           <p className="text-xs text-muted-foreground">Changer le prix ne modifie jamais les commandes déjà passées.</p>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_featured} onChange={(e) => setF({ ...f, is_featured: e.target.checked })} /> Mettre en avant (Cadeaux populaires)</label>
 
-          <div>
-            <p className="mb-2 text-sm">Photos (JPEG, PNG, WebP — compressées automatiquement). La première est la photo principale.</p>
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          <div className="rounded-2xl border border-border bg-card/60 p-3">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-semibold">Photos <span className="font-normal text-muted-foreground">({f.images.length})</span></p>
+                <p className="text-xs text-muted-foreground">JPEG, PNG, WebP — compressées automatiquement. Aucune limite de nombre.</p>
+              </div>
+              <label className={`pressable inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm ${busy ? "pointer-events-none opacity-60" : ""}`}>
+                <Plus className="h-4 w-4" /> Ajouter une photo
+                <input type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={busy} className="sr-only" data-testid="add-photo"
+                  onChange={(e) => { const fl = e.target.files; if (fl?.length) { setPending(fl.length); addPhotos(fl).finally(() => setPending(0)); } e.target.value = ""; }} />
+              </label>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {f.images.map((u, i) => (
-                <div key={u} className="relative overflow-hidden rounded-xl border border-border">
-                  <img src={u} alt="" className="aspect-square w-full object-cover" />
-                  {i === 0 && <span className="absolute left-1 top-1 rounded-full bg-primary px-2 text-[10px] text-primary-foreground">Principale</span>}
-                  <div className="flex justify-between bg-background/90 p-1">
-                    <button aria-label="Photo principale" onClick={() => makeMain(i)} disabled={i === 0}><Star className="h-4 w-4" /></button>
-                    <button aria-label="Monter" onClick={() => move(i, -1)} disabled={i === 0}><ArrowUp className="h-4 w-4" /></button>
-                    <button aria-label="Descendre" onClick={() => move(i, 1)} disabled={i === f.images.length - 1}><ArrowDown className="h-4 w-4" /></button>
-                    <button aria-label="Supprimer la photo" onClick={() => remove(i)}><Trash2 className="h-4 w-4 text-destructive" /></button>
+                <div key={u} className={`overflow-hidden rounded-2xl border-2 bg-background ${i === 0 ? "border-primary" : "border-border"}`}>
+                  <div className="relative">
+                    <img src={pad(f)[i]} alt={`Photo ${i + 1}`} loading="lazy" className="aspect-square w-full object-cover" />
+                    <span className="absolute left-2 top-2 rounded-full bg-background/85 px-2 py-0.5 text-[10px] font-semibold backdrop-blur">{i + 1}</span>
+                    {i === 0 && <span className="absolute bottom-2 left-2 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-semibold text-primary-foreground">Photo principale</span>}
+                  </div>
+                  <div className="grid grid-cols-4 border-t border-border">
+                    <button type="button" className={photoBtn} aria-label="Déplacer à gauche" onClick={() => move(i, -1)} disabled={i === 0}><ArrowLeft className="h-4 w-4" /></button>
+                    <button type="button" className={photoBtn} aria-label="Choisir comme photo principale" onClick={() => makeMain(i)} disabled={i === 0}><Star className={`h-4 w-4 ${i === 0 ? "fill-primary text-primary" : ""}`} /></button>
+                    <button type="button" className={photoBtn} aria-label="Déplacer à droite" onClick={() => move(i, 1)} disabled={i === f.images.length - 1}><ArrowRight className="h-4 w-4" /></button>
+                    <button type="button" className={photoBtn} aria-label="Supprimer la photo" onClick={() => remove(i)}><Trash2 className="h-4 w-4 text-destructive" /></button>
                   </div>
                 </div>
               ))}
+              {Array.from({ length: pending }).map((_, k) => (
+                <div key={`p${k}`} className="grid aspect-square place-items-center rounded-2xl border-2 border-dashed border-primary/40 bg-secondary/40">
+                  <Loader2 className="h-6 w-6 animate-spin text-accent" />
+                </div>
+              ))}
+              {f.images.length === 0 && pending === 0 && (
+                <p className="col-span-full rounded-2xl border-2 border-dashed border-border p-6 text-center text-sm text-muted-foreground">Aucune photo. Appuyez sur « Ajouter une photo ».</p>
+              )}
             </div>
-            <input type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => e.target.files && addPhotos(e.target.files)} className="mt-2 text-sm" aria-label="Ajouter des photos" />
+            {f.images.length > 0 && <p className="mt-3 text-xs text-muted-foreground">Pensez à enregistrer pour appliquer les changements de photos.</p>}
           </div>
 
           <div className="flex flex-wrap gap-2 pt-2">
