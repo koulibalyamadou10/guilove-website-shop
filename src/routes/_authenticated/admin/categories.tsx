@@ -23,13 +23,14 @@ function Page() {
   }
   async function swap(i: number, j: number) {
     const a = list[i], b = list[j];
+    if (!a || !b) return;
     const r1 = await supabase.from("gift_categories").update({ sort_order: b.sort_order }).eq("id", a.id);
     const r2 = await supabase.from("gift_categories").update({ sort_order: a.sort_order }).eq("id", b.id);
     done(r1.error ?? r2.error, "Ordre mis à jour");
   }
   async function del(id: string) {
     const { count } = await supabase.from("gift_products").select("id", { count: "exact", head: true }).eq("category_id", id);
-    if (count) return toast.error(`Impossible : ${count} produit(s) utilisent cette catégorie. Désactivez-la plutôt.`);
+    if (count) { toast.error(`Impossible : ${count} produit(s) utilisent cette catégorie. Désactivez-la plutôt.`); return; }
     const { error } = await supabase.from("gift_categories").delete().eq("id", id);
     done(error, "Catégorie supprimée");
   }

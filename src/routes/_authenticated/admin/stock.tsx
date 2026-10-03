@@ -55,7 +55,7 @@ function Manage({ id, onChange }: { id: string; onChange: () => void }) {
     queryFn: async () => (await supabase.from("gift_order_items").select("quantity, gift_orders!inner(reference, status, reservation_expires_at)").eq("product_id", id).eq("gift_orders.status", "awaiting_payment")).data ?? [],
   });
   async function submit() {
-    if (!reason.trim()) return toast.error("Un motif est obligatoire.");
+    if (!reason.trim()) { toast.error("Un motif est obligatoire."); return; }
     try { await rpc("gift_admin_adjust_stock", { _product: id, _kind: kind, _qty: qty, _reason: reason }); toast.success("Stock mis à jour"); setReason(""); onChange(); mv.refetch(); } catch { /* toast */ }
   }
   return (

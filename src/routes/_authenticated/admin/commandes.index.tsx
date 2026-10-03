@@ -48,7 +48,7 @@ function Page() {
               <tr key={o.id} className="border-t border-border hover:bg-secondary/30">
                 <td className="p-2"><Link to="/admin/commandes/$id" params={{ id: o.id }} className="font-medium text-accent">{o.reference}</Link></td>
                 <td className="p-2 text-muted-foreground">{fmtDateTime(o.created_at)}</td>
-                <td className="p-2">{o.gift_recipients?.[0]?.name ?? (o.gift_recipients as unknown as { name: string } | null)?.name}</td>
+                <td className="p-2">{(o.gift_recipients as unknown as { name: string } | null)?.name}</td>
                 <td className="p-2">{o.delivery_mode === "romantic" ? "💖 Romantique" : "Simple"} · {o.delivery_date} {SLOT_LABELS[o.delivery_slot]}</td>
                 <td className="p-2">{formatGNF(o.total_gnf)}</td>
                 <td className={`p-2 ${statusTone(o.status)}`}>{STATUS_LABELS[o.status]}</td>

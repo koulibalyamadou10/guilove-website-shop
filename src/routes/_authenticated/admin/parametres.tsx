@@ -20,10 +20,10 @@ function Page() {
   const [s, setS] = useState<S | null>(null);
   useEffect(() => { if (q.data) setS(q.data); }, [q.data]);
   if (!s) return <p className="text-sm text-muted-foreground">Chargement…</p>;
-  const fees = s.delivery_fees as { simple: number; romantic: number };
-  const wa = s.whatsapp as { display: string; wa: string };
-  const slots = s.delivery_slots as SlotConfig[];
-  const texts = (s.status_texts ?? {}) as Record<string, string>;
+  const fees = s["delivery_fees"] as { simple: number; romantic: number };
+  const wa = s["whatsapp"] as { display: string; wa: string };
+  const slots = s["delivery_slots"] as SlotConfig[];
+  const texts = (s["status_texts"] ?? {}) as Record<string, string>;
   const save = async (key: string, value: unknown) => { try { await rpc("gift_admin_set_setting", { _key: key, _value: value }); toast.success("Paramètre enregistré"); q.refetch(); } catch { /* toast */ } };
   const set = (k: string, v: unknown) => setS({ ...s, [k]: v });
   const card = "rounded-2xl border border-border bg-card p-4 space-y-2";
@@ -62,9 +62,9 @@ function Page() {
       </section>
       <section className={card}>
         <h2 className="text-lg">Zones desservies</h2>
-        <Textarea value={(s.zones as string[]).join("\n")} onChange={(e) => set("zones", e.target.value.split("\n"))} rows={5} />
+        <Textarea value={(s["zones"] as string[]).join("\n")} onChange={(e) => set("zones", e.target.value.split("\n"))} rows={5} />
         <p className="text-xs text-muted-foreground">Une zone par ligne.</p>
-        <Button size="sm" onClick={() => save("zones", (s.zones as string[]).map((z) => z.trim()).filter(Boolean))}>Enregistrer</Button>
+        <Button size="sm" onClick={() => save("zones", (s["zones"] as string[]).map((z) => z.trim()).filter(Boolean))}>Enregistrer</Button>
       </section>
       <section className={card}>
         <h2 className="text-lg">WhatsApp officiel</h2>

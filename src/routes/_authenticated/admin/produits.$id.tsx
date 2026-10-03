@@ -50,8 +50,8 @@ function Page() {
   }
   async function save(status?: string) {
     const err = check();
-    if (err && status !== "archived") return toast.error(err);
-    if (status === "published" && f.images.length === 0) return toast.error("Ajoutez au moins une photo avant de publier.");
+    if (err && status !== "archived") { toast.error(err); return; }
+    if (status === "published" && f.images.length === 0) { toast.error("Ajoutez au moins une photo avant de publier."); return; }
     setBusy(true);
     const row = { name: f.name.trim(), slug: f.slug || slugify(f.name), category_id: f.category_id, description: f.description, price_gnf: f.price_gnf,
       low_stock_threshold: f.low_stock_threshold, images: f.images, is_featured: f.is_featured, status: (status ?? f.status) as never, is_demo: false };
@@ -59,7 +59,7 @@ function Page() {
       ? await supabase.from("gift_products").insert({ ...row, stock_physical: Math.max(0, f.stock_physical) }).select("id").single()
       : await supabase.from("gift_products").update(row).eq("id", id).select("id").single();
     setBusy(false);
-    if (res.error) return toast.error(res.error.code === "23505" ? "Ce lien (slug) existe déjà." : errMsg(res.error));
+    if (res.error) { toast.error(res.error.code === "23505" ? "Ce lien (slug) existe déjà." : errMsg(res.error)); return; }
     toast.success(status === "published" ? "Produit publié" : status === "draft" ? "Enregistré en brouillon" : status === "archived" ? "Produit archivé" : "Produit enregistré");
     qc.invalidateQueries({ queryKey: ["admin-products"] });
     qc.invalidateQueries({ queryKey: ["products"] });
@@ -75,9 +75,9 @@ function Page() {
       toast.success(`${urls.length} photo(s) ajoutée(s) — pensez à enregistrer`);
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   }
-  const move = (i: number, d: number) => setF((x) => { const a = [...x.images]; [a[i], a[i + d]] = [a[i + d], a[i]]; return { ...x, images: a }; });
-  const makeMain = (i: number) => setF((x) => { const a = [...x.images]; const [m] = a.splice(i, 1); return { ...x, images: [m, ...a] }; });
-  const remove = async (i: number) => { const url = f.images[i]; setF((x) => ({ ...x, images: x.images.filter((_, j) => j !== i) })); if (url.includes("product-images")) await deleteProductImage(url); };
+  const move = (i: number, d: number) => setF((x) => { const a = [...x.images]; const t = a[i]!; a[i] = a[i + d]!; a[i + d] = t; return { ...x, images: a }; });
+  const makeMain = (i: number) => setF((x) => { const a = [...x.images]; const [m] = a.splice(i, 1); return { ...x, images: m ? [m, ...a] : a }; });
+  const remove = async (i: number) => { const url = f.images[i]; setF((x) => ({ ...x, images: x.images.filter((_, j) => j !== i) })); if (url?.includes("product-images")) await deleteProductImage(url!); };
 
   const previewProduct: Product = { id: "preview", name: f.name || "Nom du produit", slug: "preview", description: f.description, price_gnf: f.price_gnf, stock_physical: stock.physical || f.stock_physical, stock_reserved: stock.reserved, low_stock_threshold: f.low_stock_threshold, images: f.images, is_featured: f.is_featured, category_id: f.category_id, created_at: "" };
   const field = "block text-sm";

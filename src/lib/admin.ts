@@ -83,7 +83,7 @@ export async function uploadProductImage(file: File): Promise<string> {
 }
 export async function deleteProductImage(url: string) {
   const m = url.match(/product-images\/(products\/[^?]+)/);
-  if (m) await supabase.storage.from("product-images").remove([m[1]]);
+  if (m?.[1]) await supabase.storage.from("product-images").remove([m[1]]);
 }
 
 export const todayConakry = () => new Date().toISOString().slice(0, 10);

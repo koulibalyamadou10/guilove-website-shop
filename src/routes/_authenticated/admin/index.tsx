@@ -22,7 +22,7 @@ function Dashboard() {
   });
   const s = stats.data;
   const st = (k: string) => s?.by_status[k] ?? 0;
-  const cards: [string, string | number, string?][] = s ? [
+  const cards: [string, string | number, (string | undefined)?][] = s ? [
     ["Commandes du jour", s.today_orders],
     ["En attente de réponse", st("received") + st("contacting") + st("awaiting_response") + st("unreachable")],
     ["Acceptées", st("accepted")],
