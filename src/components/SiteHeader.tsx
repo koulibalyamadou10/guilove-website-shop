@@ -6,12 +6,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthUser } from "@/hooks/use-auth";
 import { useCart } from "@/lib/cart";
+import { useAccess } from "@/lib/admin";
 import { Button } from "@/components/ui/button";
 
 export function SiteHeader() {
   const { user } = useAuthUser();
   const { count } = useCart();
   const unread = useUnreadCount(user?.id);
+  const { staff } = useAccess();
   const qc = useQueryClient();
   const navigate = useNavigate();
   async function signOut() {
@@ -41,6 +43,7 @@ export function SiteHeader() {
           </Link>
           {user && (
             <>
+              {staff && <Link to="/admin" className="px-2 text-sm text-accent hover:text-foreground">Admin</Link>}
               <Link to="/mes-cadeaux" className="px-2 text-sm text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground" }}>My Gifts</Link>
               <Link to="/notifications" aria-label={`Notifications, ${unread} non lue(s)`} className="relative grid h-9 w-9 place-items-center rounded-full hover:bg-secondary">
                 <Bell className="h-5 w-5" />
