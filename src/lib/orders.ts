@@ -15,6 +15,20 @@ export const statusTone = (s: string) =>
   : ["delivered", "video_sent", "video_done", "accepted", "refunded"].includes(s) ? "text-success"
   : ["refund_pending", "postponed", "awaiting_payment"].includes(s) ? "text-warning" : "text-accent";
 
+/** Soft pill colours for statuses (text + tinted background). */
+export const statusPill = (s: string) => {
+  const t = statusTone(s);
+  const bg = t === "text-destructive" ? "bg-destructive/12" : t === "text-success" ? "bg-success/12" : t === "text-warning" ? "bg-warning/15" : "bg-primary/12";
+  return `${t} ${bg} rounded-full px-2.5 py-1 text-[11px] font-semibold`;
+};
+
+const PROGRESS: Record<string, number> = {
+  awaiting_payment: 5, payment_confirmed: 15, order_received: 20, contacting: 30, awaiting_reply: 35, unreachable: 35,
+  accepted: 50, preparing: 65, postponed: 65, out_for_delivery: 80, delivered: 95, video_done: 98, video_sent: 100,
+  refused: 100, refund_pending: 100, refunded: 100, payment_failed: 0, cancelled: 0,
+};
+export const statusProgress = (s: string) => PROGRESS[s] ?? 20;
+
 export const fmtDateTime = (iso: string) =>
   new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Conakry" });
 export const fmtDate = (d: string) =>

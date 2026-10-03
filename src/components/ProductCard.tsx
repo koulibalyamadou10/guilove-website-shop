@@ -22,18 +22,19 @@ export function ProductCard({ product, category }: { product: Product; category?
   const cart = useCart();
   const avail = available(product);
   return (
-    <article data-product={product.name} className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition hover:border-primary/50">
+    <article data-product={product.name} className="fade-up group flex flex-col overflow-hidden rounded-3xl border border-border/70 bg-card shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-primary/40 active:scale-[0.98]">
       <Link to="/produits/$slug" params={{ slug: product.slug }} className="relative block aspect-square overflow-hidden">
         <ProductVisual product={product} emoji={category?.emoji} className="transition duration-500 group-hover:scale-105" />
         {product.is_featured && (
           <span className="absolute left-2 top-2 rounded-full bg-background/80 px-2 py-0.5 text-[10px] uppercase tracking-wider text-accent backdrop-blur">Populaire</span>
         )}
       </Link>
-      <div className="flex flex-1 flex-col gap-1 p-3">
+      <div className="flex flex-1 flex-col gap-1 p-3.5">
+        {category && <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{category.name}</p>}
         <Link to="/produits/$slug" params={{ slug: product.slug }} className="text-sm font-semibold leading-snug hover:text-accent">
           {product.name}
         </Link>
-        <p className="text-sm text-accent">{formatGNF(product.price_gnf)}</p>
+        <p className="text-base font-bold text-accent">{formatGNF(product.price_gnf)}</p>
         <div className="mt-auto flex items-center justify-between gap-2 pt-2">
           <StockBadge product={product} />
           <Button
