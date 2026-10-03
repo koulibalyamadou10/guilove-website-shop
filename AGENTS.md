@@ -20,3 +20,4 @@
 - GuiLove → shop identity uses a one-time opaque code: GuiLove backend POSTs HMAC-signed minimal identity to `/api/public/sso/issue`, user lands on `/sso?code=`, server consumes the code atomically and links via `gift_identity_links`. Why: identity gateway only, no shared database or business data.
 - Delivery slots and their start times come only from `gift_settings.delivery_slots` (used by `gift_slot_start`). Why: admin-editable, single source for the 48h rule.
 - Non-success payment outcomes (failed/cancelled/timeout) go only through `gift_fail_payment` (service role, idempotent). Why: single stock-release path.
+- Every order status change creates history + official message + My Gifts notification only via the `gift_orders_status_change` trigger (refusal also opens the refund). Why: one automatic path, no forgotten notification.
