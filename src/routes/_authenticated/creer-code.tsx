@@ -31,7 +31,7 @@ function CreatePin() {
   const [pin2, setPin2] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { status().then((r) => r.hasPin && navigate({ to: "/", replace: true })).catch(() => {}); }, [status, navigate]);
+  useEffect(() => { status().then((r) => { if (r.hasPin) navigate({ to: "/", replace: true }); }).catch(() => {}); }, [status, navigate]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
