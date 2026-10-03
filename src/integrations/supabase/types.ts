@@ -530,6 +530,36 @@ export type Database = {
           },
         ]
       }
+      gift_pin_attempts: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          ip: string | null
+          reason: string | null
+          success: boolean
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          ip?: string | null
+          reason?: string | null
+          success: boolean
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          ip?: string | null
+          reason?: string | null
+          success?: boolean
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       gift_products: {
         Row: {
           category_id: string
@@ -797,25 +827,58 @@ export type Database = {
           },
         ]
       }
+      gift_user_pins: {
+        Row: {
+          created_at: string
+          failed_count: number
+          locked_until: string | null
+          pin_hash: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          failed_count?: number
+          locked_until?: string | null
+          pin_hash: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          failed_count?: number
+          locked_until?: string | null
+          pin_hash?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
+          first_name: string | null
           full_name: string | null
           id: string
+          last_name: string | null
           updated_at: string
           whatsapp: string | null
         }
         Insert: {
           created_at?: string
+          first_name?: string | null
           full_name?: string | null
           id: string
+          last_name?: string | null
           updated_at?: string
           whatsapp?: string | null
         }
         Update: {
           created_at?: string
+          first_name?: string | null
           full_name?: string | null
           id?: string
+          last_name?: string | null
           updated_at?: string
           whatsapp?: string | null
         }
@@ -999,6 +1062,7 @@ export type Database = {
         Args: { _s: Database["public"]["Enums"]["gift_order_status"] }
         Returns: string
       }
+      gift_user_id_by_email: { Args: { _email: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
