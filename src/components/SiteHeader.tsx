@@ -1,5 +1,5 @@
 import { Link, useLocation, useRouter } from "@tanstack/react-router";
-import { ArrowLeft, Bell, Home, ShoppingBag, UserRound } from "lucide-react";
+import { ArrowLeft, Bell, ChevronRight, Home, ShoppingBag, UserRound } from "lucide-react";
 import { useEffect } from "react";
 import logoAsset from "@/assets/guilove-shop-logo.png.asset.json";
 import { useUnreadCount } from "@/lib/orders";
@@ -48,9 +48,18 @@ export function SiteHeader() {
         <nav className="flex items-center gap-0.5" aria-label="Navigation principale">
           <Link to="/boutique" className="hidden h-10 items-center rounded-full px-3 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground md:flex" activeProps={{ className: "text-foreground" }}>Boutique</Link>
           {staff && <Link to="/admin" className="hidden h-10 items-center rounded-full px-3 text-sm text-accent hover:bg-secondary sm:flex">Admin</Link>}
-          <Link to="/panier" aria-label={`Panier, ${count} article(s)`} className={iconBtn}>
-            <ShoppingBag className="h-5 w-5" />
-            {count > 0 && <span key={count} data-testid="cart-count" className={badge}>{count}</span>}
+          <Link to="/panier" aria-label={`Panier, ${count} article(s)`}
+            className="group relative flex h-11 items-center gap-1 rounded-full border border-primary/30 bg-gradient-to-b from-primary/15 to-primary/5 pl-3 pr-2.5 text-foreground shadow-sm transition-all duration-150 hover:border-primary/60 active:translate-y-px active:scale-[0.94] active:shadow-none"
+            activeProps={{ className: "border-primary/70" }}>
+            <ShoppingBag className="h-[18px] w-[18px] text-accent" strokeWidth={1.8} />
+            <span className="hidden text-sm font-medium sm:inline">Panier</span>
+            <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+            {count > 0 && (
+              <span key={count} data-testid="cart-count"
+                className="cart-pulse absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-success px-1 text-[11px] font-bold tabular-nums text-success-foreground ring-2 ring-background">
+                {count}
+              </span>
+            )}
           </Link>
           {user && (
             <Link to="/notifications" aria-label={`Notifications, ${unread} non lue(s)`} className={iconBtn}>
