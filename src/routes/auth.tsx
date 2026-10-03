@@ -47,7 +47,7 @@ function AuthPage() {
   const [cooldown, setCooldown] = useState(0);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => data.user?.email_confirmed_at && navigate({ to: dest }));
+    supabase.auth.getUser().then(({ data }) => { if (data.user?.email_confirmed_at) navigate({ to: dest }); });
   }, [navigate, dest]);
   useEffect(() => { if (cooldown <= 0) return; const t = setTimeout(() => setCooldown(cooldown - 1), 1000); return () => clearTimeout(t); }, [cooldown]);
 
