@@ -35,6 +35,14 @@ export const Route = createFileRoute("/_authenticated/commande")({
   component: Checkout,
 });
 
+const feesQuery = {
+  queryKey: ["delivery-fees"],
+  queryFn: async (): Promise<Record<"simple" | "romantic", number>> => {
+    const { data } = await supabase.from("gift_settings").select("value").eq("key", "delivery_fees").maybeSingle();
+    return { ...DELIVERY_FEES, ...((data?.value as Record<string, number> | undefined) ?? {}) };
+  },
+};
+
 const slotsQuery = {
   queryKey: ["delivery-slots"],
   queryFn: async (): Promise<SlotConfig[]> => {
@@ -89,7 +97,8 @@ function Checkout() {
   useEffect(() => { if (s.deliveryMode === "simple" && s.cardEnabled) update({ cardEnabled: false }); }, [s.deliveryMode, s.cardEnabled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const byId = new Map((products.data ?? []).map((p) => [p.id, p]));
-  const fee = s.deliveryMode ? DELIVERY_FEES[s.deliveryMode] : 0;
+  const fees = useQuery(feesQuery).data ?? DELIVERY_FEES;
+  const fee = s.deliveryMode ? fees[s.deliveryMode] : 0;
   const minDate = minDeliveryDate(slotList);
 
   function next() {
@@ -166,11 +175,11 @@ function Checkout() {
             <h1 className="text-3xl">Livraison</h1>
             <div className="space-y-2">
               <button type="button" className={choice(s.deliveryMode === "simple")} onClick={() => update({ deliveryMode: "simple" })}>
-                <div className="flex justify-between"><p className="font-semibold">Livraison simple</p><p className="text-accent">{formatGNF(30000)}</p></div>
+                <div className="flex justify-between"><p className="font-semibold">Livraison simple</p><p className="text-accent">{formatGNF(fees.simple)}</p></div>
                 <p className="text-xs text-muted-foreground">Remise normale par un livreur.</p>
               </button>
               <button type="button" className={choice(s.deliveryMode === "romantic")} onClick={() => update({ deliveryMode: "romantic" })}>
-                <div className="flex justify-between"><p className="font-semibold">Livraison romantique</p><p className="text-accent">{formatGNF(180000)}</p></div>
+                <div className="flex justify-between"><p className="font-semibold">Livraison romantique</p><p className="text-accent">{formatGNF(fees.romantic)}</p></div>
                 <ul className="mt-1 list-inside list-disc text-xs text-muted-foreground">
                   <li>Accompagnateur et présentation romantique</li><li>Musique douce et lecture de votre message</li>
                   <li>Vidéo souvenir si le destinataire accepte</li><li>Carte personnalisée gratuite et facultative</li>

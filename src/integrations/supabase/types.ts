@@ -23,6 +23,9 @@ export type Database = {
           entity: string
           entity_id: string | null
           id: string
+          new_value: Json | null
+          old_value: Json | null
+          reason: string | null
         }
         Insert: {
           action: string
@@ -32,6 +35,9 @@ export type Database = {
           entity: string
           entity_id?: string | null
           id?: string
+          new_value?: Json | null
+          old_value?: Json | null
+          reason?: string | null
         }
         Update: {
           action?: string
@@ -41,6 +47,39 @@ export type Database = {
           entity?: string
           entity_id?: string | null
           id?: string
+          new_value?: Json | null
+          old_value?: Json | null
+          reason?: string | null
+        }
+        Relationships: []
+      }
+      gift_admin_permissions: {
+        Row: {
+          created_at: string
+          permission: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          permission: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          permission?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      gift_bootstrap_admins: {
+        Row: {
+          email: string
+        }
+        Insert: {
+          email: string
+        }
+        Update: {
+          email?: string
         }
         Relationships: []
       }
@@ -76,43 +115,61 @@ export type Database = {
       }
       gift_deliveries: {
         Row: {
+          attempts: number
           companion_name: string | null
+          contact_log: Json
           courier_name: string | null
           created_at: string
+          date_confirmed: boolean
           delivered_at: string | null
+          failure_reason: string | null
           id: string
           internal_notes: string | null
           order_id: string
           original_date: string
           original_slot: Database["public"]["Enums"]["gift_delivery_slot"]
+          postpone_reason: string | null
+          recipient_agreed: boolean | null
           scheduled_date: string
           scheduled_slot: Database["public"]["Enums"]["gift_delivery_slot"]
           updated_at: string
         }
         Insert: {
+          attempts?: number
           companion_name?: string | null
+          contact_log?: Json
           courier_name?: string | null
           created_at?: string
+          date_confirmed?: boolean
           delivered_at?: string | null
+          failure_reason?: string | null
           id?: string
           internal_notes?: string | null
           order_id: string
           original_date: string
           original_slot: Database["public"]["Enums"]["gift_delivery_slot"]
+          postpone_reason?: string | null
+          recipient_agreed?: boolean | null
           scheduled_date: string
           scheduled_slot: Database["public"]["Enums"]["gift_delivery_slot"]
           updated_at?: string
         }
         Update: {
+          attempts?: number
           companion_name?: string | null
+          contact_log?: Json
           courier_name?: string | null
           created_at?: string
+          date_confirmed?: boolean
           delivered_at?: string | null
+          failure_reason?: string | null
           id?: string
           internal_notes?: string | null
           order_id?: string
           original_date?: string
           original_slot?: Database["public"]["Enums"]["gift_delivery_slot"]
+          postpone_reason?: string | null
+          recipient_agreed?: boolean | null
           scheduled_date?: string
           scheduled_slot?: Database["public"]["Enums"]["gift_delivery_slot"]
           updated_at?: string
@@ -573,11 +630,15 @@ export type Database = {
           created_at: string
           destination_phone: string
           due_at: string
+          handled_by: string | null
           id: string
+          note: string | null
           order_id: string
           payment_id: string | null
           processed_at: string | null
           proof_url: string | null
+          reason: string | null
+          refused_at: string | null
           status: string
           transaction_reference: string | null
         }
@@ -586,11 +647,15 @@ export type Database = {
           created_at?: string
           destination_phone: string
           due_at?: string
+          handled_by?: string | null
           id?: string
+          note?: string | null
           order_id: string
           payment_id?: string | null
           processed_at?: string | null
           proof_url?: string | null
+          reason?: string | null
+          refused_at?: string | null
           status?: string
           transaction_reference?: string | null
         }
@@ -599,11 +664,15 @@ export type Database = {
           created_at?: string
           destination_phone?: string
           due_at?: string
+          handled_by?: string | null
           id?: string
+          note?: string | null
           order_id?: string
           payment_id?: string | null
           processed_at?: string | null
           proof_url?: string | null
+          reason?: string | null
+          refused_at?: string | null
           status?: string
           transaction_reference?: string | null
         }
@@ -772,6 +841,93 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      gift_admin_adjust_stock: {
+        Args: { _kind: string; _product: string; _qty: number; _reason: string }
+        Returns: Json
+      }
+      gift_admin_contact: {
+        Args: { _order: string; _outcome: string; _reason?: string }
+        Returns: Json
+      }
+      gift_admin_customer: { Args: { _order: string }; Returns: Json }
+      gift_admin_delivery_failed: {
+        Args: { _order: string; _reason: string }
+        Returns: Json
+      }
+      gift_admin_list_staff: { Args: never; Returns: Json }
+      gift_admin_refund: {
+        Args: {
+          _note?: string
+          _proof_url?: string
+          _refund: string
+          _status: string
+          _tx_ref?: string
+        }
+        Returns: Json
+      }
+      gift_admin_save_private_info: {
+        Args: {
+          _address: string
+          _availability: string
+          _district: string
+          _landmark: string
+          _notes: string
+          _order: string
+        }
+        Returns: undefined
+      }
+      gift_admin_send_message: {
+        Args: { _body: string; _order: string }
+        Returns: string
+      }
+      gift_admin_set_setting: {
+        Args: { _key: string; _value: Json }
+        Returns: undefined
+      }
+      gift_admin_set_staff: {
+        Args: { _email: string; _perms: string[] }
+        Returns: Json
+      }
+      gift_admin_set_status: {
+        Args: {
+          _note?: string
+          _order: string
+          _status: Database["public"]["Enums"]["gift_order_status"]
+        }
+        Returns: Json
+      }
+      gift_admin_set_video: {
+        Args: {
+          _order: string
+          _status: Database["public"]["Enums"]["gift_video_status"]
+        }
+        Returns: Json
+      }
+      gift_admin_stats: { Args: { _from: string; _to: string }; Returns: Json }
+      gift_admin_update_delivery: {
+        Args: {
+          _companion: string
+          _courier: string
+          _date: string
+          _date_confirmed: boolean
+          _order: string
+          _reason?: string
+          _slot: Database["public"]["Enums"]["gift_delivery_slot"]
+        }
+        Returns: Json
+      }
+      gift_audit: {
+        Args: {
+          _action: string
+          _entity: string
+          _entity_id: string
+          _new: Json
+          _old: Json
+          _reason: string
+        }
+        Returns: undefined
+      }
+      gift_can: { Args: { _perm: string }; Returns: boolean }
       gift_check_cart: { Args: { _items: Json }; Returns: Json }
       gift_create_order: {
         Args: {
@@ -799,6 +955,7 @@ export type Database = {
         }
         Returns: Json
       }
+      gift_is_staff: { Args: never; Returns: boolean }
       gift_mark_payment_pending: {
         Args: { _payment_reference: string }
         Returns: Json
@@ -807,7 +964,9 @@ export type Database = {
         Args: { _payment_reference: string }
         Returns: Json
       }
+      gift_my_access: { Args: never; Returns: Json }
       gift_release_expired: { Args: never; Returns: number }
+      gift_setting: { Args: { _key: string }; Returns: Json }
       gift_settle_payment: {
         Args: {
           _amount_gnf: number
