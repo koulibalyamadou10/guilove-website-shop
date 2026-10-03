@@ -49,7 +49,7 @@ function Home() {
       <SiteHeader />
       <section className="relative overflow-hidden">
         <img src={coverAsset.url} alt="" aria-hidden fetchPriority="high"
-          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-[center_60%] opacity-40 blur-[3px]" />
+          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-[center_80%] opacity-45 blur-[6px]" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/70 via-background/60 to-background" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,var(--background)_85%)] opacity-70" />
         <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-10 text-center sm:pb-20 sm:pt-16">
