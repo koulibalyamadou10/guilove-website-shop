@@ -1,0 +1,1 @@
+revoke execute on function public.gift_my_access() from anon;

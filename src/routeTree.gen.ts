@@ -15,12 +15,26 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BoutiqueRouteImport } from './routes/boutique'
 import { Route as PanierRouteImport } from './routes/panier'
 import { Route as SsoRouteImport } from './routes/sso'
+import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedCommandeRouteImport } from './routes/_authenticated/commande'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as ProduitsSlugRouteImport } from './routes/produits.$slug'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedAdminCategoriesRouteImport } from './routes/_authenticated/admin/categories'
+import { Route as AuthenticatedAdminEquipeRouteImport } from './routes/_authenticated/admin/equipe'
+import { Route as AuthenticatedAdminJournalRouteImport } from './routes/_authenticated/admin/journal'
+import { Route as AuthenticatedAdminLivraisonsRouteImport } from './routes/_authenticated/admin/livraisons'
+import { Route as AuthenticatedAdminParametresRouteImport } from './routes/_authenticated/admin/parametres'
+import { Route as AuthenticatedAdminRapportsRouteImport } from './routes/_authenticated/admin/rapports'
+import { Route as AuthenticatedAdminRemboursementsRouteImport } from './routes/_authenticated/admin/remboursements'
+import { Route as AuthenticatedAdminStockRouteImport } from './routes/_authenticated/admin/stock'
 import { Route as AuthenticatedMesCadeauxIndexRouteImport } from './routes/_authenticated/mes-cadeaux.index'
 import { Route as AuthenticatedMesCadeauxReferenceRouteImport } from './routes/_authenticated/mes-cadeaux.$reference'
 import { Route as AuthenticatedPaiementRefRouteImport } from './routes/_authenticated/paiement.$ref'
+import { Route as AuthenticatedAdminCommandesIndexRouteImport } from './routes/_authenticated/admin/commandes.index'
+import { Route as AuthenticatedAdminCommandesIdRouteImport } from './routes/_authenticated/admin/commandes.$id'
+import { Route as AuthenticatedAdminProduitsIndexRouteImport } from './routes/_authenticated/admin/produits.index'
+import { Route as AuthenticatedAdminProduitsIdRouteImport } from './routes/_authenticated/admin/produits.$id'
 import { Route as ApiPublicSsoIssueRouteImport } from './routes/api/public/sso/issue'
 
 const IndexRoute = IndexRouteImport.update({
@@ -52,6 +66,11 @@ const SsoRoute = SsoRouteImport.update({
   path: '/sso',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedCommandeRoute = AuthenticatedCommandeRouteImport.update({
   id: '/commande',
   path: '/commande',
@@ -67,6 +86,58 @@ const ProduitsSlugRoute = ProduitsSlugRouteImport.update({
   id: '/produits/$slug',
   path: '/produits/$slug',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
+const AuthenticatedAdminCategoriesRoute =
+  AuthenticatedAdminCategoriesRouteImport.update({
+    id: '/categories',
+    path: '/categories',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminEquipeRoute =
+  AuthenticatedAdminEquipeRouteImport.update({
+    id: '/equipe',
+    path: '/equipe',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminJournalRoute =
+  AuthenticatedAdminJournalRouteImport.update({
+    id: '/journal',
+    path: '/journal',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminLivraisonsRoute =
+  AuthenticatedAdminLivraisonsRouteImport.update({
+    id: '/livraisons',
+    path: '/livraisons',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminParametresRoute =
+  AuthenticatedAdminParametresRouteImport.update({
+    id: '/parametres',
+    path: '/parametres',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminRapportsRoute =
+  AuthenticatedAdminRapportsRouteImport.update({
+    id: '/rapports',
+    path: '/rapports',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminRemboursementsRoute =
+  AuthenticatedAdminRemboursementsRouteImport.update({
+    id: '/remboursements',
+    path: '/remboursements',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminStockRoute = AuthenticatedAdminStockRouteImport.update({
+  id: '/stock',
+  path: '/stock',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
 const AuthenticatedMesCadeauxIndexRoute =
   AuthenticatedMesCadeauxIndexRouteImport.update({
@@ -86,6 +157,30 @@ const AuthenticatedPaiementRefRoute =
     path: '/paiement/$ref',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminCommandesIndexRoute =
+  AuthenticatedAdminCommandesIndexRouteImport.update({
+    id: '/commandes/',
+    path: '/commandes/',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminCommandesIdRoute =
+  AuthenticatedAdminCommandesIdRouteImport.update({
+    id: '/commandes/$id',
+    path: '/commandes/$id',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminProduitsIndexRoute =
+  AuthenticatedAdminProduitsIndexRouteImport.update({
+    id: '/produits/',
+    path: '/produits/',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminProduitsIdRoute =
+  AuthenticatedAdminProduitsIdRouteImport.update({
+    id: '/produits/$id',
+    path: '/produits/$id',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const ApiPublicSsoIssueRoute = ApiPublicSsoIssueRouteImport.update({
   id: '/api/public/sso/issue',
   path: '/api/public/sso/issue',
@@ -98,13 +193,27 @@ export interface FileRoutesByFullPath {
   '/boutique': typeof BoutiqueRoute
   '/panier': typeof PanierRoute
   '/sso': typeof SsoRoute
+  '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/commande': typeof AuthenticatedCommandeRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/produits/$slug': typeof ProduitsSlugRoute
+  '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
+  '/admin/equipe': typeof AuthenticatedAdminEquipeRoute
+  '/admin/journal': typeof AuthenticatedAdminJournalRoute
+  '/admin/livraisons': typeof AuthenticatedAdminLivraisonsRoute
+  '/admin/parametres': typeof AuthenticatedAdminParametresRoute
+  '/admin/rapports': typeof AuthenticatedAdminRapportsRoute
+  '/admin/remboursements': typeof AuthenticatedAdminRemboursementsRoute
+  '/admin/stock': typeof AuthenticatedAdminStockRoute
   '/mes-cadeaux/$reference': typeof AuthenticatedMesCadeauxReferenceRoute
   '/paiement/$ref': typeof AuthenticatedPaiementRefRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
   '/mes-cadeaux/': typeof AuthenticatedMesCadeauxIndexRoute
+  '/admin/commandes/$id': typeof AuthenticatedAdminCommandesIdRoute
+  '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
   '/api/public/sso/issue': typeof ApiPublicSsoIssueRoute
+  '/admin/commandes/': typeof AuthenticatedAdminCommandesIndexRoute
+  '/admin/produits/': typeof AuthenticatedAdminProduitsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -115,10 +224,23 @@ export interface FileRoutesByTo {
   '/commande': typeof AuthenticatedCommandeRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/produits/$slug': typeof ProduitsSlugRoute
+  '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
+  '/admin/equipe': typeof AuthenticatedAdminEquipeRoute
+  '/admin/journal': typeof AuthenticatedAdminJournalRoute
+  '/admin/livraisons': typeof AuthenticatedAdminLivraisonsRoute
+  '/admin/parametres': typeof AuthenticatedAdminParametresRoute
+  '/admin/rapports': typeof AuthenticatedAdminRapportsRoute
+  '/admin/remboursements': typeof AuthenticatedAdminRemboursementsRoute
+  '/admin/stock': typeof AuthenticatedAdminStockRoute
   '/mes-cadeaux/$reference': typeof AuthenticatedMesCadeauxReferenceRoute
   '/paiement/$ref': typeof AuthenticatedPaiementRefRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
   '/mes-cadeaux': typeof AuthenticatedMesCadeauxIndexRoute
+  '/admin/commandes/$id': typeof AuthenticatedAdminCommandesIdRoute
+  '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
   '/api/public/sso/issue': typeof ApiPublicSsoIssueRoute
+  '/admin/commandes': typeof AuthenticatedAdminCommandesIndexRoute
+  '/admin/produits': typeof AuthenticatedAdminProduitsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -128,13 +250,27 @@ export interface FileRoutesById {
   '/boutique': typeof BoutiqueRoute
   '/panier': typeof PanierRoute
   '/sso': typeof SsoRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/commande': typeof AuthenticatedCommandeRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/produits/$slug': typeof ProduitsSlugRoute
+  '/_authenticated/admin/categories': typeof AuthenticatedAdminCategoriesRoute
+  '/_authenticated/admin/equipe': typeof AuthenticatedAdminEquipeRoute
+  '/_authenticated/admin/journal': typeof AuthenticatedAdminJournalRoute
+  '/_authenticated/admin/livraisons': typeof AuthenticatedAdminLivraisonsRoute
+  '/_authenticated/admin/parametres': typeof AuthenticatedAdminParametresRoute
+  '/_authenticated/admin/rapports': typeof AuthenticatedAdminRapportsRoute
+  '/_authenticated/admin/remboursements': typeof AuthenticatedAdminRemboursementsRoute
+  '/_authenticated/admin/stock': typeof AuthenticatedAdminStockRoute
   '/_authenticated/mes-cadeaux/$reference': typeof AuthenticatedMesCadeauxReferenceRoute
   '/_authenticated/paiement/$ref': typeof AuthenticatedPaiementRefRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/mes-cadeaux/': typeof AuthenticatedMesCadeauxIndexRoute
+  '/_authenticated/admin/commandes/$id': typeof AuthenticatedAdminCommandesIdRoute
+  '/_authenticated/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
   '/api/public/sso/issue': typeof ApiPublicSsoIssueRoute
+  '/_authenticated/admin/commandes/': typeof AuthenticatedAdminCommandesIndexRoute
+  '/_authenticated/admin/produits/': typeof AuthenticatedAdminProduitsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -144,13 +280,27 @@ export interface FileRouteTypes {
     | '/boutique'
     | '/panier'
     | '/sso'
+    | '/admin'
     | '/commande'
     | '/notifications'
     | '/produits/$slug'
+    | '/admin/categories'
+    | '/admin/equipe'
+    | '/admin/journal'
+    | '/admin/livraisons'
+    | '/admin/parametres'
+    | '/admin/rapports'
+    | '/admin/remboursements'
+    | '/admin/stock'
     | '/mes-cadeaux/$reference'
     | '/paiement/$ref'
+    | '/admin/'
     | '/mes-cadeaux/'
+    | '/admin/commandes/$id'
+    | '/admin/produits/$id'
     | '/api/public/sso/issue'
+    | '/admin/commandes/'
+    | '/admin/produits/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -161,10 +311,23 @@ export interface FileRouteTypes {
     | '/commande'
     | '/notifications'
     | '/produits/$slug'
+    | '/admin/categories'
+    | '/admin/equipe'
+    | '/admin/journal'
+    | '/admin/livraisons'
+    | '/admin/parametres'
+    | '/admin/rapports'
+    | '/admin/remboursements'
+    | '/admin/stock'
     | '/mes-cadeaux/$reference'
     | '/paiement/$ref'
+    | '/admin'
     | '/mes-cadeaux'
+    | '/admin/commandes/$id'
+    | '/admin/produits/$id'
     | '/api/public/sso/issue'
+    | '/admin/commandes'
+    | '/admin/produits'
   id:
     | '__root__'
     | '/'
@@ -173,13 +336,27 @@ export interface FileRouteTypes {
     | '/boutique'
     | '/panier'
     | '/sso'
+    | '/_authenticated/admin'
     | '/_authenticated/commande'
     | '/_authenticated/notifications'
     | '/produits/$slug'
+    | '/_authenticated/admin/categories'
+    | '/_authenticated/admin/equipe'
+    | '/_authenticated/admin/journal'
+    | '/_authenticated/admin/livraisons'
+    | '/_authenticated/admin/parametres'
+    | '/_authenticated/admin/rapports'
+    | '/_authenticated/admin/remboursements'
+    | '/_authenticated/admin/stock'
     | '/_authenticated/mes-cadeaux/$reference'
     | '/_authenticated/paiement/$ref'
+    | '/_authenticated/admin/'
     | '/_authenticated/mes-cadeaux/'
+    | '/_authenticated/admin/commandes/$id'
+    | '/_authenticated/admin/produits/$id'
     | '/api/public/sso/issue'
+    | '/_authenticated/admin/commandes/'
+    | '/_authenticated/admin/produits/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -237,6 +414,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SsoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/commande': {
       id: '/_authenticated/commande'
       path: '/commande'
@@ -257,6 +441,69 @@ declare module '@tanstack/react-router' {
       fullPath: '/produits/$slug'
       preLoaderRoute: typeof ProduitsSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/categories': {
+      id: '/_authenticated/admin/categories'
+      path: '/categories'
+      fullPath: '/admin/categories'
+      preLoaderRoute: typeof AuthenticatedAdminCategoriesRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/equipe': {
+      id: '/_authenticated/admin/equipe'
+      path: '/equipe'
+      fullPath: '/admin/equipe'
+      preLoaderRoute: typeof AuthenticatedAdminEquipeRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/journal': {
+      id: '/_authenticated/admin/journal'
+      path: '/journal'
+      fullPath: '/admin/journal'
+      preLoaderRoute: typeof AuthenticatedAdminJournalRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/livraisons': {
+      id: '/_authenticated/admin/livraisons'
+      path: '/livraisons'
+      fullPath: '/admin/livraisons'
+      preLoaderRoute: typeof AuthenticatedAdminLivraisonsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/parametres': {
+      id: '/_authenticated/admin/parametres'
+      path: '/parametres'
+      fullPath: '/admin/parametres'
+      preLoaderRoute: typeof AuthenticatedAdminParametresRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/rapports': {
+      id: '/_authenticated/admin/rapports'
+      path: '/rapports'
+      fullPath: '/admin/rapports'
+      preLoaderRoute: typeof AuthenticatedAdminRapportsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/remboursements': {
+      id: '/_authenticated/admin/remboursements'
+      path: '/remboursements'
+      fullPath: '/admin/remboursements'
+      preLoaderRoute: typeof AuthenticatedAdminRemboursementsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/stock': {
+      id: '/_authenticated/admin/stock'
+      path: '/stock'
+      fullPath: '/admin/stock'
+      preLoaderRoute: typeof AuthenticatedAdminStockRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/mes-cadeaux/': {
       id: '/_authenticated/mes-cadeaux/'
@@ -279,6 +526,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPaiementRefRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/commandes/': {
+      id: '/_authenticated/admin/commandes/'
+      path: '/commandes'
+      fullPath: '/admin/commandes/'
+      preLoaderRoute: typeof AuthenticatedAdminCommandesIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/commandes/$id': {
+      id: '/_authenticated/admin/commandes/$id'
+      path: '/commandes/$id'
+      fullPath: '/admin/commandes/$id'
+      preLoaderRoute: typeof AuthenticatedAdminCommandesIdRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/produits/': {
+      id: '/_authenticated/admin/produits/'
+      path: '/produits'
+      fullPath: '/admin/produits/'
+      preLoaderRoute: typeof AuthenticatedAdminProduitsIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/produits/$id': {
+      id: '/_authenticated/admin/produits/$id'
+      path: '/produits/$id'
+      fullPath: '/admin/produits/$id'
+      preLoaderRoute: typeof AuthenticatedAdminProduitsIdRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/api/public/sso/issue': {
       id: '/api/public/sso/issue'
       path: '/api/public/sso/issue'
@@ -289,7 +564,48 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminCategoriesRoute: typeof AuthenticatedAdminCategoriesRoute
+  AuthenticatedAdminEquipeRoute: typeof AuthenticatedAdminEquipeRoute
+  AuthenticatedAdminJournalRoute: typeof AuthenticatedAdminJournalRoute
+  AuthenticatedAdminLivraisonsRoute: typeof AuthenticatedAdminLivraisonsRoute
+  AuthenticatedAdminParametresRoute: typeof AuthenticatedAdminParametresRoute
+  AuthenticatedAdminRapportsRoute: typeof AuthenticatedAdminRapportsRoute
+  AuthenticatedAdminRemboursementsRoute: typeof AuthenticatedAdminRemboursementsRoute
+  AuthenticatedAdminStockRoute: typeof AuthenticatedAdminStockRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedAdminCommandesIdRoute: typeof AuthenticatedAdminCommandesIdRoute
+  AuthenticatedAdminProduitsIdRoute: typeof AuthenticatedAdminProduitsIdRoute
+  AuthenticatedAdminCommandesIndexRoute: typeof AuthenticatedAdminCommandesIndexRoute
+  AuthenticatedAdminProduitsIndexRoute: typeof AuthenticatedAdminProduitsIndexRoute
+}
+
+const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
+  {
+    AuthenticatedAdminCategoriesRoute: AuthenticatedAdminCategoriesRoute,
+    AuthenticatedAdminEquipeRoute: AuthenticatedAdminEquipeRoute,
+    AuthenticatedAdminJournalRoute: AuthenticatedAdminJournalRoute,
+    AuthenticatedAdminLivraisonsRoute: AuthenticatedAdminLivraisonsRoute,
+    AuthenticatedAdminParametresRoute: AuthenticatedAdminParametresRoute,
+    AuthenticatedAdminRapportsRoute: AuthenticatedAdminRapportsRoute,
+    AuthenticatedAdminRemboursementsRoute:
+      AuthenticatedAdminRemboursementsRoute,
+    AuthenticatedAdminStockRoute: AuthenticatedAdminStockRoute,
+    AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+    AuthenticatedAdminCommandesIdRoute: AuthenticatedAdminCommandesIdRoute,
+    AuthenticatedAdminProduitsIdRoute: AuthenticatedAdminProduitsIdRoute,
+    AuthenticatedAdminCommandesIndexRoute:
+      AuthenticatedAdminCommandesIndexRoute,
+    AuthenticatedAdminProduitsIndexRoute: AuthenticatedAdminProduitsIndexRoute,
+  }
+
+const AuthenticatedAdminRouteRouteWithChildren =
+  AuthenticatedAdminRouteRoute._addFileChildren(
+    AuthenticatedAdminRouteRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedCommandeRoute: typeof AuthenticatedCommandeRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedMesCadeauxReferenceRoute: typeof AuthenticatedMesCadeauxReferenceRoute
@@ -298,6 +614,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedCommandeRoute: AuthenticatedCommandeRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedMesCadeauxReferenceRoute: AuthenticatedMesCadeauxReferenceRoute,
