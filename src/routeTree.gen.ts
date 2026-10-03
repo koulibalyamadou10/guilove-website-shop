@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BoutiqueRouteImport } from './routes/boutique'
 import { Route as PanierRouteImport } from './routes/panier'
+import { Route as SsoRouteImport } from './routes/sso'
 import { Route as ProduitsSlugRouteImport } from './routes/produits.$slug'
+import { Route as ApiPublicSsoIssueRouteImport } from './routes/api/public/sso/issue'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -35,9 +37,19 @@ const PanierRoute = PanierRouteImport.update({
   path: '/panier',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SsoRoute = SsoRouteImport.update({
+  id: '/sso',
+  path: '/sso',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProduitsSlugRoute = ProduitsSlugRouteImport.update({
   id: '/produits/$slug',
   path: '/produits/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSsoIssueRoute = ApiPublicSsoIssueRouteImport.update({
+  id: '/api/public/sso/issue',
+  path: '/api/public/sso/issue',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -46,14 +58,18 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/boutique': typeof BoutiqueRoute
   '/panier': typeof PanierRoute
+  '/sso': typeof SsoRoute
   '/produits/$slug': typeof ProduitsSlugRoute
+  '/api/public/sso/issue': typeof ApiPublicSsoIssueRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/boutique': typeof BoutiqueRoute
   '/panier': typeof PanierRoute
+  '/sso': typeof SsoRoute
   '/produits/$slug': typeof ProduitsSlugRoute
+  '/api/public/sso/issue': typeof ApiPublicSsoIssueRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -61,14 +77,38 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/boutique': typeof BoutiqueRoute
   '/panier': typeof PanierRoute
+  '/sso': typeof SsoRoute
   '/produits/$slug': typeof ProduitsSlugRoute
+  '/api/public/sso/issue': typeof ApiPublicSsoIssueRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/boutique' | '/panier' | '/produits/$slug'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/boutique'
+    | '/panier'
+    | '/sso'
+    | '/produits/$slug'
+    | '/api/public/sso/issue'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/boutique' | '/panier' | '/produits/$slug'
-  id: '__root__' | '/' | '/auth' | '/boutique' | '/panier' | '/produits/$slug'
+  to:
+    | '/'
+    | '/auth'
+    | '/boutique'
+    | '/panier'
+    | '/sso'
+    | '/produits/$slug'
+    | '/api/public/sso/issue'
+  id:
+    | '__root__'
+    | '/'
+    | '/auth'
+    | '/boutique'
+    | '/panier'
+    | '/sso'
+    | '/produits/$slug'
+    | '/api/public/sso/issue'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -76,7 +116,9 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BoutiqueRoute: typeof BoutiqueRoute
   PanierRoute: typeof PanierRoute
+  SsoRoute: typeof SsoRoute
   ProduitsSlugRoute: typeof ProduitsSlugRoute
+  ApiPublicSsoIssueRoute: typeof ApiPublicSsoIssueRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -109,11 +151,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PanierRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sso': {
+      id: '/sso'
+      path: '/sso'
+      fullPath: '/sso'
+      preLoaderRoute: typeof SsoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/produits/$slug': {
       id: '/produits/$slug'
       path: '/produits/$slug'
       fullPath: '/produits/$slug'
       preLoaderRoute: typeof ProduitsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/sso/issue': {
+      id: '/api/public/sso/issue'
+      path: '/api/public/sso/issue'
+      fullPath: '/api/public/sso/issue'
+      preLoaderRoute: typeof ApiPublicSsoIssueRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -124,7 +180,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BoutiqueRoute: BoutiqueRoute,
   PanierRoute: PanierRoute,
+  SsoRoute: SsoRoute,
   ProduitsSlugRoute: ProduitsSlugRoute,
+  ApiPublicSsoIssueRoute: ApiPublicSsoIssueRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
