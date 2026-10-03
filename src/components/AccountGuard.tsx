@@ -20,6 +20,7 @@ export function AccountGuard() {
 
   useEffect(() => {
     let last = 0;
+    let prevAtLoad = Number(localStorage.getItem(KEY) || 0);
     const touch = () => {
       const now = Date.now();
       if (now - last < 30_000) return;
@@ -29,7 +30,8 @@ export function AccountGuard() {
     const check = async () => {
       const { data } = await supabase.auth.getSession();
       if (!data.session) return;
-      const prev = Number(localStorage.getItem(KEY) || 0);
+      const prev = prevAtLoad || Number(localStorage.getItem(KEY) || 0);
+      prevAtLoad = 0;
       if (prev && Date.now() - prev > INACTIVITY_MS) {
         localStorage.removeItem(KEY);
         await qc.cancelQueries(); qc.clear();
