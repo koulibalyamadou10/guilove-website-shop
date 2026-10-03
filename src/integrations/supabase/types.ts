@@ -995,6 +995,10 @@ export type Database = {
       }
       gift_can: { Args: { _perm: string }; Returns: boolean }
       gift_check_cart: { Args: { _items: Json }; Returns: Json }
+      gift_check_password: {
+        Args: { _password: string; _user: string }
+        Returns: boolean
+      }
       gift_create_order: {
         Args: {
           _card_enabled?: boolean
