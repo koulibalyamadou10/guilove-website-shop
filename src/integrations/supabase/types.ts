@@ -827,6 +827,65 @@ export type Database = {
           },
         ]
       }
+      gift_support_requests: {
+        Row: {
+          assigned_to: string | null
+          attachment_path: string | null
+          created_at: string
+          description: string
+          email: string
+          full_name: string
+          id: string
+          order_id: string
+          reason: string
+          reference: string
+          status: string
+          updated_at: string
+          user_id: string
+          whatsapp: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          attachment_path?: string | null
+          created_at?: string
+          description: string
+          email: string
+          full_name: string
+          id?: string
+          order_id: string
+          reason: string
+          reference: string
+          status?: string
+          updated_at?: string
+          user_id: string
+          whatsapp: string
+        }
+        Update: {
+          assigned_to?: string | null
+          attachment_path?: string | null
+          created_at?: string
+          description?: string
+          email?: string
+          full_name?: string
+          id?: string
+          order_id?: string
+          reason?: string
+          reference?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+          whatsapp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_support_requests_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "gift_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gift_user_pins: {
         Row: {
           created_at: string
@@ -1014,6 +1073,18 @@ export type Database = {
           _recipient_name: string
           _recipient_phone: string
           _sender_whatsapp: string
+        }
+        Returns: Json
+      }
+      gift_create_support_request: {
+        Args: {
+          _attachment_path: string
+          _description: string
+          _email: string
+          _full_name: string
+          _order_reference: string
+          _reason: string
+          _whatsapp: string
         }
         Returns: Json
       }
