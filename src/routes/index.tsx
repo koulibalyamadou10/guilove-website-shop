@@ -74,7 +74,7 @@ function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4">
-        <h2 className="mb-1 mt-2 text-xl">Nos univers</h2>
+        <h2 className="mb-1 mt-2 text-xl">Catégories</h2>
         <CategoryRail categories={cats.data ?? []} />
       </section>
 
