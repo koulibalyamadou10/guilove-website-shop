@@ -52,13 +52,13 @@ function Home() {
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center blur-[1px]" />
         <div className="pointer-events-none absolute inset-0 bg-background/25" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-background" />
-        <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-10 text-center [text-shadow:0_1px_2px_rgb(0_0_0/0.9),0_2px_14px_rgb(0_0_0/0.8)] sm:pb-20 sm:pt-16">
+        <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-10 text-center [text-shadow:0_2px_12px_rgb(0_0_0/0.75)] sm:pb-20 sm:pt-16">
           <img src={logoAsset.url} alt="GuiLove.shop" width={96} height={96} className="mx-auto h-20 w-20 rounded-3xl shadow-[var(--shadow-glow)] sm:h-24 sm:w-24" />
           <p className="mt-5 text-xs uppercase tracking-[0.3em] text-accent">GuiLove.shop</p>
           <h1 className="mx-auto mt-4 max-w-2xl text-4xl leading-tight sm:text-6xl">
             Offrez plus qu’un cadeau, <em className="text-primary">offrez une émotion.</em>
           </h1>
-          <p className="mx-auto mt-4 max-w-md font-medium text-foreground">
+          <p className="mx-auto mt-4 max-w-md text-muted-foreground">
             Composez jusqu’à 5 articles, programmez la livraison et laissez GuiLove Team créer la surprise.
           </p>
           <Link to="/boutique" className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-glow)]">
