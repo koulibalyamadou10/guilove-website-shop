@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
+import coverAsset from "@/assets/guilove-cover.png.asset.json";
+import logoAsset from "@/assets/guilove-shop-logo.png.asset.json";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductCard } from "@/components/ProductCard";
 import { available, categoriesQuery, productsQuery, useLiveStock } from "@/lib/catalog";
@@ -46,9 +48,13 @@ function Home() {
     <div className="min-h-screen pb-16">
       <SiteHeader />
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-x-0 -top-40 mx-auto h-80 max-w-xl rounded-full bg-primary/25 blur-3xl" />
-        <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-12 text-center sm:pt-20">
-          <p className="text-xs uppercase tracking-[0.3em] text-accent">GuiLove.shop</p>
+        <img src={coverAsset.url} alt="" aria-hidden fetchPriority="high"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover object-[center_60%] opacity-40 blur-[3px]" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/70 via-background/60 to-background" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,var(--background)_85%)] opacity-70" />
+        <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-10 text-center sm:pb-20 sm:pt-16">
+          <img src={logoAsset.url} alt="GuiLove.shop" width={96} height={96} className="mx-auto h-20 w-20 rounded-3xl shadow-[var(--shadow-glow)] sm:h-24 sm:w-24" />
+          <p className="mt-5 text-xs uppercase tracking-[0.3em] text-accent">GuiLove.shop</p>
           <h1 className="mx-auto mt-4 max-w-2xl text-4xl leading-tight sm:text-6xl">
             Offrez plus qu’un cadeau, <em className="text-primary">offrez une émotion.</em>
           </h1>
