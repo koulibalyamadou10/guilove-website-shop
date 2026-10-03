@@ -180,7 +180,10 @@ function Profile() {
         <section id="aide" className={card}>
           <h2 className="text-xl">Assistance</h2>
           <p className="mt-1 mb-4 text-sm text-muted-foreground">Une question sur un cadeau ? GuiLove Team vous répond.</p>
-          <WhatsAppButton />
+          <a href="mailto:GuiLovelovable@gmail.com?subject=Assistance%20GuiLove.shop"
+            className="pressable inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium hover:border-primary/50">
+            <Mail className="h-4 w-4 text-accent" /> GuiLovelovable@gmail.com
+          </a>
         </section>
 
         <Button variant="secondary" className="w-full" onClick={signOut}><LogOut /> Se déconnecter</Button>

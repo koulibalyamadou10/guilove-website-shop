@@ -257,7 +257,7 @@ function Checkout() {
               <Label htmlFor="wa">Votre numéro WhatsApp</Label>
               <Input id="wa" type="tel" inputMode="tel" placeholder="+224 6XX XX XX XX" aria-invalid={fieldErr(!PHONE_RE.test(s.senderWhatsapp.trim()))} value={s.senderWhatsapp} onChange={(e) => update({ senderWhatsapp: e.target.value })} />
               <Err show={fieldErr(!PHONE_RE.test(s.senderWhatsapp.trim()))}>Votre numéro WhatsApp est obligatoire.</Err>
-              <p className="text-xs text-muted-foreground">Pour les informations de commande{s.deliveryMode === "romantic" ? " et la vidéo souvenir" : ""}. GuiLove Team : {GUILOVE_TEAM_PHONE}.</p>
+              <p className="text-xs text-muted-foreground">Pour les informations de commande{s.deliveryMode === "romantic" ? " et la vidéo souvenir" : ""}.</p>
             </div>
           </section>
         )}
