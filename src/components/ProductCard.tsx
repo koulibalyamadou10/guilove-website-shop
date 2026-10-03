@@ -1,14 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Images } from "lucide-react";
-import { available, type Category, type Product } from "@/lib/catalog";
+import { available, mainIndex, type Category, type Product } from "@/lib/catalog";
 import { formatGNF } from "@/lib/format";
 import { StockBadge } from "@/components/StockBadge";
 import { QuantityControl } from "@/components/QuantityControl";
 import { GalleryLightbox } from "@/components/ProductGallery";
 
 export function ProductVisual({ product, emoji, className = "" }: { product: Product; emoji?: string | null | undefined; className?: string }) {
-  const img = product.thumbnails?.[0] || product.images[0];
+  const m = mainIndex(product);
+  const img = product.thumbnails?.[m] || product.images[m];
   return img ? (
     <img src={img} alt={product.name} loading="lazy" decoding="async" className={`h-full w-full object-cover ${className}`} />
   ) : (
@@ -34,7 +35,7 @@ export function ProductCard({ product, category }: { product: Product; category?
           <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-background/75 px-2 py-0.5 text-[10px] backdrop-blur"><Images className="h-3 w-3" /> {imgs.length}</span>
         )}
       </button>
-      {imgs.length > 0 && <GalleryLightbox images={imgs} alt={product.name} open={open} onOpenChange={setOpen} />}
+      {imgs.length > 0 && <GalleryLightbox images={imgs} alt={product.name} open={open} onOpenChange={setOpen} start={mainIndex(product)} />}
       <div className="flex flex-1 flex-col gap-1 p-3.5">
         {category && <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{category.name}</p>}
         <Link to="/produits/$slug" params={{ slug: product.slug }} className="text-sm font-semibold leading-snug hover:text-accent">

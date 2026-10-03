@@ -570,6 +570,7 @@ export type Database = {
           is_demo: boolean
           is_featured: boolean
           low_stock_threshold: number
+          main_image_index: number
           name: string
           price_gnf: number
           slug: string
@@ -588,6 +589,7 @@ export type Database = {
           is_demo?: boolean
           is_featured?: boolean
           low_stock_threshold?: number
+          main_image_index?: number
           name: string
           price_gnf: number
           slug: string
@@ -606,6 +608,7 @@ export type Database = {
           is_demo?: boolean
           is_featured?: boolean
           low_stock_threshold?: number
+          main_image_index?: number
           name?: string
           price_gnf?: number
           slug?: string
