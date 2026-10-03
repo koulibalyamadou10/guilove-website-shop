@@ -1,24 +1,87 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { SiteHeader } from "@/components/SiteHeader";
+import { Badge } from "@/components/ui/badge";
+import { formatGNF } from "@/lib/format";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "GuiLove Gifts — Offrez plus qu’un cadeau, offrez une émotion" },
+      { name: "description", content: "Boutique de cadeaux romantiques à Conakry : fleurs, chocolats, parfums, bijoux et livraison surprise." },
+      { property: "og:title", content: "GuiLove Gifts" },
+      { property: "og:description", content: "Offrez plus qu’un cadeau, offrez une émotion." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Home,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Home() {
+  const cats = useQuery({
+    queryKey: ["categories"],
+    queryFn: async () => (await supabase.from("gift_categories").select("id,slug,name,emoji").order("sort_order")).data ?? [],
+  });
+  const products = useQuery({
+    queryKey: ["products", "home"],
+    queryFn: async () =>
+      (await supabase
+        .from("gift_products")
+        .select("id,name,price_gnf,stock_physical,stock_reserved,category_id,is_featured")
+        .eq("status", "published")
+        .order("created_at", { ascending: false })
+        .limit(12)).data ?? [],
+  });
+  const catById = new Map((cats.data ?? []).map((c) => [c.id, c]));
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen">
+      <SiteHeader />
+      <section className="mx-auto max-w-6xl px-4 pb-10 pt-14 text-center">
+        <p className="text-xs uppercase tracking-[0.3em] text-accent">GuiLove.shop</p>
+        <h1 className="mx-auto mt-4 max-w-2xl text-4xl leading-tight sm:text-6xl">
+          Offrez plus qu’un cadeau, <em className="text-primary">offrez une émotion.</em>
+        </h1>
+        <p className="mx-auto mt-4 max-w-md text-muted-foreground">
+          Composez jusqu’à 5 articles, programmez la livraison et laissez GuiLove Team créer la surprise.
+        </p>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4">
+        <div className="flex gap-3 overflow-x-auto pb-2">
+          {(cats.data ?? []).map((c) => (
+            <div key={c.id} className="flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm">
+              <span>{c.emoji}</span>{c.name}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-10">
+        <h2 className="mb-5 text-2xl">Articles disponibles</h2>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {(products.data ?? []).map((p) => {
+            const available = p.stock_physical - p.stock_reserved;
+            const cat = catById.get(p.category_id);
+            return (
+              <article key={p.id} className="overflow-hidden rounded-2xl border border-border bg-card">
+                <div className="grid aspect-square place-items-center bg-secondary text-5xl">{cat?.emoji ?? "🎁"}</div>
+                <div className="space-y-1 p-3">
+                  <h3 className="font-sans text-sm font-semibold">{p.name}</h3>
+                  <p className="text-sm text-accent">{formatGNF(p.price_gnf)}</p>
+                  {available <= 0 ? (
+                    <Badge variant="destructive">Rupture de stock</Badge>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">{available} en stock</p>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }
