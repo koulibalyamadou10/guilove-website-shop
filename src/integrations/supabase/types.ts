@@ -546,6 +546,7 @@ export type Database = {
           status: Database["public"]["Enums"]["gift_product_status"]
           stock_physical: number
           stock_reserved: number
+          thumbnails: string[]
           updated_at: string
         }
         Insert: {
@@ -563,6 +564,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["gift_product_status"]
           stock_physical?: number
           stock_reserved?: number
+          thumbnails?: string[]
           updated_at?: string
         }
         Update: {
@@ -580,6 +582,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["gift_product_status"]
           stock_physical?: number
           stock_reserved?: number
+          thumbnails?: string[]
           updated_at?: string
         }
         Relationships: [

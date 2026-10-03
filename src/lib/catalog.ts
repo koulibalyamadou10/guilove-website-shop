@@ -12,6 +12,7 @@ export type Product = {
   stock_reserved: number;
   low_stock_threshold: number;
   images: string[];
+  thumbnails?: string[];
   is_featured: boolean;
   category_id: string;
   created_at: string;
@@ -19,7 +20,7 @@ export type Product = {
 export type Category = { id: string; slug: string; name: string; emoji: string | null };
 
 const PRODUCT_COLS =
-  "id,name,slug,description,price_gnf,stock_physical,stock_reserved,low_stock_threshold,images,is_featured,category_id,created_at";
+  "id,name,slug,description,price_gnf,stock_physical,stock_reserved,low_stock_threshold,images,thumbnails,is_featured,category_id,created_at";
 
 export const available = (p: Pick<Product, "stock_physical" | "stock_reserved">) =>
   Math.max(0, p.stock_physical - p.stock_reserved);

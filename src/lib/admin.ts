@@ -64,26 +64,33 @@ export async function rpc<T = unknown>(name: string, args: Record<string, unknow
   return data as T;
 }
 
-/** Compress an image in the browser to WebP (max 1600px) and upload it; returns a long-lived URL. */
-export async function uploadProductImage(file: File): Promise<string> {
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Formats acceptés : JPEG, PNG, WebP.");
-  const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+async function toWebp(bmp: ImageBitmap, max: number, quality: number): Promise<Blob> {
+  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bmp.width * scale);
   canvas.height = Math.round(bmp.height * scale);
   canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-  const blob: Blob = await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("Compression impossible"))), "image/webp", 0.82));
-  const path = `products/${crypto.randomUUID()}.webp`;
+  return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("Compression impossible"))), "image/webp", quality));
+}
+async function putSigned(path: string, blob: Blob) {
   const up = await supabase.storage.from("product-images").upload(path, blob, { contentType: "image/webp" });
   if (up.error) throw up.error;
   const signed = await supabase.storage.from("product-images").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
   if (signed.error) throw signed.error;
   return signed.data.signedUrl;
 }
+/** Compress to WebP (max 1600px) plus a 480px thumbnail for lists; returns both long-lived URLs. */
+export async function uploadProductImage(file: File): Promise<{ url: string; thumb: string }> {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Formats acceptés : JPEG, PNG, WebP.");
+  const bmp = await createImageBitmap(file);
+  const id = crypto.randomUUID();
+  const [full, small] = await Promise.all([toWebp(bmp, 1600, 0.82), toWebp(bmp, 480, 0.75)]);
+  const [url, thumb] = await Promise.all([putSigned(`products/${id}.webp`, full), putSigned(`products/${id}.thumb.webp`, small)]);
+  return { url, thumb };
+}
 export async function deleteProductImage(url: string) {
-  const m = url.match(/product-images\/(products\/[^?]+)/);
-  if (m?.[1]) await supabase.storage.from("product-images").remove([m[1]]);
+  const m = url.match(/product-images\/(products\/[^?.]+)/);
+  if (m?.[1]) await supabase.storage.from("product-images").remove([`${m[1]}.webp`, `${m[1]}.thumb.webp`]);
 }
 
 export const todayConakry = () => new Date().toISOString().slice(0, 10);
