@@ -20,6 +20,8 @@ export const savePin = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { hashPin } = await import("./account.server");
+    const { data: me } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+    if (!me.user?.email_confirmed_at) return { ok: false as const, error: "Vérifiez d’abord votre adresse e-mail." };
     const { data: existing } = await supabaseAdmin.from("gift_user_pins").select("user_id").eq("user_id", context.userId).maybeSingle();
     if (existing) {
       if (!data.currentPassword) return { ok: false as const, error: "Mot de passe actuel requis." };
@@ -70,8 +72,9 @@ export const loginWithPin = createServerFn({ method: "POST" })
       if (locked) return { ok: false as const, error: "Trop de codes incorrects : compte bloqué temporairement. Utilisez votre mot de passe ou réessayez plus tard." };
       return { ok: false as const, error: GENERIC };
     }
-    await supabaseAdmin.from("gift_user_pins").update({ failed_count: 0, locked_until: null }).eq("user_id", uid);
     const { data: u } = await supabaseAdmin.auth.admin.getUserById(uid);
+    if (!u.user?.email_confirmed_at) { await log(uid, false, "email_unverified"); return { ok: false as const, error: GENERIC }; }
+    await supabaseAdmin.from("gift_user_pins").update({ failed_count: 0, locked_until: null }).eq("user_id", uid);
     const { data: gl, error } = await supabaseAdmin.auth.admin.generateLink({ type: "magiclink", email: u.user?.email ?? email });
     if (error || !gl) { console.error("pin link", error?.code); return { ok: false as const, error: "Connexion impossible." }; }
     await log(uid, true, "ok");
