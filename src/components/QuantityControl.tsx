@@ -12,7 +12,7 @@ export function QuantityControl({ productId, productName, avail }: { productId: 
 
   function change(next: number) {
     const err = cart.setQty(productId, next, avail);
-    if (err) { haptic("error"); toast.error(err); } else haptic(next > qty ? "success" : "light");
+    if (err) { haptic("error"); toast.error(err); } else haptic(next > qty ? "success" : "tap");
   }
   const btn = "grid h-8 w-8 place-items-center rounded-full transition-all duration-150 active:scale-90 disabled:opacity-40 disabled:active:scale-100";
 
