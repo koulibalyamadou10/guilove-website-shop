@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 
 /** Bottom-sheet confirmation used for sensitive actions (slides up from the bottom). */
 export function ConfirmSheet({ open, onOpenChange, title, description, confirmLabel, cancelLabel = "Annuler", danger, onConfirm }: {
-  open: boolean; onOpenChange: (o: boolean) => void; title: string; description?: string;
+  open: boolean; onOpenChange: (o: boolean) => void; title: string; description?: string | undefined;
   confirmLabel: string; cancelLabel?: string; danger?: boolean; onConfirm: () => void;
 }) {
   return (
