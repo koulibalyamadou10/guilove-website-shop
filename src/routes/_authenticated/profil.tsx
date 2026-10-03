@@ -11,6 +11,7 @@ import { formatGNF } from "@/lib/format";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PinInput } from "@/components/PinInput";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { EmailChange } from "@/components/EmailChange";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -97,10 +98,12 @@ function Profile() {
               <div className="space-y-1.5"><Label htmlFor="fn">Prénom</Label><Input id="fn" value={first} onChange={(e) => setFirst(e.target.value)} maxLength={60} /></div>
               <div className="space-y-1.5"><Label htmlFor="ln">Nom</Label><Input id="ln" value={last} onChange={(e) => setLast(e.target.value)} maxLength={60} /></div>
             </div>
-            <div className="space-y-1.5"><Label htmlFor="em">Adresse e-mail</Label><Input id="em" value={user?.email ?? ""} disabled /></div>
+            <div className="space-y-1.5"><Label htmlFor="em">Adresse e-mail</Label><Input id="em" value={user?.email ?? ""} disabled />
+              <p className={`text-xs ${user?.email_confirmed_at ? "text-emerald-400" : "text-destructive"}`}>{user?.email_confirmed_at ? "✓ Adresse e-mail vérifiée" : "Adresse e-mail non vérifiée"}</p></div>
             {profile.data?.created_at && <p className="text-xs text-muted-foreground">Compte créé le {new Date(profile.data.created_at).toLocaleDateString("fr-FR", { timeZone: "Africa/Conakry" })}</p>}
             <Button type="submit" disabled={busy === "names"}>Enregistrer</Button>
           </form>
+          <EmailChange currentEmail={user?.email ?? ""} />
         </section>
 
         <section id="cadeaux" className={card}>
