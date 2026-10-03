@@ -72,7 +72,7 @@ export const loginWithPin = createServerFn({ method: "POST" })
       await supabaseAdmin.from("gift_user_pins").update({ failed_count: fails, locked_until: locked }).eq("user_id", uid);
       await log(uid, false, locked ? "wrong_locked" : "wrong");
       if (locked) return { ok: false as const, error: "Trop de codes incorrects : compte bloqué temporairement. Utilisez votre mot de passe ou réessayez plus tard." };
-      return { ok: false as const, error: `${GENERIC} Il vous reste ${MAX_FAILS - (fails % MAX_FAILS)} essai(s).` };
+      return { ok: false as const, error: GENERIC };
     }
     await supabaseAdmin.from("gift_user_pins").update({ failed_count: 0, locked_until: null }).eq("user_id", uid);
     const { data: u } = await supabaseAdmin.auth.admin.getUserById(uid);
