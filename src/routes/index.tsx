@@ -63,7 +63,7 @@ function Home() {
           </p>
           <Link to="/boutique" data-testid="compose-cta"
             className="group mt-8 inline-flex items-center gap-4 rounded-full bg-rose-gradient py-3 pl-3 pr-7 text-left text-primary-foreground shadow-[var(--shadow-glow)] transition duration-300 [text-shadow:none] hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97]">
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-white/20 transition group-hover:rotate-[-8deg]"><Gift className="h-5 w-5" /></span>
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-primary-foreground/20 transition group-hover:rotate-[-8deg]"><Gift className="h-5 w-5" /></span>
             <span className="flex flex-col leading-tight">
               <span className="text-base font-bold">Composer un cadeau</span>
               <span className="text-xs opacity-85">Créez une attention unique</span>
