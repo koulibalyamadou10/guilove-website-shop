@@ -49,6 +49,7 @@ export type Database = {
           created_at: string
           emoji: string | null
           id: string
+          is_active: boolean
           name: string
           slug: string
           sort_order: number
@@ -57,6 +58,7 @@ export type Database = {
           created_at?: string
           emoji?: string | null
           id?: string
+          is_active?: boolean
           name: string
           slug: string
           sort_order?: number
@@ -65,6 +67,7 @@ export type Database = {
           created_at?: string
           emoji?: string | null
           id?: string
+          is_active?: boolean
           name?: string
           slug?: string
           sort_order?: number
@@ -452,6 +455,7 @@ export type Database = {
           images: string[]
           is_demo: boolean
           is_featured: boolean
+          low_stock_threshold: number
           name: string
           price_gnf: number
           slug: string
@@ -468,6 +472,7 @@ export type Database = {
           images?: string[]
           is_demo?: boolean
           is_featured?: boolean
+          low_stock_threshold?: number
           name: string
           price_gnf: number
           slug: string
@@ -484,6 +489,7 @@ export type Database = {
           images?: string[]
           is_demo?: boolean
           is_featured?: boolean
+          low_stock_threshold?: number
           name?: string
           price_gnf?: number
           slug?: string
@@ -691,6 +697,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      gift_check_cart: { Args: { _items: Json }; Returns: Json }
       gift_create_order: {
         Args: {
           _card_enabled?: boolean
