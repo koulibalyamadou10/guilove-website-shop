@@ -14,16 +14,746 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      gift_admin_audit_logs: {
+        Row: {
+          action: string
+          admin_id: string | null
+          created_at: string
+          details: Json | null
+          entity: string
+          entity_id: string | null
+          id: string
+        }
+        Insert: {
+          action: string
+          admin_id?: string | null
+          created_at?: string
+          details?: Json | null
+          entity: string
+          entity_id?: string | null
+          id?: string
+        }
+        Update: {
+          action?: string
+          admin_id?: string | null
+          created_at?: string
+          details?: Json | null
+          entity?: string
+          entity_id?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      gift_categories: {
+        Row: {
+          created_at: string
+          emoji: string | null
+          id: string
+          name: string
+          slug: string
+          sort_order: number
+        }
+        Insert: {
+          created_at?: string
+          emoji?: string | null
+          id?: string
+          name: string
+          slug: string
+          sort_order?: number
+        }
+        Update: {
+          created_at?: string
+          emoji?: string | null
+          id?: string
+          name?: string
+          slug?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      gift_deliveries: {
+        Row: {
+          companion_name: string | null
+          courier_name: string | null
+          created_at: string
+          delivered_at: string | null
+          id: string
+          internal_notes: string | null
+          order_id: string
+          original_date: string
+          original_slot: Database["public"]["Enums"]["gift_delivery_slot"]
+          scheduled_date: string
+          scheduled_slot: Database["public"]["Enums"]["gift_delivery_slot"]
+          updated_at: string
+        }
+        Insert: {
+          companion_name?: string | null
+          courier_name?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          id?: string
+          internal_notes?: string | null
+          order_id: string
+          original_date: string
+          original_slot: Database["public"]["Enums"]["gift_delivery_slot"]
+          scheduled_date: string
+          scheduled_slot: Database["public"]["Enums"]["gift_delivery_slot"]
+          updated_at?: string
+        }
+        Update: {
+          companion_name?: string | null
+          courier_name?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          id?: string
+          internal_notes?: string | null
+          order_id?: string
+          original_date?: string
+          original_slot?: Database["public"]["Enums"]["gift_delivery_slot"]
+          scheduled_date?: string
+          scheduled_slot?: Database["public"]["Enums"]["gift_delivery_slot"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_deliveries_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "gift_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gift_delivery_private_info: {
+        Row: {
+          address: string | null
+          availability: string | null
+          district: string | null
+          id: string
+          landmark: string | null
+          logistics_notes: string | null
+          order_id: string
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          availability?: string | null
+          district?: string | null
+          id?: string
+          landmark?: string | null
+          logistics_notes?: string | null
+          order_id: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          availability?: string | null
+          district?: string | null
+          id?: string
+          landmark?: string | null
+          logistics_notes?: string | null
+          order_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_delivery_private_info_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "gift_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gift_notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          order_id: string | null
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          order_id?: string | null
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          order_id?: string | null
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_notifications_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "gift_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gift_official_messages: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string | null
+          id: string
+          order_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          order_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          order_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_official_messages_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "gift_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gift_order_items: {
+        Row: {
+          id: string
+          order_id: string
+          product_id: string
+          product_image: string | null
+          product_name: string
+          quantity: number
+          unit_price_gnf: number
+        }
+        Insert: {
+          id?: string
+          order_id: string
+          product_id: string
+          product_image?: string | null
+          product_name: string
+          quantity: number
+          unit_price_gnf: number
+        }
+        Update: {
+          id?: string
+          order_id?: string
+          product_id?: string
+          product_image?: string | null
+          product_name?: string
+          quantity?: number
+          unit_price_gnf?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "gift_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "gift_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gift_order_status_history: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string | null
+          order_id: string
+          status: Database["public"]["Enums"]["gift_order_status"]
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          order_id: string
+          status: Database["public"]["Enums"]["gift_order_status"]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          order_id?: string
+          status?: Database["public"]["Enums"]["gift_order_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_order_status_history_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "gift_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gift_orders: {
+        Row: {
+          card_enabled: boolean
+          card_template: string | null
+          card_text: string | null
+          created_at: string
+          delivery_date: string
+          delivery_fee_gnf: number
+          delivery_mode: Database["public"]["Enums"]["gift_delivery_mode"]
+          delivery_slot: Database["public"]["Enums"]["gift_delivery_slot"]
+          id: string
+          identity_mode: Database["public"]["Enums"]["gift_identity_mode"]
+          items_total_gnf: number
+          message: string
+          paid_at: string | null
+          reference: string
+          reservation_expires_at: string | null
+          sender_whatsapp: string
+          status: Database["public"]["Enums"]["gift_order_status"]
+          total_gnf: number
+          updated_at: string
+          user_id: string
+          video_status: Database["public"]["Enums"]["gift_video_status"]
+        }
+        Insert: {
+          card_enabled?: boolean
+          card_template?: string | null
+          card_text?: string | null
+          created_at?: string
+          delivery_date: string
+          delivery_fee_gnf: number
+          delivery_mode: Database["public"]["Enums"]["gift_delivery_mode"]
+          delivery_slot: Database["public"]["Enums"]["gift_delivery_slot"]
+          id?: string
+          identity_mode: Database["public"]["Enums"]["gift_identity_mode"]
+          items_total_gnf: number
+          message: string
+          paid_at?: string | null
+          reference: string
+          reservation_expires_at?: string | null
+          sender_whatsapp: string
+          status?: Database["public"]["Enums"]["gift_order_status"]
+          total_gnf: number
+          updated_at?: string
+          user_id: string
+          video_status?: Database["public"]["Enums"]["gift_video_status"]
+        }
+        Update: {
+          card_enabled?: boolean
+          card_template?: string | null
+          card_text?: string | null
+          created_at?: string
+          delivery_date?: string
+          delivery_fee_gnf?: number
+          delivery_mode?: Database["public"]["Enums"]["gift_delivery_mode"]
+          delivery_slot?: Database["public"]["Enums"]["gift_delivery_slot"]
+          id?: string
+          identity_mode?: Database["public"]["Enums"]["gift_identity_mode"]
+          items_total_gnf?: number
+          message?: string
+          paid_at?: string | null
+          reference?: string
+          reservation_expires_at?: string | null
+          sender_whatsapp?: string
+          status?: Database["public"]["Enums"]["gift_order_status"]
+          total_gnf?: number
+          updated_at?: string
+          user_id?: string
+          video_status?: Database["public"]["Enums"]["gift_video_status"]
+        }
+        Relationships: []
+      }
+      gift_payments: {
+        Row: {
+          amount_gnf: number
+          created_at: string
+          currency: string
+          djomy_transaction_id: string | null
+          history: Json
+          id: string
+          is_simulated: boolean
+          order_id: string
+          payer_phone: string
+          provider: string
+          reference: string
+          status: Database["public"]["Enums"]["gift_payment_status"]
+          updated_at: string
+        }
+        Insert: {
+          amount_gnf: number
+          created_at?: string
+          currency?: string
+          djomy_transaction_id?: string | null
+          history?: Json
+          id?: string
+          is_simulated?: boolean
+          order_id: string
+          payer_phone: string
+          provider?: string
+          reference: string
+          status?: Database["public"]["Enums"]["gift_payment_status"]
+          updated_at?: string
+        }
+        Update: {
+          amount_gnf?: number
+          created_at?: string
+          currency?: string
+          djomy_transaction_id?: string | null
+          history?: Json
+          id?: string
+          is_simulated?: boolean
+          order_id?: string
+          payer_phone?: string
+          provider?: string
+          reference?: string
+          status?: Database["public"]["Enums"]["gift_payment_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_payments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "gift_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gift_products: {
+        Row: {
+          category_id: string
+          created_at: string
+          description: string
+          id: string
+          images: string[]
+          is_featured: boolean
+          name: string
+          price_gnf: number
+          slug: string
+          status: Database["public"]["Enums"]["gift_product_status"]
+          stock_physical: number
+          stock_reserved: number
+          updated_at: string
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          description?: string
+          id?: string
+          images?: string[]
+          is_featured?: boolean
+          name: string
+          price_gnf: number
+          slug: string
+          status?: Database["public"]["Enums"]["gift_product_status"]
+          stock_physical?: number
+          stock_reserved?: number
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          description?: string
+          id?: string
+          images?: string[]
+          is_featured?: boolean
+          name?: string
+          price_gnf?: number
+          slug?: string
+          status?: Database["public"]["Enums"]["gift_product_status"]
+          stock_physical?: number
+          stock_reserved?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "gift_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gift_recipients: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          order_id: string
+          phone: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          order_id: string
+          phone: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          order_id?: string
+          phone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_recipients_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "gift_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gift_refunds: {
+        Row: {
+          amount_gnf: number
+          created_at: string
+          destination_phone: string
+          due_at: string
+          id: string
+          order_id: string
+          payment_id: string | null
+          processed_at: string | null
+          status: string
+        }
+        Insert: {
+          amount_gnf: number
+          created_at?: string
+          destination_phone: string
+          due_at?: string
+          id?: string
+          order_id: string
+          payment_id?: string | null
+          processed_at?: string | null
+          status?: string
+        }
+        Update: {
+          amount_gnf?: number
+          created_at?: string
+          destination_phone?: string
+          due_at?: string
+          id?: string
+          order_id?: string
+          payment_id?: string | null
+          processed_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_refunds_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "gift_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_refunds_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "gift_payments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gift_stock_movements: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          note: string | null
+          order_id: string | null
+          product_id: string
+          quantity: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          note?: string | null
+          order_id?: string | null
+          product_id: string
+          quantity: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          note?: string | null
+          order_id?: string | null
+          product_id?: string
+          quantity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_stock_movements_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "gift_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          full_name: string | null
+          id: string
+          updated_at: string
+          whatsapp: string | null
+        }
+        Insert: {
+          created_at?: string
+          full_name?: string | null
+          id: string
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Update: {
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      gift_create_order: {
+        Args: {
+          _card_enabled?: boolean
+          _card_template?: string
+          _card_text?: string
+          _delivery_date: string
+          _delivery_mode: Database["public"]["Enums"]["gift_delivery_mode"]
+          _delivery_slot: Database["public"]["Enums"]["gift_delivery_slot"]
+          _identity_mode: Database["public"]["Enums"]["gift_identity_mode"]
+          _items: Json
+          _message: string
+          _payer_phone: string
+          _recipient_name: string
+          _recipient_phone: string
+          _sender_whatsapp: string
+        }
+        Returns: Json
+      }
+      gift_release_expired: { Args: never; Returns: number }
+      gift_settle_payment: {
+        Args: {
+          _amount_gnf: number
+          _currency: string
+          _payment_reference: string
+          _success: boolean
+          _transaction_id: string
+        }
+        Returns: Json
+      }
+      gift_slot_start: {
+        Args: {
+          _date: string
+          _slot: Database["public"]["Enums"]["gift_delivery_slot"]
+        }
+        Returns: string
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
+      gift_delivery_mode: "simple" | "romantic"
+      gift_delivery_slot: "morning" | "afternoon" | "evening"
+      gift_identity_mode: "revealed" | "anonymous" | "revealed_after"
+      gift_order_status:
+        | "awaiting_payment"
+        | "payment_failed"
+        | "paid"
+        | "received"
+        | "contacting"
+        | "awaiting_response"
+        | "accepted"
+        | "refused"
+        | "refund_pending"
+        | "refunded"
+        | "preparing"
+        | "out_for_delivery"
+        | "unreachable"
+        | "postponed"
+        | "delivered"
+        | "video_done"
+        | "video_sent"
+        | "cancelled"
+      gift_payment_status:
+        | "initiated"
+        | "pending"
+        | "verifying"
+        | "success"
+        | "failed"
+        | "cancelled"
+        | "timeout"
+      gift_product_status: "draft" | "published" | "archived"
+      gift_video_status:
+        | "not_applicable"
+        | "pending"
+        | "refused"
+        | "authorized"
+        | "done"
+        | "sent"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +880,49 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+      gift_delivery_mode: ["simple", "romantic"],
+      gift_delivery_slot: ["morning", "afternoon", "evening"],
+      gift_identity_mode: ["revealed", "anonymous", "revealed_after"],
+      gift_order_status: [
+        "awaiting_payment",
+        "payment_failed",
+        "paid",
+        "received",
+        "contacting",
+        "awaiting_response",
+        "accepted",
+        "refused",
+        "refund_pending",
+        "refunded",
+        "preparing",
+        "out_for_delivery",
+        "unreachable",
+        "postponed",
+        "delivered",
+        "video_done",
+        "video_sent",
+        "cancelled",
+      ],
+      gift_payment_status: [
+        "initiated",
+        "pending",
+        "verifying",
+        "success",
+        "failed",
+        "cancelled",
+        "timeout",
+      ],
+      gift_product_status: ["draft", "published", "archived"],
+      gift_video_status: [
+        "not_applicable",
+        "pending",
+        "refused",
+        "authorized",
+        "done",
+        "sent",
+      ],
+    },
   },
 } as const
