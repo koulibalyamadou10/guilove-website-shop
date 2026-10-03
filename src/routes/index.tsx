@@ -1,3 +1,4 @@
+import { CategoryRail } from "@/components/CategoryRail";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Gift } from "lucide-react";
@@ -73,13 +74,8 @@ function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4">
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:px-0">
-          {(cats.data ?? []).map((c) => (
-            <Link key={c.id} to="/boutique" search={{ categorie: c.slug }} className="flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm hover:border-primary">
-              <span aria-hidden>{c.emoji}</span>{c.name}
-            </Link>
-          ))}
-        </div>
+        <h2 className="mb-1 mt-2 text-xl">Nos univers</h2>
+        <CategoryRail categories={cats.data ?? []} />
       </section>
 
       {products.isLoading && (
