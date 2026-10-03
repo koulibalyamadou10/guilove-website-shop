@@ -70,9 +70,13 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
                 }),
             },
             reauthentication: {
-              subject: 'Your verification code',
+              subject: 'Votre code de sécurité GuiLove.shop',
               render: (data) =>
-                React.createElement(ReauthenticationEmail, { token: data.token ?? '' }),
+                React.createElement(CodeEmail, {
+                  title: 'Code de sécurité',
+                  intro: 'Saisissez ce code pour confirmer votre action sur GuiLove.shop :',
+                  token: data.token ?? '',
+                }),
             },
           },
         })
