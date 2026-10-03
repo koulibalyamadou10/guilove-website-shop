@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
-import coverAsset from "@/assets/guilove-cover.png.asset.json";
+import coverAsset from "@/assets/guilove-cover-notext.png.asset.json";
 import logoAsset from "@/assets/guilove-shop-logo.png.asset.json";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductCard } from "@/components/ProductCard";
