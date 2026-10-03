@@ -18,8 +18,8 @@ export const accessQuery = {
     return data as unknown as Access;
   },
 };
-export function useAccess() {
-  const q = useQuery(accessQuery);
+export function useAccess(enabled = true) {
+  const q = useQuery({ ...accessQuery, enabled, retry: false });
   const a = q.data;
   const can = (p: Perm) => !!a && (a.super || a.perms.includes(p));
   const staff = !!a && (a.super || a.perms.length > 0);

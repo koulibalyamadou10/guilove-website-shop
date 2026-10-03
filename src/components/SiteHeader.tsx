@@ -13,7 +13,7 @@ export function SiteHeader() {
   const { user } = useAuthUser();
   const { count } = useCart();
   const unread = useUnreadCount(user?.id);
-  const { staff } = useAccess();
+  const { staff } = useAccess(!!user);
   const qc = useQueryClient();
   const navigate = useNavigate();
   async function signOut() {
