@@ -51,7 +51,7 @@ function PaymentPage() {
           <p className="mt-3">Commande <strong>{q.data.orderReference}</strong></p>
           <p className="text-sm text-success">✅ Paiement confirmé</p>
           <p className="mt-3 text-sm text-muted-foreground">Prochaine étape : GuiLove Team va contacter le destinataire pour organiser la remise.</p>
-          <Button asChild size="lg" className="mt-6 w-full bg-success text-success-foreground hover:bg-success/90"><Link to="/">Suivre mon cadeau</Link></Button>
+          <Button asChild size="lg" className="mt-6 w-full bg-success text-success-foreground hover:bg-success/90"><Link to="/mes-cadeaux/$reference" params={{ reference: q.data.orderReference }}>Suivre mon cadeau</Link></Button>
         </div>
       </div>
     );
