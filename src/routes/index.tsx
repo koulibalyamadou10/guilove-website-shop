@@ -31,7 +31,6 @@ function Home() {
   const catById = new Map((cats.data ?? []).map((c) => [c.id, c]));
   const all = products.data ?? [];
   const popular = all.filter((p) => p.is_featured).slice(0, 4);
-  const newest = all.slice(0, 4);
   const inStock = all.filter((p) => available(p) > 0).slice(0, 8);
 
   const Row = ({ title, items, marquee }: { title: string; items: typeof all; marquee?: boolean }) =>
