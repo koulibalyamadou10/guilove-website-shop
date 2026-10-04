@@ -37,6 +37,7 @@ import { Route as AuthenticatedAdminCommandesIndexRouteImport } from './routes/_
 import { Route as AuthenticatedAdminCommandesIdRouteImport } from './routes/_authenticated/admin/commandes.$id'
 import { Route as AuthenticatedAdminProduitsIndexRouteImport } from './routes/_authenticated/admin/produits.index'
 import { Route as AuthenticatedAdminProduitsIdRouteImport } from './routes/_authenticated/admin/produits.$id'
+import { Route as ApiPublicDjomyWebhookRouteImport } from './routes/api/public/djomy/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 
@@ -194,6 +195,11 @@ const AuthenticatedAdminProduitsIdRoute =
     path: '/produits/$id',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const ApiPublicDjomyWebhookRoute = ApiPublicDjomyWebhookRouteImport.update({
+  id: '/api/public/djomy/webhook',
+  path: '/api/public/djomy/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -231,6 +237,7 @@ export interface FileRoutesByFullPath {
   '/mes-cadeaux/': typeof AuthenticatedMesCadeauxIndexRoute
   '/admin/commandes/$id': typeof AuthenticatedAdminCommandesIdRoute
   '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
+  '/api/public/djomy/webhook': typeof ApiPublicDjomyWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/admin/commandes/': typeof AuthenticatedAdminCommandesIndexRoute
@@ -261,6 +268,7 @@ export interface FileRoutesByTo {
   '/mes-cadeaux': typeof AuthenticatedMesCadeauxIndexRoute
   '/admin/commandes/$id': typeof AuthenticatedAdminCommandesIdRoute
   '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
+  '/api/public/djomy/webhook': typeof ApiPublicDjomyWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/admin/commandes': typeof AuthenticatedAdminCommandesIndexRoute
@@ -294,6 +302,7 @@ export interface FileRoutesById {
   '/_authenticated/mes-cadeaux/': typeof AuthenticatedMesCadeauxIndexRoute
   '/_authenticated/admin/commandes/$id': typeof AuthenticatedAdminCommandesIdRoute
   '/_authenticated/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
+  '/api/public/djomy/webhook': typeof ApiPublicDjomyWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/_authenticated/admin/commandes/': typeof AuthenticatedAdminCommandesIndexRoute
@@ -327,6 +336,7 @@ export interface FileRouteTypes {
     | '/mes-cadeaux/'
     | '/admin/commandes/$id'
     | '/admin/produits/$id'
+    | '/api/public/djomy/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/admin/commandes/'
@@ -357,6 +367,7 @@ export interface FileRouteTypes {
     | '/mes-cadeaux'
     | '/admin/commandes/$id'
     | '/admin/produits/$id'
+    | '/api/public/djomy/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/admin/commandes'
@@ -389,6 +400,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mes-cadeaux/'
     | '/_authenticated/admin/commandes/$id'
     | '/_authenticated/admin/produits/$id'
+    | '/api/public/djomy/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/_authenticated/admin/commandes/'
@@ -403,6 +415,7 @@ export interface RootRouteChildren {
   PanierRoute: typeof PanierRoute
   SsoRoute: typeof SsoRoute
   ProduitsSlugRoute: typeof ProduitsSlugRoute
+  ApiPublicDjomyWebhookRoute: typeof ApiPublicDjomyWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
 }
@@ -605,6 +618,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminProduitsIdRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/api/public/djomy/webhook': {
+      id: '/api/public/djomy/webhook'
+      path: '/api/public/djomy/webhook'
+      fullPath: '/api/public/djomy/webhook'
+      preLoaderRoute: typeof ApiPublicDjomyWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -695,6 +715,7 @@ const rootRouteChildren: RootRouteChildren = {
   PanierRoute: PanierRoute,
   SsoRoute: SsoRoute,
   ProduitsSlugRoute: ProduitsSlugRoute,
+  ApiPublicDjomyWebhookRoute: ApiPublicDjomyWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
 }
