@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/sso")({
   // Only `code` is accepted; any other URL parameter is ignored.
-  validateSearch: (s) => z.object({ code: z.string().optional() }).parse({ code: typeof s.code === "string" ? s.code : undefined }),
+  validateSearch: (s) => z.object({ code: z.string().optional() }).parse({ code: typeof s["code"] === "string" ? s["code"] : undefined }),
   head: () => ({
     meta: [
       { title: "Connexion depuis GuiLove — GuiLove Gifts" },

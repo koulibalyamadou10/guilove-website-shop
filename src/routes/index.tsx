@@ -1,4 +1,5 @@
 import { CategoryRail } from "@/components/CategoryRail";
+import { HowItWorks } from "@/components/HowItWorks";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Gift } from "lucide-react";
@@ -72,6 +73,9 @@ function Home() {
           </Link>
         </div>
       </section>
+
+      <HowItWorks />
+
 
       <section className="mx-auto max-w-6xl px-4">
         <h2 className="mb-1 mt-2 text-xl">Catégories</h2>
