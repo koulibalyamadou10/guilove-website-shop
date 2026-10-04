@@ -35,7 +35,12 @@ function PaymentPage() {
   const q = useQuery({
     queryKey: ["payment", ref],
     queryFn: () => fetchStatus({ data: { paymentReference: ref } }),
-    refetchInterval: (query) => (query.state.data && FINAL.includes(query.state.data.status) ? false : 2500),
+    // 5 s at first, then progressively slower (8 s, 12 s, 15 s max) to avoid rate limits.
+    refetchInterval: (query) => {
+      if (query.state.data && FINAL.includes(query.state.data.status)) return false;
+      const n = query.state.dataUpdateCount;
+      return n < 6 ? 5000 : n < 12 ? 8000 : n < 20 ? 12000 : 15000;
+    },
   });
   const st = q.data?.status;
   useEffect(() => { if (st === "success") { cart.clear(); clearCheckoutStorage(); } }, [st]); // eslint-disable-line react-hooks/exhaustive-deps
