@@ -89,12 +89,11 @@ export const completeSsoLink = createServerFn({ method: "POST" })
       .select("guilove_user_id, first_name, last_name");
     const p = rows?.[0];
     if (!p) return { ok: false as const, error: "Ce lien a expiré. Recommencez depuis GuiLove." };
-    const { data: taken } = await supabaseAdmin.from("gift_guilove_identities").select("shop_user_id")
-      .or(`guilove_user_id.eq.${p.guilove_user_id},shop_user_id.eq.${context.userId}`);
-    if (taken?.length) {
-      const same = taken.length === 1 && taken[0].shop_user_id === context.userId;
-      if (!same) return { ok: false as const, error: "Ce compte est déjà relié à un autre compte GuiLove." };
-      return { ok: true as const };
+    const { data: byG } = await supabaseAdmin.from("gift_guilove_identities").select("shop_user_id").eq("guilove_user_id", p.guilove_user_id).maybeSingle();
+    const { data: byS } = await supabaseAdmin.from("gift_guilove_identities").select("guilove_user_id").eq("shop_user_id", context.userId).maybeSingle();
+    if (byG || byS) {
+      if (byG?.shop_user_id === context.userId) return { ok: true as const };
+      return { ok: false as const, error: "Ce compte est déjà relié à un autre compte GuiLove." };
     }
     const { error } = await supabaseAdmin.from("gift_guilove_identities").insert({ shop_user_id: context.userId, guilove_user_id: p.guilove_user_id });
     if (error) return { ok: false as const, error: "Liaison impossible." };
