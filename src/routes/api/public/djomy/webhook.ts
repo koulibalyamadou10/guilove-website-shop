@@ -7,21 +7,20 @@ export const Route = createFileRoute("/api/public/djomy/webhook")({
     handlers: {
       POST: async ({ request }) => {
         const raw = await request.text();
-        const { verifyWebhookSignature, reconcileDjomyPayment, GIFT_REF_PREFIX, getDjomyConfig } = await import("@/lib/djomy.server");
+        const { verifyWebhookSignature, reconcileDjomyPayment, GIFT_REF_PREFIX, getDjomyConfig, parseDjomyWebhook } = await import("@/lib/djomy.server");
         if (!getDjomyConfig().enabled) return new Response("not configured", { status: 503 });
         if (!(await verifyWebhookSignature(raw, request.headers.get("x-webhook-signature")))) return new Response("invalid signature", { status: 401 });
 
         let body: Record<string, unknown>;
         try { body = JSON.parse(raw); } catch { return new Response("bad json", { status: 400 }); }
-        const d = (body["data"] ?? {}) as Record<string, unknown>;
-        const ref = String(d["merchantPaymentReference"] ?? "");
-        const tx = String(d["transactionId"] ?? "");
-        const eventId = String(body["eventId"] ?? body["id"] ?? `${tx}:${String(body["eventType"] ?? "")}:${String(d["status"] ?? "")}`);
-
+        const w = parseDjomyWebhook(body); // V1 or V2
+        const ref = w.reference;
+        const tx = w.transactionId;
+        const eventId = w.eventId || `${tx}:${w.eventType}:${w.status}`;
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const handled = ref.startsWith(GIFT_REF_PREFIX) ? "gift" : "ignored";
         const { error: dup } = await supabaseAdmin.from("gift_payment_events").insert({
-          event_id: eventId.slice(0, 200), event_type: String(body["eventType"] ?? "").slice(0, 60),
+          event_id: eventId.slice(0, 200), event_type: `${w.version}:${w.eventType}`.slice(0, 60),
           merchant_reference: ref.slice(0, 120), transaction_id: tx.slice(0, 120), handled, payload: body as never,
         });
         if (dup) return new Response("ok", { status: 200 }); // already received

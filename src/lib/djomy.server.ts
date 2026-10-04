@@ -81,6 +81,27 @@ export async function getPaymentStatusFromDjomy(transactionId: string) {
   return j.data;
 }
 
+/** Normalises Djomy webhook payloads V1 (flat) and V2 (nested under data / data.payment). */
+export function parseDjomyWebhook(body: Record<string, unknown>) {
+  const obj = (v: unknown) => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
+  const data = obj(body["data"]);
+  const nested = obj(data["payment"]);
+  const pick = (...keys: string[]) => {
+    for (const src of [nested, data, body]) for (const k of keys) {
+      const v = src[k]; if (v !== undefined && v !== null && v !== "") return String(v);
+    }
+    return "";
+  };
+  return {
+    version: body["data"] ? "v2" : "v1",
+    eventId: pick("eventId", "event_id", "webhookId"),
+    eventType: pick("eventType", "event", "type"),
+    reference: pick("merchantPaymentReference", "merchant_payment_reference", "reference"),
+    transactionId: pick("transactionId", "transaction_id", "paymentId", "id"),
+    status: pick("status", "paymentStatus"),
+  };
+}
+
 export async function verifyWebhookSignature(rawBody: string, header: string | null) {
   if (!header) return false;
   const c = ready();
@@ -97,6 +118,21 @@ type Pay = { reference: string; amount_gnf: number; currency: string; status: st
 const FINAL = ["success", "failed", "cancelled", "timeout"];
 
 /**
+ * Real Djomy statuses -> internal GuiLove.shop statuses.
+ * "verifying" is INTERNAL ONLY (amount/currency anomaly); Djomy never returns it.
+ * Unknown statuses are treated as still pending (never as failure).
+ */
+export function mapDjomyStatus(s: string): "success" | "failed" | "cancelled" | "timeout" | "pending" {
+  switch (String(s).toUpperCase()) {
+    case "SUCCESS": case "CAPTURED": return "success";
+    case "FAILED": return "failed";
+    case "CANCELLED": case "CANCELED": return "cancelled";
+    case "TIMEOUT": case "EXPIRED": return "timeout";
+    default: return "pending"; // CREATED, PENDING, REDIRECTED, unknown
+  }
+}
+
+/**
  * Single reconciliation path (return page polling + webhook).
  * Asks Djomy directly; network errors keep pending/verifying. Idempotent via final-status guard + SQL RPCs.
  */
@@ -110,7 +146,8 @@ export async function reconcileDjomyPayment(admin: any, pay: Pay): Promise<strin
   const refOk = d.merchantPaymentReference === pay.reference && d.transactionId === pay.djomy_transaction_id;
   if (!refOk) { console.error("[djomy] reference mismatch", pay.reference); return pay.status; }
 
-  if (d.status === "SUCCESS" || d.status === "CAPTURED") {
+  const internal = mapDjomyStatus(d.status);
+  if (internal === "success") {
     const currency = (d.currency ?? "GNF").toUpperCase();
     if (Number(d.paidAmount) !== pay.amount_gnf || currency !== pay.currency) {
       console.error("[djomy] amount/currency mismatch", pay.reference);
@@ -123,8 +160,8 @@ export async function reconcileDjomyPayment(admin: any, pay: Pay): Promise<strin
     if (error) { console.error("[djomy] settle", error.message); return pay.status; }
     return "success";
   }
-  if (d.status === "FAILED" || d.status === "CANCELLED" || d.status === "TIMEOUT") {
-    const s = d.status.toLowerCase();
+  if (internal === "failed" || internal === "cancelled" || internal === "timeout") {
+    const s = internal;
     const { error } = await admin.rpc("gift_fail_payment", {
       _payment_reference: pay.reference, _status: s,
       _note: s === "cancelled" ? "Paiement annulé" : s === "timeout" ? "Délai de paiement dépassé" : "Paiement non effectué",
