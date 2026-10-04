@@ -37,7 +37,6 @@ import { Route as AuthenticatedAdminCommandesIndexRouteImport } from './routes/_
 import { Route as AuthenticatedAdminCommandesIdRouteImport } from './routes/_authenticated/admin/commandes.$id'
 import { Route as AuthenticatedAdminProduitsIndexRouteImport } from './routes/_authenticated/admin/produits.index'
 import { Route as AuthenticatedAdminProduitsIdRouteImport } from './routes/_authenticated/admin/produits.$id'
-import { Route as ApiPublicSsoIssueRouteImport } from './routes/api/public/sso/issue'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 
@@ -195,11 +194,6 @@ const AuthenticatedAdminProduitsIdRoute =
     path: '/produits/$id',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
-const ApiPublicSsoIssueRoute = ApiPublicSsoIssueRouteImport.update({
-  id: '/api/public/sso/issue',
-  path: '/api/public/sso/issue',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -237,7 +231,6 @@ export interface FileRoutesByFullPath {
   '/mes-cadeaux/': typeof AuthenticatedMesCadeauxIndexRoute
   '/admin/commandes/$id': typeof AuthenticatedAdminCommandesIdRoute
   '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
-  '/api/public/sso/issue': typeof ApiPublicSsoIssueRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/admin/commandes/': typeof AuthenticatedAdminCommandesIndexRoute
@@ -268,7 +261,6 @@ export interface FileRoutesByTo {
   '/mes-cadeaux': typeof AuthenticatedMesCadeauxIndexRoute
   '/admin/commandes/$id': typeof AuthenticatedAdminCommandesIdRoute
   '/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
-  '/api/public/sso/issue': typeof ApiPublicSsoIssueRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/admin/commandes': typeof AuthenticatedAdminCommandesIndexRoute
@@ -302,7 +294,6 @@ export interface FileRoutesById {
   '/_authenticated/mes-cadeaux/': typeof AuthenticatedMesCadeauxIndexRoute
   '/_authenticated/admin/commandes/$id': typeof AuthenticatedAdminCommandesIdRoute
   '/_authenticated/admin/produits/$id': typeof AuthenticatedAdminProduitsIdRoute
-  '/api/public/sso/issue': typeof ApiPublicSsoIssueRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/_authenticated/admin/commandes/': typeof AuthenticatedAdminCommandesIndexRoute
@@ -336,7 +327,6 @@ export interface FileRouteTypes {
     | '/mes-cadeaux/'
     | '/admin/commandes/$id'
     | '/admin/produits/$id'
-    | '/api/public/sso/issue'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/admin/commandes/'
@@ -367,7 +357,6 @@ export interface FileRouteTypes {
     | '/mes-cadeaux'
     | '/admin/commandes/$id'
     | '/admin/produits/$id'
-    | '/api/public/sso/issue'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/admin/commandes'
@@ -400,7 +389,6 @@ export interface FileRouteTypes {
     | '/_authenticated/mes-cadeaux/'
     | '/_authenticated/admin/commandes/$id'
     | '/_authenticated/admin/produits/$id'
-    | '/api/public/sso/issue'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/_authenticated/admin/commandes/'
@@ -415,7 +403,6 @@ export interface RootRouteChildren {
   PanierRoute: typeof PanierRoute
   SsoRoute: typeof SsoRoute
   ProduitsSlugRoute: typeof ProduitsSlugRoute
-  ApiPublicSsoIssueRoute: typeof ApiPublicSsoIssueRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
 }
@@ -618,13 +605,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminProduitsIdRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
-    '/api/public/sso/issue': {
-      id: '/api/public/sso/issue'
-      path: '/api/public/sso/issue'
-      fullPath: '/api/public/sso/issue'
-      preLoaderRoute: typeof ApiPublicSsoIssueRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -715,7 +695,6 @@ const rootRouteChildren: RootRouteChildren = {
   PanierRoute: PanierRoute,
   SsoRoute: SsoRoute,
   ProduitsSlugRoute: ProduitsSlugRoute,
-  ApiPublicSsoIssueRoute: ApiPublicSsoIssueRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
 }
