@@ -75,6 +75,8 @@ export const startSimulatedPayment = createServerFn({ method: "POST" })
       .from("gift_payments").select("reference, amount_gnf, currency, is_simulated, status").eq("reference", data.paymentReference).maybeSingle();
     if (!pay) return { ok: false as const, error: "Paiement introuvable" };
     if (!pay.is_simulated) return { ok: false as const, error: "Simulateur indisponible" };
+    const { getDjomyConfig } = await import("./djomy.server");
+    if (getDjomyConfig().enabled) return { ok: false as const, error: "Simulateur désactivé : Djomy est configuré." };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.rpc("gift_mark_payment_pending", { _payment_reference: pay.reference });
     const s = data.scenario as Scenario;
@@ -98,18 +100,80 @@ async function settle(admin: any, pay: { reference: string; amount_gnf: number; 
 
 export const SIM_PENDING_RESOLVE_MS = 8000;
 
+/** Whether real Djomy (sandbox) is configured. When true, the simulator is refused. */
+export const getPaymentMode = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+    const { getDjomyConfig } = await import("./djomy.server");
+    const c = getDjomyConfig();
+    return { djomy: c.enabled, env: c.env };
+  });
+
+const ALLOWED_ORIGINS = [/^https:\/\/(www\.)?guilove\.shop$/, /^https:\/\/[a-z0-9-]+\.lovable\.app$/, /^http:\/\/localhost:\d+$/];
+
+/** Creates the Djomy gateway payment server-side and returns the Djomy redirect URL. */
+export const startDjomyPayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ paymentReference: z.string().min(10).max(120), origin: z.string().url().max(200) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { GIFT_REF_PREFIX, getDjomyConfig, createGatewayPayment } = await import("./djomy.server");
+    if (!getDjomyConfig().enabled) return { ok: false as const, error: "Paiement Djomy non configuré." };
+    if (!data.paymentReference.startsWith(GIFT_REF_PREFIX)) return { ok: false as const, error: "Référence invalide." };
+    if (!ALLOWED_ORIGINS.some((r) => r.test(data.origin))) return { ok: false as const, error: "Origine non autorisée." };
+    // RLS: the user can only read payments of their own orders.
+    const { data: pay } = await context.supabase.from("gift_payments")
+      .select("id, reference, amount_gnf, currency, status, payer_phone, djomy_transaction_id, history, order_id").eq("reference", data.paymentReference).maybeSingle();
+    if (!pay) return { ok: false as const, error: "Paiement introuvable" };
+    if (pay.status !== "initiated" || pay.djomy_transaction_id) return { ok: true as const, redirectUrl: null, already: true };
+    const { data: order } = await context.supabase.from("gift_orders").select("reference, reservation_expires_at").eq("id", pay.order_id).maybeSingle();
+    if (!order || (order.reservation_expires_at && new Date(order.reservation_expires_at) < new Date()))
+      return { ok: false as const, error: "La réservation a expiré, veuillez recommencer." };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Lock this payment for Djomy before calling (prevents double creation on double click).
+    const { data: locked } = await supabaseAdmin.from("gift_payments")
+      .update({ is_simulated: false }).eq("id", pay.id).eq("status", "initiated").is("djomy_transaction_id", null).select("id");
+    if (!locked?.length) return { ok: true as const, redirectUrl: null, already: true };
+    try {
+      const r = await createGatewayPayment({
+        amount: pay.amount_gnf, payerNumber: pay.payer_phone.replace(/\s/g, ""), reference: pay.reference,
+        description: `GuiLove.shop commande ${order.reference}`,
+        returnUrl: `${data.origin}/paiement/${pay.reference}`,
+        cancelUrl: `${data.origin}/paiement/${pay.reference}`,
+      });
+      const redirectUrl = r.redirectUrl ?? r.paymentUrl ?? null;
+      const hist = Array.isArray(pay.history) ? pay.history : [];
+      await supabaseAdmin.from("gift_payments").update({
+        djomy_transaction_id: r.transactionId,
+        history: [...hist, { at: new Date().toISOString(), status: "djomy_created", transaction_id: r.transactionId }],
+      }).eq("id", pay.id);
+      await supabaseAdmin.rpc("gift_mark_payment_pending", { _payment_reference: pay.reference });
+      if (!redirectUrl) return { ok: false as const, error: "Djomy n’a pas renvoyé de page de paiement." };
+      return { ok: true as const, redirectUrl, already: false };
+    } catch (e) {
+      console.error("[djomy] create", String(e).slice(0, 160));
+      // Nothing was created at Djomy: unlock so the user can retry.
+      await supabaseAdmin.from("gift_payments").update({ is_simulated: true }).eq("id", pay.id).is("djomy_transaction_id", null);
+      return { ok: false as const, error: "Djomy est momentanément indisponible. Réessayez dans un instant." };
+    }
+  });
+
 /** Status read by the waiting page. The simulated "pending" case resolves to success after a delay, server-side. */
 export const getPaymentStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ paymentReference: z.string().min(10).max(80) }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: pay } = await context.supabase
-      .from("gift_payments").select("reference, amount_gnf, currency, is_simulated, status, updated_at, order_id").eq("reference", data.paymentReference).maybeSingle();
+      .from("gift_payments").select("reference, amount_gnf, currency, is_simulated, status, updated_at, order_id, djomy_transaction_id").eq("reference", data.paymentReference).maybeSingle();
     if (!pay) return null;
     let status = pay.status as string;
     if (pay.is_simulated && status === "verifying" && Date.now() - new Date(pay.updated_at).getTime() > SIM_PENDING_RESOLVE_MS) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       if (await settle(supabaseAdmin, pay, "success")) status = "success";
+    } else if (!pay.is_simulated && pay.djomy_transaction_id) {
+      // Never trust the browser return: ask Djomy directly.
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { reconcileDjomyPayment } = await import("./djomy.server");
+      status = await reconcileDjomyPayment(supabaseAdmin, pay);
     }
     const { data: order } = await context.supabase.from("gift_orders").select("reference, total_gnf").eq("id", pay.order_id).maybeSingle();
     return { status, orderReference: order?.reference ?? "", total: order?.total_gnf ?? pay.amount_gnf };
