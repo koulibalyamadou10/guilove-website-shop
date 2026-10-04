@@ -49,7 +49,7 @@ export async function exchangeWithGuiLove(code: string, secret: string, fetchImp
   if (!res.ok) return { ok: false, reason: "REJECTED", status: res.status };
   try {
     const j = (await res.json()) as Record<string, unknown>;
-    const parsed = Identity.safeParse((j.user as object) ?? (j.identity as object) ?? j);
+    const parsed = Identity.safeParse((j["user"] as object) ?? (j["identity"] as object) ?? j);
     if (!parsed.success) return { ok: false, reason: "BAD_RESPONSE" };
     return { ok: true, identity: parsed.data };
   } catch {
