@@ -498,6 +498,39 @@ export type Database = {
         }
         Relationships: []
       }
+      gift_payment_events: {
+        Row: {
+          created_at: string
+          event_id: string
+          event_type: string | null
+          handled: string
+          id: string
+          merchant_reference: string | null
+          payload: Json | null
+          transaction_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          event_type?: string | null
+          handled: string
+          id?: string
+          merchant_reference?: string | null
+          payload?: Json | null
+          transaction_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          event_type?: string | null
+          handled?: string
+          id?: string
+          merchant_reference?: string | null
+          payload?: Json | null
+          transaction_id?: string | null
+        }
+        Relationships: []
+      }
       gift_payments: {
         Row: {
           amount_gnf: number
