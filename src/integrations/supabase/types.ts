@@ -225,6 +225,30 @@ export type Database = {
           },
         ]
       }
+      gift_guilove_identities: {
+        Row: {
+          guilove_user_id: string
+          id: string
+          last_sso_at: string
+          linked_at: string
+          shop_user_id: string
+        }
+        Insert: {
+          guilove_user_id: string
+          id?: string
+          last_sso_at?: string
+          linked_at?: string
+          shop_user_id: string
+        }
+        Update: {
+          guilove_user_id?: string
+          id?: string
+          last_sso_at?: string
+          linked_at?: string
+          shop_user_id?: string
+        }
+        Relationships: []
+      }
       gift_identity_links: {
         Row: {
           created_at: string
@@ -785,6 +809,39 @@ export type Database = {
           id?: string
           issuer?: string
           request_nonce?: string
+          used_at?: string | null
+        }
+        Relationships: []
+      }
+      gift_sso_pending: {
+        Row: {
+          created_at: string
+          expires_at: string
+          first_name: string | null
+          guilove_user_id: string
+          id: string
+          last_name: string | null
+          token_hash: string
+          used_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          first_name?: string | null
+          guilove_user_id: string
+          id?: string
+          last_name?: string | null
+          token_hash: string
+          used_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          first_name?: string | null
+          guilove_user_id?: string
+          id?: string
+          last_name?: string | null
+          token_hash?: string
           used_at?: string | null
         }
         Relationships: []
