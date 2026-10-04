@@ -7,6 +7,7 @@ import coverAsset from "@/assets/guilove-cover-notext.png.asset.json";
 import logoAsset from "@/assets/guilove-shop-logo.png.asset.json";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductCard } from "@/components/ProductCard";
+import { ProductMarquee } from "@/components/ProductMarquee";
 import { available, categoriesQuery, productsQuery, useLiveStock } from "@/lib/catalog";
 
 export const Route = createFileRoute("/")({
@@ -33,16 +34,17 @@ function Home() {
   const newest = all.slice(0, 4);
   const inStock = all.filter((p) => available(p) > 0).slice(0, 8);
 
-  const Row = ({ title, items }: { title: string; items: typeof all }) =>
+  const Row = ({ title, items, marquee }: { title: string; items: typeof all; marquee?: boolean }) =>
     items.length ? (
-      <section className="mx-auto max-w-6xl px-4 py-10">
+      <section className="mx-auto max-w-6xl overflow-hidden px-4 py-10">
         <div className="mb-5 flex items-end justify-between">
           <h2 className="text-2xl sm:text-3xl">{title}</h2>
           <Link to="/boutique" className="flex items-center gap-1 text-sm font-medium text-accent">Tout voir <ArrowRight className="h-4 w-4" /></Link>
         </div>
+        {marquee ? <ProductMarquee items={items} catById={catById} /> : (
         <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-4">
           {items.map((p) => <ProductCard key={p.id} product={p} category={catById.get(p.category_id)} />)}
-        </div>
+        </div>)}
       </section>
     ) : null;
 
@@ -88,7 +90,7 @@ function Home() {
         </div>
       )}
       <Row title="Cadeaux populaires" items={popular} />
-      <Row title="Nouveautés" items={newest} />
+      <Row title="Nouveautés" items={all.slice(0, 10)} marquee />
       <Row title="Articles disponibles" items={inStock} />
     </div>
   );
