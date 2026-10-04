@@ -20,7 +20,7 @@ import {
   CARD_TEMPLATES, DELIVERY_FEES, IDENTITY_LABELS, PHONE_RE, isSlotAllowed, minDeliveryDate, useCheckoutState,
   type CheckoutState, type SlotConfig,
 } from "@/lib/checkout";
-import { createGiftOrder, startSimulatedPayment } from "@/lib/payments.functions";
+import { createGiftOrder, startSimulatedPayment, startDjomyPayment, getPaymentMode } from "@/lib/payments.functions";
 
 export const Route = createFileRoute("/_authenticated/commande")({
   validateSearch: (s) => z.object({ etape: z.number().int().min(2).max(6).optional() }).parse(s),
@@ -83,6 +83,9 @@ function Checkout() {
   const slots = useQuery(slotsQuery);
   const createOrder = useServerFn(createGiftOrder);
   const startPay = useServerFn(startSimulatedPayment);
+  const startDjomy = useServerFn(startDjomyPayment);
+  const fetchMode = useServerFn(getPaymentMode);
+  const mode = useQuery({ queryKey: ["payment-mode"], queryFn: () => fetchMode(), staleTime: 60_000 });
   const [busy, setBusy] = useState(false);
   const [serverTotal, setServerTotal] = useState<{ items: number; ok: boolean } | null>(null);
   const [order, setOrder] = useState<{ payment_reference: string; reference: string; total_gnf: number } | null>(null);
@@ -117,7 +120,7 @@ function Checkout() {
     go(step + 1);
   }
 
-  async function pay(scenario: "success" | "failed" | "cancelled" | "pending" | "timeout") {
+  async function pay(scenario: "success" | "failed" | "cancelled" | "pending" | "timeout" | "djomy") {
     for (const st of [2, 3, 4]) { const e = validate(st, s, slotList); if (e) { toast.error(e); go(st); return; } }
     if (!PHONE_RE.test((s.payerPhone || s.senderWhatsapp).trim())) { toast.error("Numéro de paiement invalide."); return; }
     setBusy(true);
@@ -131,6 +134,14 @@ function Checkout() {
       } });
       if (!r.ok) { setBusy(false); toast.error(r.error); return; }
       o = r; setOrder(r);
+    }
+    if (scenario === "djomy") {
+      const d = await startDjomy({ data: { paymentReference: o.payment_reference, origin: window.location.origin } });
+      if (!d.ok) { setBusy(false); haptic("error"); toast.error(d.error); return; }
+      if (d.redirectUrl) { window.location.href = d.redirectUrl; return; }
+      setBusy(false);
+      navigate({ to: "/paiement/$ref", params: { ref: o.payment_reference } });
+      return;
     }
     const p = await startPay({ data: { paymentReference: o.payment_reference, scenario } });
     setBusy(false);
@@ -302,6 +313,10 @@ function Checkout() {
             <p className="text-lg">Montant : <strong>{order ? formatGNF(order.total_gnf) : serverTotal ? formatGNF(serverTotal.items + fee) : "…"}</strong></p>
             <div className="rounded-2xl border border-warning/60 bg-warning/10 p-4">
               {busy && <p className="mb-3 flex items-center gap-2 text-sm font-semibold" role="status"><Loader2 className="h-4 w-4 animate-spin" /> Vérification du paiement…</p>}
+              {mode.data?.djomy ? (<>
+                <p className="text-sm font-semibold text-warning">Paiement sécurisé Djomy{mode.data.env === "sandbox" ? " — mode test (sandbox), aucun débit réel" : ""}</p>
+                <Button disabled={busy} size="lg" className="mt-3 w-full" onClick={() => pay("djomy")}>Payer avec Djomy</Button>
+              </>) : (<>
               <p className="text-sm font-semibold text-warning">Mode simulation — aucun débit réel, aucun appel à Djomy</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <Button disabled={busy} onClick={() => pay("success")}>Simuler : succès</Button>
@@ -310,6 +325,7 @@ function Checkout() {
                 <Button disabled={busy} variant="secondary" onClick={() => pay("cancelled")}>Simuler : annulation</Button>
                 <Button disabled={busy} variant="secondary" onClick={() => pay("timeout")} className="col-span-2">Simuler : délai dépassé</Button>
               </div>
+              </>)}
             </div>
           </section>
         )}
