@@ -81,24 +81,34 @@ export async function getPaymentStatusFromDjomy(transactionId: string) {
   return j.data;
 }
 
-/** Normalises Djomy webhook payloads V1 (flat) and V2 (nested under data / data.payment). */
+/**
+ * Normalises Djomy webhook payloads (official structure first):
+ * - V1: payment fields directly in body.data
+ * - V2: payment fields in body.data.payment
+ * Event metadata (eventId/eventType) is read at the top level.
+ * Field aliases and a flat body fallback are defensive tolerance only.
+ */
 export function parseDjomyWebhook(body: Record<string, unknown>) {
   const obj = (v: unknown) => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
   const data = obj(body["data"]);
-  const nested = obj(data["payment"]);
-  const pick = (...keys: string[]) => {
-    for (const src of [nested, data, body]) for (const k of keys) {
+  const isV2 = Boolean(data["payment"] && typeof data["payment"] === "object");
+  const payment = isV2 ? obj(data["payment"]) : data;
+  const first = (srcs: Record<string, unknown>[], keys: string[]) => {
+    for (const src of srcs) for (const k of keys) {
       const v = src[k]; if (v !== undefined && v !== null && v !== "") return String(v);
     }
     return "";
   };
+  // Official payment object first; flat body only as a last-resort fallback.
+  const pay = (...keys: string[]) => first([payment, body], keys);
+  const meta = (...keys: string[]) => first([body, data], keys);
   return {
-    version: body["data"] ? "v2" : "v1",
-    eventId: pick("eventId", "event_id", "webhookId"),
-    eventType: pick("eventType", "event", "type"),
-    reference: pick("merchantPaymentReference", "merchant_payment_reference", "reference"),
-    transactionId: pick("transactionId", "transaction_id", "paymentId", "id"),
-    status: pick("status", "paymentStatus"),
+    version: isV2 ? "v2" : "v1",
+    eventId: meta("eventId", "event_id", "webhookId"),
+    eventType: meta("eventType", "event", "type"),
+    reference: pay("merchantPaymentReference", "merchant_payment_reference"),
+    transactionId: pay("transactionId", "transaction_id", "paymentId"),
+    status: pay("status", "paymentStatus"),
   };
 }
 
