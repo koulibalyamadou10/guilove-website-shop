@@ -133,12 +133,14 @@ export const startDjomyPayment = createServerFn({ method: "POST" })
     const { data: locked } = await supabaseAdmin.from("gift_payments")
       .update({ is_simulated: false }).eq("id", pay.id).eq("status", "initiated").is("djomy_transaction_id", null).select("id");
     if (!locked?.length) return { ok: true as const, redirectUrl: null, already: true };
+    // LIVE: return/cancel URLs are always the public domain, never the browser origin.
+    const base = getDjomyConfig().env === "live" ? "https://guilove.shop" : data.origin;
     try {
       const r = await createGatewayPayment({
         amount: pay.amount_gnf, payerNumber: pay.payer_phone.replace(/\s/g, ""), reference: pay.reference,
         description: `GuiLove.shop commande ${order.reference}`,
-        returnUrl: `${data.origin}/paiement/${pay.reference}`,
-        cancelUrl: `${data.origin}/paiement/${pay.reference}`,
+        returnUrl: `${base}/paiement/${pay.reference}`,
+        cancelUrl: `${base}/paiement/${pay.reference}`,
       });
       const redirectUrl = r.redirectUrl ?? r.paymentUrl ?? null;
       const hist = Array.isArray(pay.history) ? pay.history : [];
