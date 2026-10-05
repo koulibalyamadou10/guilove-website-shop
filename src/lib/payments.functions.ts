@@ -96,6 +96,10 @@ async function settle(admin: any, pay: { reference: string; amount_gnf: number; 
     ? await admin.rpc("gift_settle_payment", { _payment_reference: pay.reference, _success: true, _amount_gnf: pay.amount_gnf, _currency: pay.currency, _transaction_id: "SIM-" + Date.now() })
     : await admin.rpc("gift_fail_payment", { _payment_reference: pay.reference, _status: s, _note: s === "cancelled" ? "Paiement annulé" : s === "timeout" ? "Délai de paiement dépassé" : "Paiement non effectué" });
   if (error) console.error(error);
+  if (!error && s === "success") {
+    const { sendOrderConfirmationOnce } = await import("./order-email.server");
+    await sendOrderConfirmationOnce(admin, pay.reference);
+  }
   return !error;
 }
 

@@ -168,6 +168,8 @@ export async function reconcileDjomyPayment(admin: any, pay: Pay): Promise<strin
       _payment_reference: pay.reference, _success: true, _amount_gnf: pay.amount_gnf, _currency: pay.currency, _transaction_id: pay.djomy_transaction_id,
     });
     if (error) { console.error("[djomy] settle", error.message); return pay.status; }
+    const { sendOrderConfirmationOnce } = await import("./order-email.server");
+    await sendOrderConfirmationOnce(admin, pay.reference);
     return "success";
   }
   if (internal === "failed" || internal === "cancelled" || internal === "timeout") {
