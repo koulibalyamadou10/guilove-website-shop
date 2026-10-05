@@ -5,6 +5,14 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 const PERMS = ["orders", "private_info", "deliveries", "refunds", "messages", "stock", "products", "categories", "reports", "settings", "audit"] as const;
 export const INVITE_PATH = "/invitation";
 
+function inviteFailure(error: { status?: number | undefined; message: string }) {
+  const reason = error.status === 429
+    ? "trop d’envois récents, réessayez dans quelques minutes."
+    : /invalid|format/i.test(error.message) ? "adresse e-mail invalide."
+    : "le service d’envoi a refusé la demande (" + error.message + ").";
+  return "Échec de l’envoi de l’invitation : " + reason;
+}
+
 /**
  * Admin 1 only. Existing account → permissions granted directly (no e-mail).
  * New address → official invitation e-mail, then permissions saved in advance.
@@ -29,8 +37,7 @@ export const inviteStaff = createServerFn({ method: "POST" })
       const { error } = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, { redirectTo: `${base}${INVITE_PATH}` });
       if (error) {
         console.error("[inviteStaff] invite failed", error.status, error.code, error.message);
-        if (error.status === 429) return { ok: false as const, error: "Trop d’invitations envoyées. Réessayez dans quelques minutes." };
-        return { ok: false as const, error: "Invitation refusée par le service d’authentification : " + error.message };
+        return { ok: false as const, error: inviteFailure(error) };
       }
       outcome = "invited";
     } else {
@@ -38,8 +45,11 @@ export const inviteStaff = createServerFn({ method: "POST" })
       if (u.user && !u.user.email_confirmed_at && u.user.invited_at) {
         // Invitation still pending: resend a fresh link (old one is invalidated).
         const { error } = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, { redirectTo: `https://guilove.shop${INVITE_PATH}` });
-        if (error) console.error("[inviteStaff] reinvite failed", error.status, error.message);
-        outcome = error ? "existing" : "reinvited";
+        if (error) {
+          console.error("[inviteStaff] reinvite failed", error.status, error.message);
+          return { ok: false as const, error: inviteFailure(error) };
+        }
+        outcome = "reinvited";
       }
     }
 
