@@ -65,8 +65,6 @@ export function PhoneInput({ id, value, onChange, invalid, placeholder, paymentO
   const ok = paymentOnly ? isDjomyPayable(value) : isValidPhone(value);
   const emit = (country: Country, digits: string) => onChange(digits ? `+${country.dial}${digits}` : "");
   const list = paymentOnly ? COUNTRIES.filter((x) => x.iso === "GN") : COUNTRIES;
-  const [fixedZero, setFixedZero] = [local.length > 0 && false, null];
-  void fixedZero; void setFixedZero;
   return (
     <div className="space-y-1">
       <div className="relative flex gap-2">

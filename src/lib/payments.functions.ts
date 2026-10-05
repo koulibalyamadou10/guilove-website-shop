@@ -2,7 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const phone = z.string().trim().regex(/^\+?[0-9 ]{8,16}$/, "Numéro invalide");
+const phone = z.string().trim().regex(/^\+[1-9][0-9]{6,14}$/, "Numéro invalide");
+const gnMobile = z.string().trim().regex(/^\+2246[0-9]{8}$/, "Numéro Mobile Money guinéen requis");
 
 const ERRORS: Record<string, string> = {
   AUTH_REQUIRED: "Veuillez vous connecter.",
@@ -28,13 +29,13 @@ export const createGiftOrder = createServerFn({ method: "POST" })
       items: z.array(z.object({ product_id: z.string().uuid(), quantity: z.number().int().min(1).max(5) })).min(1).max(5),
       recipientName: z.string().trim().min(2).max(100),
       recipientPhone: phone,
-      message: z.string().trim().min(1).max(1000),
+      message: z.string().trim().max(1000).optional().default(""),
       identityMode: z.enum(["revealed", "anonymous", "revealed_after"]),
       deliveryMode: z.enum(["simple", "romantic"]),
       deliveryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
       deliverySlot: z.enum(["morning", "afternoon", "evening"]),
       senderWhatsapp: phone,
-      payerPhone: phone,
+      payerPhone: gnMobile,
       cardEnabled: z.boolean(),
       cardTemplate: z.string().max(30).nullable(),
       cardText: z.string().max(300).nullable(),
