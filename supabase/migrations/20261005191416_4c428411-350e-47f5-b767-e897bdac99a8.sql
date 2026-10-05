@@ -1,0 +1,13 @@
+DELETE FROM public.gift_refunds WHERE order_id IS NOT NULL;
+DELETE FROM public.gift_payments WHERE order_id IS NOT NULL;
+DELETE FROM public.gift_order_items WHERE order_id IS NOT NULL;
+DELETE FROM public.gift_order_status_history WHERE order_id IS NOT NULL;
+DELETE FROM public.gift_deliveries WHERE order_id IS NOT NULL;
+DELETE FROM public.gift_delivery_private_info WHERE order_id IS NOT NULL;
+DELETE FROM public.gift_recipients WHERE order_id IS NOT NULL;
+DELETE FROM public.gift_notifications WHERE order_id IS NOT NULL;
+DELETE FROM public.gift_official_messages WHERE order_id IS NOT NULL;
+DELETE FROM public.gift_support_requests WHERE order_id IS NOT NULL;
+DELETE FROM public.gift_stock_movements WHERE order_id IS NOT NULL;
+UPDATE public.gift_products SET stock_reserved = 0 WHERE stock_reserved <> 0;
+DELETE FROM public.gift_orders WHERE id IS NOT NULL;
