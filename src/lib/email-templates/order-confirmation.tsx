@@ -3,7 +3,7 @@ import { Body, Button, Column, Container, Head, Heading, Hr, Html, Img, Preview,
 import type { TemplateEntry } from './registry'
 import { LOGO_URL } from './code-email'
 
-type Item = { name: string; quantity: number; unitPrice: number }
+type Item = { name: string; quantity: number; unitPrice: number; image?: string | null }
 interface Props {
   reference?: string; customerName?: string; items?: Item[]; itemsTotal?: number
   deliveryLabel?: string; deliveryFee?: number; total?: number; recipientName?: string
@@ -29,6 +29,7 @@ const OrderConfirmation = ({ reference = '—', customerName, items = [], itemsT
           <Text style={label}>Articles</Text>
           {items.map((it, i) => (
             <Row key={i} style={{ marginBottom: '6px' }}>
+              {it.image ? <Column style={{ width: '56px', verticalAlign: 'top' }}><Img src={it.image} width="48" height="48" alt="" style={{ borderRadius: '10px', objectFit: 'cover' }} /></Column> : null}
               <Column style={cell}>{it.name} × {it.quantity}<br /><span style={muted}>{fg(it.unitPrice)} l’unité</span></Column>
               <Column style={cellRight}>{fg(it.unitPrice * it.quantity)}</Column>
             </Row>
