@@ -13,7 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BoutiqueRouteImport } from './routes/boutique'
+import { Route as ConditionsRouteImport } from './routes/conditions'
+import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as PanierRouteImport } from './routes/panier'
+import { Route as RemboursementRouteImport } from './routes/remboursement'
 import { Route as SsoRouteImport } from './routes/sso'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedCommandeRouteImport } from './routes/_authenticated/commande'
@@ -60,9 +64,29 @@ const BoutiqueRoute = BoutiqueRouteImport.update({
   path: '/boutique',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConditionsRoute = ConditionsRouteImport.update({
+  id: '/conditions',
+  path: '/conditions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
+  id: '/confidentialite',
+  path: '/confidentialite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PanierRoute = PanierRouteImport.update({
   id: '/panier',
   path: '/panier',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RemboursementRoute = RemboursementRouteImport.update({
+  id: '/remboursement',
+  path: '/remboursement',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SsoRoute = SsoRouteImport.update({
@@ -215,7 +239,11 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/boutique': typeof BoutiqueRoute
+  '/conditions': typeof ConditionsRoute
+  '/confidentialite': typeof ConfidentialiteRoute
+  '/contact': typeof ContactRoute
   '/panier': typeof PanierRoute
+  '/remboursement': typeof RemboursementRoute
   '/sso': typeof SsoRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/commande': typeof AuthenticatedCommandeRoute
@@ -247,7 +275,11 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/boutique': typeof BoutiqueRoute
+  '/conditions': typeof ConditionsRoute
+  '/confidentialite': typeof ConfidentialiteRoute
+  '/contact': typeof ContactRoute
   '/panier': typeof PanierRoute
+  '/remboursement': typeof RemboursementRoute
   '/sso': typeof SsoRoute
   '/commande': typeof AuthenticatedCommandeRoute
   '/creer-code': typeof AuthenticatedCreerCodeRoute
@@ -280,7 +312,11 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/boutique': typeof BoutiqueRoute
+  '/conditions': typeof ConditionsRoute
+  '/confidentialite': typeof ConfidentialiteRoute
+  '/contact': typeof ContactRoute
   '/panier': typeof PanierRoute
+  '/remboursement': typeof RemboursementRoute
   '/sso': typeof SsoRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/commande': typeof AuthenticatedCommandeRoute
@@ -314,7 +350,11 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/boutique'
+    | '/conditions'
+    | '/confidentialite'
+    | '/contact'
     | '/panier'
+    | '/remboursement'
     | '/sso'
     | '/admin'
     | '/commande'
@@ -346,7 +386,11 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/boutique'
+    | '/conditions'
+    | '/confidentialite'
+    | '/contact'
     | '/panier'
+    | '/remboursement'
     | '/sso'
     | '/commande'
     | '/creer-code'
@@ -378,7 +422,11 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/boutique'
+    | '/conditions'
+    | '/confidentialite'
+    | '/contact'
     | '/panier'
+    | '/remboursement'
     | '/sso'
     | '/_authenticated/admin'
     | '/_authenticated/commande'
@@ -412,7 +460,11 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   BoutiqueRoute: typeof BoutiqueRoute
+  ConditionsRoute: typeof ConditionsRoute
+  ConfidentialiteRoute: typeof ConfidentialiteRoute
+  ContactRoute: typeof ContactRoute
   PanierRoute: typeof PanierRoute
+  RemboursementRoute: typeof RemboursementRoute
   SsoRoute: typeof SsoRoute
   ProduitsSlugRoute: typeof ProduitsSlugRoute
   ApiPublicDjomyWebhookRoute: typeof ApiPublicDjomyWebhookRoute
@@ -450,11 +502,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BoutiqueRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/conditions': {
+      id: '/conditions'
+      path: '/conditions'
+      fullPath: '/conditions'
+      preLoaderRoute: typeof ConditionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confidentialite': {
+      id: '/confidentialite'
+      path: '/confidentialite'
+      fullPath: '/confidentialite'
+      preLoaderRoute: typeof ConfidentialiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/panier': {
       id: '/panier'
       path: '/panier'
       fullPath: '/panier'
       preLoaderRoute: typeof PanierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/remboursement': {
+      id: '/remboursement'
+      path: '/remboursement'
+      fullPath: '/remboursement'
+      preLoaderRoute: typeof RemboursementRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sso': {
@@ -712,7 +792,11 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   BoutiqueRoute: BoutiqueRoute,
+  ConditionsRoute: ConditionsRoute,
+  ConfidentialiteRoute: ConfidentialiteRoute,
+  ContactRoute: ContactRoute,
   PanierRoute: PanierRoute,
+  RemboursementRoute: RemboursementRoute,
   SsoRoute: SsoRoute,
   ProduitsSlugRoute: ProduitsSlugRoute,
   ApiPublicDjomyWebhookRoute: ApiPublicDjomyWebhookRoute,
