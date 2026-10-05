@@ -15,9 +15,12 @@ function Page() {
         <h2>Refus du destinataire</h2>
         <ul>
           <li>Si le destinataire refuse le cadeau, la commande passe au statut « Refusé ».</li>
-          <li>Le remboursement est traité sous 48 heures.</li>
-          <li>Il est effectué sur le même numéro ou le même moyen de paiement que la commande, lorsque c’est techniquement possible.</li>
+          <li>Le remboursement est effectué sur le même moyen de paiement ou le même numéro utilisé lors du paiement, lorsque cela est techniquement possible.</li>
         </ul>
+      </section>
+      <section>
+        <h2>Délai de traitement</h2>
+        <p>Lorsqu’un remboursement est approuvé, GuiLove Gifts traite le remboursement dans un délai maximum de 48 heures. Le délai d’apparition effective des fonds peut ensuite dépendre du prestataire de paiement.</p>
       </section>
       <section>
         <h2>Annulation</h2>

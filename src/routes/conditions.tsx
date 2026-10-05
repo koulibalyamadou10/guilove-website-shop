@@ -31,8 +31,10 @@ function Page() {
         <h2>Livraison</h2>
         <ul>
           <li>La livraison est programmée au moins 48 heures à l’avance (heure de Conakry), sur un créneau choisi.</li>
-          <li>La date est bloquée une fois le paiement confirmé.</li>
+          <li>La date et le créneau sont verrouillés une fois le paiement confirmé.</li>
           <li>GuiLove Team contacte le destinataire avant la livraison.</li>
+          <li>Si le destinataire est injoignable, une nouvelle tentative ou une reprogrammation est proposée.</li>
+          <li>Une fois la commande lancée, l’expéditeur ne peut normalement plus l’annuler.</li>
         </ul>
       </section>
       <section>
@@ -41,7 +43,7 @@ function Page() {
       </section>
       <section>
         <h2>Refus du destinataire</h2>
-        <p>Le destinataire peut refuser le cadeau. La commande est alors remboursée selon la <Link to="/remboursement" className="text-primary underline">politique de remboursement</Link>.</p>
+        <p>Le destinataire peut accepter ou refuser le cadeau. En cas de refus, la commande est alors remboursée selon la <Link to="/remboursement" className="text-primary underline">politique de remboursement</Link>.</p>
       </section>
       <section>
         <h2>Responsabilité du client</h2>
