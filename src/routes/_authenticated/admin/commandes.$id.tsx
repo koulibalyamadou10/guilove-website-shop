@@ -88,7 +88,7 @@ function Page() {
           <Row k="Anonymat" v={IDENTITY_LABELS[o.identity_mode as keyof typeof IDENTITY_LABELS]} />
           <Row k="Carte personnalisée" v={o.card_enabled ? `Oui (${o.card_template})` : "Non"} />
           <Row k="Créée" v={fmtDateTime(o.created_at)} />
-          <div className="mt-3 rounded-xl bg-secondary/50 p-3 text-sm"><p className="text-xs text-muted-foreground">Message</p><p className="whitespace-pre-wrap">{o.message}</p>
+          <div className="mt-3 rounded-xl bg-secondary/50 p-3 text-sm"><p className="text-xs text-muted-foreground">Message</p><p className="whitespace-pre-wrap">{o.message || "Aucun message (non demandé)"}</p>
             {o.card_enabled && o.card_text && <><p className="mt-2 text-xs text-muted-foreground">Texte de la carte</p><p className="whitespace-pre-wrap">{o.card_text}</p></>}
           </div>
         </Box>
