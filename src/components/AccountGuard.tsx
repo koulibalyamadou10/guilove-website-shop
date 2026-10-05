@@ -55,7 +55,7 @@ export function AccountGuard() {
   }, [navigate, qc]);
 
   useEffect(() => {
-    if (["/creer-code", "/auth", "/sso"].includes(loc.pathname)) return;
+    if (["/creer-code", "/auth", "/sso", "/invitation"].includes(loc.pathname)) return;
     let cancel = false;
     supabase.auth.getSession().then(async ({ data }) => {
       if (!data.session || cancel) return;
