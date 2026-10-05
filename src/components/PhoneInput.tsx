@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
@@ -61,9 +62,12 @@ export function isDjomyPayable(value: string) {
 export function PhoneInput({ id, value, onChange, invalid, placeholder, paymentOnly }: {
   id: string; value: string; onChange: (v: string) => void; invalid?: boolean; placeholder?: string; paymentOnly?: boolean;
 }) {
-  const { c, local } = parsePhone(value);
+  const parsed = parsePhone(value);
+  const [picked, setPicked] = useState<Country | null>(null);
+  const c = (value || "").trim().startsWith("+") ? parsed.c : (picked ?? parsed.c);
+  const local = parsed.local;
   const ok = paymentOnly ? isDjomyPayable(value) : isValidPhone(value);
-  const emit = (country: Country, digits: string) => onChange(digits ? `+${country.dial}${digits}` : "");
+  const emit = (country: Country, digits: string) => { setPicked(country); onChange(digits ? `+${country.dial}${digits}` : ""); };
   const list = paymentOnly ? COUNTRIES.filter((x) => x.iso === "GN") : COUNTRIES;
   return (
     <div className="space-y-1">
