@@ -52,14 +52,14 @@ async function accessToken() {
 export type DjomyStatus = "CREATED" | "PENDING" | "REDIRECTED" | "SUCCESS" | "CAPTURED" | "FAILED" | "CANCELLED" | "TIMEOUT" | "REFUNDED";
 
 export async function createGatewayPayment(input: {
-  amount: number; payerNumber: string; reference: string; description: string; returnUrl: string; cancelUrl: string;
+  amount: number; payerNumber: string; countryCode?: string; reference: string; description: string; returnUrl: string; cancelUrl: string;
 }) {
   const c = ready();
   const res = await fetch(`${c.baseUrl}/v1/payments/gateway`, {
     method: "POST",
     headers: { ...(await baseHeaders()), Authorization: `Bearer ${await accessToken()}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      amount: input.amount, countryCode: "GN", payerNumber: input.payerNumber,
+      amount: input.amount, countryCode: input.countryCode ?? "GN", payerNumber: input.payerNumber,
       description: input.description, merchantPaymentReference: input.reference,
       returnUrl: input.returnUrl, cancelUrl: input.cancelUrl,
     }),

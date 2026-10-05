@@ -31,8 +31,6 @@ export const COUNTRIES = [
 
 type Country = (typeof COUNTRIES)[number];
 const BY_DIAL = [...COUNTRIES].sort((a, b) => b.dial.length - a.dial.length);
-/** Djomy (GuiLove.shop merchant, countryCode GN) only processes Guinean Mobile Money: +224 6XXXXXXXX. */
-const DJOMY_RE = /^6\d{8}$/;
 
 /** Split a stored value ("+224627…" or legacy local "627 …") into country + national digits. */
 export function parsePhone(value: string): { c: Country; local: string } {
@@ -45,37 +43,37 @@ export function parsePhone(value: string): { c: Country; local: string } {
   return { c: COUNTRIES[0], local: v.replace(/\D/g, "") };
 }
 
-/** Valid E.164 number matching the selected country's numbering plan. */
+/** Soft check: international format (+ country code) and a plausible number of digits. No operator-prefix rules. */
 export function isValidPhone(value: string) {
   const v = (value || "").trim();
   if (!/^\+[1-9]\d{6,14}$/.test(v)) return false;
-  const { c, local } = parsePhone(v);
-  return c.re.test(local);
+  const { local } = parsePhone(v);
+  return local.length >= 6 && local.length <= 13;
 }
 
-/** Payable by Djomy: Guinean mobile number only. */
-export function isDjomyPayable(value: string) {
+/** ISO country + national digits, used to build the payer number sent to Djomy. */
+export function phoneParts(value: string) {
   const { c, local } = parsePhone(value);
-  return isValidPhone(value) && c.iso === "GN" && DJOMY_RE.test(local);
+  return { iso: c.iso as string, dial: c.dial as string, local };
 }
 
-export function PhoneInput({ id, value, onChange, invalid, placeholder, paymentOnly }: {
-  id: string; value: string; onChange: (v: string) => void; invalid?: boolean; placeholder?: string; paymentOnly?: boolean;
+export function PhoneInput({ id, value, onChange, invalid, placeholder }: {
+  id: string; value: string; onChange: (v: string) => void; invalid?: boolean; placeholder?: string;
 }) {
   const parsed = parsePhone(value);
   const [picked, setPicked] = useState<Country | null>(null);
   const c = (value || "").trim().startsWith("+") ? parsed.c : (picked ?? parsed.c);
   const local = parsed.local;
-  const ok = paymentOnly ? isDjomyPayable(value) : isValidPhone(value);
+  const ok = isValidPhone(value);
   const emit = (country: Country, digits: string) => { setPicked(country); onChange(digits ? `+${country.dial}${digits}` : ""); };
-  const list = paymentOnly ? COUNTRIES.filter((x) => x.iso === "GN") : COUNTRIES;
+  const list = COUNTRIES;
   return (
     <div className="space-y-1">
       <div className="relative flex gap-2">
         <div className={`relative flex shrink-0 items-center gap-1 rounded-md border bg-background px-2.5 text-sm ${ok ? "border-success" : "border-input"}`}>
           <span aria-hidden>{c.flag}</span><span className="font-medium">+{c.dial}</span>
-          {!paymentOnly && <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />}
-          {!paymentOnly && (
+          {<ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />}
+          {(
             <select aria-label="Indicatif pays" className="absolute inset-0 cursor-pointer opacity-0" value={c.iso}
               onChange={(e) => emit(COUNTRIES.find((x) => x.iso === e.target.value) ?? COUNTRIES[0], local)}>
               {list.map((x) => <option key={x.iso} value={x.iso}>{x.flag} {x.name} (+{x.dial})</option>)}
@@ -91,7 +89,7 @@ export function PhoneInput({ id, value, onChange, invalid, placeholder, paymentO
               if (raw.startsWith("+") || raw.startsWith("00")) {
                 if (raw.startsWith("00")) d = d.slice(2);
                 const other = BY_DIAL.find((x) => d.startsWith(x.dial));
-                if (other && (!paymentOnly || other.iso === "GN")) { emit(other, d.slice(other.dial.length).slice(0, 14)); return; }
+                if (other) { emit(other, d.slice(other.dial.length).slice(0, 14)); return; }
               }
               if (c.trunk && d.startsWith("0")) d = d.replace(/^0+/, "");
               emit(c, d.slice(0, 14));
@@ -99,7 +97,7 @@ export function PhoneInput({ id, value, onChange, invalid, placeholder, paymentO
           {ok && <span className="scale-in-soft pointer-events-none absolute right-3 top-1/2 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-full bg-success text-success-foreground" aria-label="Validé"><Check className="h-3 w-3" /></span>}
         </div>
       </div>
-      {c.trunk && !paymentOnly && <p className="text-[11px] text-muted-foreground">Le 0 initial est retiré automatiquement après +{c.dial}.</p>}
+      {c.trunk && <p className="text-[11px] text-muted-foreground">Le 0 initial est retiré automatiquement après +{c.dial}.</p>}
     </div>
   );
 }

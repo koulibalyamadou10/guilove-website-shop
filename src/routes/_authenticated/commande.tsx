@@ -8,7 +8,7 @@ import { ConfirmSheet } from "@/components/ConfirmSheet";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { PhoneInput, isValidPhone, isDjomyPayable } from "@/components/PhoneInput";
+import { PhoneInput, isValidPhone } from "@/components/PhoneInput";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -122,7 +122,7 @@ function Checkout() {
 
   async function pay(scenario: "success" | "failed" | "cancelled" | "pending" | "timeout" | "djomy") {
     for (const st of [2, 3, 4]) { const e = validate(st, s, slotList); if (e) { toast.error(e); go(st); return; } }
-    if (!isDjomyPayable(s.payerPhone || s.senderWhatsapp)) { toast.error("Le paiement Mobile Money nécessite un numéro guinéen (+224 6XX XX XX XX)."); go(6); return; }
+    if (!isValidPhone(s.payerPhone || s.senderWhatsapp)) { toast.error("Numéro du payeur invalide : vérifiez l’indicatif et le numéro."); return; }
     setBusy(true);
     let o = order;
     if (!o) {
@@ -158,7 +158,7 @@ function Checkout() {
   const phoneOk = isValidPhone(s.recipientPhone);
   const dateOk = !!s.deliveryDate && s.deliveryDate >= minDate;
   const waOk = isValidPhone(s.senderWhatsapp);
-  const payOk = isDjomyPayable(s.payerPhone);
+  const payOk = isValidPhone(s.payerPhone);
   const pick = (patch: Partial<CheckoutState>) => { haptic("tap"); update(patch); };
   const stepError = step < 6 ? validate(step, s, slotList) : null;
   const fieldErr = (bad: boolean) => touched && bad;
@@ -312,8 +312,8 @@ function Checkout() {
             <h1 className="text-3xl">Paiement sécurisé</h1>
             <div className="space-y-1.5">
               <Label htmlFor="pp">Numéro Mobile Money du payeur</Label>
-              <PhoneInput id="pp" paymentOnly value={s.payerPhone} placeholder="6XX XX XX XX" onChange={(v) => update({ payerPhone: v })} />
-              <p className="text-xs text-muted-foreground">Numéro Orange Money ou MTN MoMo guinéen uniquement. Laissez vide pour utiliser votre WhatsApp s’il est guinéen. En cas de remboursement, il sera effectué sur ce même numéro.</p>
+              <PhoneInput id="pp" value={s.payerPhone} placeholder="Laissez vide = votre WhatsApp" onChange={(v) => update({ payerPhone: v })} />
+              <p className="text-xs text-muted-foreground">Choisissez l’indicatif de votre pays. Laissez vide pour utiliser votre numéro WhatsApp. Les moyens de paiement disponibles dépendent du pays. En cas de remboursement, il sera effectué sur ce même numéro.</p>
             </div>
             <p className="text-lg">Montant : <strong>{order ? formatGNF(order.total_gnf) : serverTotal ? formatGNF(serverTotal.items + fee) : "…"}</strong></p>
             <div className="rounded-2xl border border-warning/60 bg-warning/10 p-4">

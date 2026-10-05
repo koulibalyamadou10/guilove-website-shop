@@ -1,9 +1,9 @@
+import { phoneParts } from "@/components/PhoneInput";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const phone = z.string().trim().regex(/^\+[1-9][0-9]{6,14}$/, "Numéro invalide");
-const gnMobile = z.string().trim().regex(/^\+2246[0-9]{8}$/, "Numéro Mobile Money guinéen requis");
 
 const ERRORS: Record<string, string> = {
   AUTH_REQUIRED: "Veuillez vous connecter.",
@@ -35,7 +35,7 @@ export const createGiftOrder = createServerFn({ method: "POST" })
       deliveryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
       deliverySlot: z.enum(["morning", "afternoon", "evening"]),
       senderWhatsapp: phone,
-      payerPhone: gnMobile,
+      payerPhone: phone,
       cardEnabled: z.boolean(),
       cardTemplate: z.string().max(30).nullable(),
       cardText: z.string().max(300).nullable(),
@@ -138,7 +138,7 @@ export const startDjomyPayment = createServerFn({ method: "POST" })
     const base = getDjomyConfig().env === "live" ? "https://guilove.shop" : data.origin;
     try {
       const r = await createGatewayPayment({
-        amount: pay.amount_gnf, payerNumber: pay.payer_phone.replace(/\s/g, "").replace(/^\+224/, ""), reference: pay.reference,
+        amount: pay.amount_gnf, ...djomyPayer(pay.payer_phone), reference: pay.reference,
         description: `GuiLove.shop commande ${order.reference}`,
         returnUrl: `${base}/paiement/${pay.reference}`,
         cancelUrl: `${base}/paiement/${pay.reference}`,
@@ -156,6 +156,9 @@ export const startDjomyPayment = createServerFn({ method: "POST" })
       console.error("[djomy] create", String(e).slice(0, 160));
       // Nothing was created at Djomy: unlock so the user can retry.
       await supabaseAdmin.from("gift_payments").update({ is_simulated: true }).eq("id", pay.id).is("djomy_transaction_id", null);
+      const p = djomyPayer(pay.payer_phone);
+      if (p.countryCode !== "GN" && /DJOMY_CREATE_FAILED 4\d\d/.test(String(e)))
+        return { ok: false as const, error: "Le paiement Mobile Money n’est pas disponible pour ce pays. Votre commande est conservée : utilisez un autre numéro de paiement ou contactez GuiLove Team." };
       return { ok: false as const, error: "Djomy est momentanément indisponible. Réessayez dans un instant." };
     }
   });
@@ -181,3 +184,9 @@ export const getPaymentStatus = createServerFn({ method: "POST" })
     const { data: order } = await context.supabase.from("gift_orders").select("reference, total_gnf").eq("id", pay.order_id).maybeSingle();
     return { status, orderReference: order?.reference ?? "", total: order?.total_gnf ?? pay.amount_gnf };
   });
+
+/** Djomy payer: country ISO from the stored E.164 number; Guinean numbers sent as 9 local digits (existing behaviour), foreign numbers keep their own country, never converted to Guinea. */
+function djomyPayer(e164: string) {
+  const { iso, local } = phoneParts(e164.replace(/\s/g, ""));
+  return { countryCode: iso, payerNumber: local };
+}
