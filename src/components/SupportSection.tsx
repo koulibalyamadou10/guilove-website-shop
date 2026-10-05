@@ -1,3 +1,4 @@
+import { PhoneInput, isValidPhone } from "@/components/PhoneInput";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LifeBuoy, MessageCircle, Paperclip } from "lucide-react";
@@ -51,7 +52,7 @@ export function SupportSection({ orderId, orderReference, senderWhatsapp }: { or
     setWa((v) => v || senderWhatsapp || "");
   }, [open, profile.data, user, senderWhatsapp]);
 
-  const valid = name.trim().length >= 2 && EMAIL_RE.test(email.trim()) && /^\d{8,15}$/.test(wa.replace(/\D/g, "")) && !!reason && desc.trim().length >= 5;
+  const valid = name.trim().length >= 2 && EMAIL_RE.test(email.trim()) && isValidPhone(wa) && !!reason && desc.trim().length >= 5;
 
   async function submit() {
     if (!valid || busy || !user) return;
@@ -118,7 +119,7 @@ export function SupportSection({ orderId, orderReference, senderWhatsapp }: { or
               <div className="space-y-1.5"><Label htmlFor="s-order">Numéro de commande</Label><Input id="s-order" value={orderReference} readOnly disabled /></div>
               <div className="space-y-1.5"><Label htmlFor="s-name">Nom et prénom</Label><Input id="s-name" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} /></div>
               <div className="space-y-1.5"><Label htmlFor="s-email">Adresse e-mail</Label><Input id="s-email" type="email" maxLength={255} value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-              <div className="space-y-1.5"><Label htmlFor="s-wa">Numéro WhatsApp</Label><Input id="s-wa" type="tel" inputMode="tel" placeholder="+224 6XX XX XX XX" value={wa} onChange={(e) => setWa(e.target.value)} /></div>
+              <div className="space-y-1.5"><Label htmlFor="s-wa">Numéro WhatsApp</Label><PhoneInput id="s-wa" value={wa} onChange={setWa} /></div>
               <div className="space-y-1.5">
                 <Label>Motif de la demande</Label>
                 <div className="flex flex-wrap gap-2">

@@ -8,6 +8,7 @@ import { ConfirmSheet } from "@/components/ConfirmSheet";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { PhoneInput, isValidPhone } from "@/components/PhoneInput";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,7 +18,7 @@ import { useCart } from "@/lib/cart";
 import { productsQuery } from "@/lib/catalog";
 import { formatGNF, GUILOVE_TEAM_PHONE } from "@/lib/format";
 import {
-  CARD_TEMPLATES, DELIVERY_FEES, IDENTITY_LABELS, PHONE_RE, isSlotAllowed, minDeliveryDate, useCheckoutState,
+  CARD_TEMPLATES, DELIVERY_FEES, IDENTITY_LABELS, isSlotAllowed, minDeliveryDate, useCheckoutState,
   type CheckoutState, type SlotConfig,
 } from "@/lib/checkout";
 import { createGiftOrder, startSimulatedPayment, startDjomyPayment, getPaymentMode } from "@/lib/payments.functions";
@@ -57,10 +58,9 @@ const slotsQuery = {
 function validate(step: number, s: CheckoutState, slots: SlotConfig[]): string | null {
   if (step === 2) {
     if (s.recipientName.trim().length < 2) return "Indiquez le nom du destinataire.";
-    if (!PHONE_RE.test(s.recipientPhone.trim())) return "Numéro du destinataire invalide.";
+    if (!isValidPhone(s.recipientPhone)) return "Numéro du destinataire invalide.";
   }
   if (step === 3) {
-    if (!s.message.trim()) return "Écrivez votre message.";
     if (!s.identityMode) return "Choisissez comment votre identité sera présentée.";
   }
   if (step === 4) {
@@ -68,7 +68,7 @@ function validate(step: number, s: CheckoutState, slots: SlotConfig[]): string |
     const slot = slots.find((x) => x.key === s.deliverySlot && x.enabled);
     if (!s.deliveryDate || !slot) return "Choisissez une date et un créneau.";
     if (!isSlotAllowed(s.deliveryDate, slot.start)) return "La livraison doit être programmée au moins 48 heures à l’avance.";
-    if (!PHONE_RE.test(s.senderWhatsapp.trim())) return "Votre numéro WhatsApp est obligatoire.";
+    if (!isValidPhone(s.senderWhatsapp)) return "Votre numéro WhatsApp est obligatoire.";
   }
   return null;
 }
@@ -122,12 +122,12 @@ function Checkout() {
 
   async function pay(scenario: "success" | "failed" | "cancelled" | "pending" | "timeout" | "djomy") {
     for (const st of [2, 3, 4]) { const e = validate(st, s, slotList); if (e) { toast.error(e); go(st); return; } }
-    if (!PHONE_RE.test((s.payerPhone || s.senderWhatsapp).trim())) { toast.error("Numéro de paiement invalide."); return; }
+    if (!isValidPhone(s.payerPhone || s.senderWhatsapp)) { toast.error("Numéro de paiement invalide."); return; }
     setBusy(true);
     let o = order;
     if (!o) {
       const r = await createOrder({ data: {
-        items: cart.lines, recipientName: s.recipientName, recipientPhone: s.recipientPhone.trim(), message: s.message,
+        items: cart.lines, recipientName: s.recipientName, recipientPhone: s.recipientPhone.trim(), message: s.message.trim() || s.cardText.trim() || "Sans message personnel",
         identityMode: s.identityMode as "revealed", deliveryMode: s.deliveryMode as "simple", deliveryDate: s.deliveryDate,
         deliverySlot: s.deliverySlot as "morning", senderWhatsapp: s.senderWhatsapp.trim(), payerPhone: (s.payerPhone || s.senderWhatsapp).trim(),
         cardEnabled: s.cardEnabled, cardTemplate: s.cardTemplate || null, cardText: s.cardText || null,
@@ -155,11 +155,10 @@ function Checkout() {
   const okCls = (on: boolean) => on ? "border-success pr-10 focus-visible:ring-success/40" : "";
   const V = ({ on, top }: { on: boolean; top?: boolean }) => on ? <span className={`scale-in-soft pointer-events-none absolute right-3 grid h-5 w-5 place-items-center rounded-full bg-success text-success-foreground ${top ? "top-3" : "top-1/2 -translate-y-1/2"}`} aria-label="Validé"><Check className="h-3 w-3" /></span> : null;
   const nameOk = s.recipientName.trim().length >= 2;
-  const phoneOk = PHONE_RE.test(s.recipientPhone.trim());
-  const msgOk = s.message.trim().length > 0;
+  const phoneOk = isValidPhone(s.recipientPhone);
   const dateOk = !!s.deliveryDate && s.deliveryDate >= minDate;
-  const waOk = PHONE_RE.test(s.senderWhatsapp.trim());
-  const payOk = PHONE_RE.test((s.payerPhone || "").trim());
+  const waOk = isValidPhone(s.senderWhatsapp);
+  const payOk = isValidPhone(s.payerPhone);
   const pick = (patch: Partial<CheckoutState>) => { haptic("tap"); update(patch); };
   const stepError = step < 6 ? validate(step, s, slotList) : null;
   const fieldErr = (bad: boolean) => touched && bad;
@@ -191,19 +190,14 @@ function Checkout() {
             <h1 className="text-3xl">À qui offrez-vous ce cadeau ?</h1>
             <p className="text-sm text-muted-foreground">Indiquez simplement le nom et le numéro du destinataire. L’équipe GuiLove Gifts le contactera directement pour organiser la livraison en toute discrétion. Vous n’avez pas besoin de renseigner son adresse.</p>
             <div className="space-y-1.5"><Label htmlFor="rn">Nom du destinataire</Label><div className="relative"><Input id="rn" maxLength={100} placeholder="Ex. : Aïssatou Bah" className={okCls(nameOk)} aria-invalid={fieldErr(!nameOk)} value={s.recipientName} onChange={(e) => update({ recipientName: e.target.value })} /><V on={nameOk} /></div><Err show={fieldErr(!nameOk)}>Merci d’indiquer le nom du destinataire (2 caractères minimum).</Err></div>
-            <div className="space-y-1.5"><Label htmlFor="rp">Numéro de téléphone du destinataire</Label><div className="relative"><Input id="rp" type="tel" inputMode="tel" placeholder="+224 6XX XX XX XX" className={okCls(phoneOk)} aria-invalid={fieldErr(!phoneOk)} value={s.recipientPhone} onChange={(e) => update({ recipientPhone: e.target.value })} /><V on={phoneOk} /></div><Err show={fieldErr(!phoneOk)}>Ce numéro semble incomplet. Exemple : +224 6XX XX XX XX</Err></div>
+            <div className="space-y-1.5"><Label htmlFor="rp">Numéro de téléphone du destinataire</Label><PhoneInput id="rp" value={s.recipientPhone} invalid={fieldErr(!phoneOk)} onChange={(v) => update({ recipientPhone: v })} /><Err show={fieldErr(!phoneOk)}>Ce numéro semble incomplet. Exemple : 627 12 34 56</Err></div>
           </section>
         )}
 
         {step === 3 && (
           <section className="mt-6 space-y-4">
-            <h1 className="text-3xl">Votre message</h1>
-            <p className="text-sm text-muted-foreground">Écrivez quelques mots du cœur, puis choisissez comment votre identité sera présentée au destinataire.</p>
-            <div className="space-y-1.5">
-              <Label htmlFor="msg">Message pour le destinataire</Label>
-              <div className="relative"><Textarea id="msg" rows={5} maxLength={1000} placeholder="Écrivez ici votre message…" className={okCls(msgOk)} value={s.message} onChange={(e) => update({ message: e.target.value })} /><V on={msgOk} top /></div>
-              <p className="text-right text-xs text-muted-foreground">{s.message.length}/1000</p>
-            </div>
+            <h1 className="text-3xl">Votre identité</h1>
+            <p className="text-sm text-muted-foreground">Choisissez comment votre identité sera présentée au destinataire lors de la remise du cadeau.</p>
             <div className="space-y-2" role="radiogroup" aria-label="Identité">
               {(Object.keys(IDENTITY_LABELS) as (keyof typeof IDENTITY_LABELS)[]).map((k) => (
                 <button key={k} type="button" role="radio" aria-checked={s.identityMode === k} className={choice(s.identityMode === k)} onClick={() => pick({ identityMode: k })}>
@@ -278,7 +272,7 @@ function Checkout() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="wa">Votre numéro WhatsApp</Label>
-              <div className="relative"><Input id="wa" type="tel" inputMode="tel" placeholder="+224 6XX XX XX XX" className={okCls(waOk)} aria-invalid={fieldErr(!waOk)} value={s.senderWhatsapp} onChange={(e) => update({ senderWhatsapp: e.target.value })} /><V on={waOk} /></div>
+              <PhoneInput id="wa" value={s.senderWhatsapp} invalid={fieldErr(!waOk)} onChange={(v) => update({ senderWhatsapp: v })} />
               <Err show={fieldErr(!waOk)}>Merci d’indiquer un numéro WhatsApp valide.</Err>
               <p className="text-xs text-muted-foreground">Nous vous tiendrons informé de chaque étape de votre commande{s.deliveryMode === "romantic" ? " et vous enverrons la vidéo souvenir" : ""}.</p>
             </div>
@@ -296,7 +290,6 @@ function Checkout() {
             <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-2 rounded-2xl border border-border bg-card p-4 text-sm">
               <dt className="text-muted-foreground">Destinataire</dt><dd>{s.recipientName}</dd>
               <dt className="text-muted-foreground">Numéro</dt><dd>{s.recipientPhone}</dd>
-              <dt className="text-muted-foreground">Message</dt><dd className="whitespace-pre-line">{s.message}</dd>
               <dt className="text-muted-foreground">Identité</dt><dd>{s.identityMode && IDENTITY_LABELS[s.identityMode]}</dd>
               <dt className="text-muted-foreground">Livraison</dt><dd>{s.deliveryMode === "romantic" ? "Romantique" : "Simple"} — {formatGNF(fee)}</dd>
               {s.deliveryMode === "romantic" && s.cardEnabled && (<><dt className="text-muted-foreground">Carte</dt><dd>{CARD_TEMPLATES.find((t) => t.key === s.cardTemplate)?.label} — « {s.cardText} »</dd></>)}
@@ -319,7 +312,7 @@ function Checkout() {
             <h1 className="text-3xl">Paiement sécurisé</h1>
             <div className="space-y-1.5">
               <Label htmlFor="pp">Numéro Mobile Money du payeur</Label>
-              <div className="relative"><Input id="pp" type="tel" inputMode="tel" placeholder={s.senderWhatsapp} className={okCls(payOk)} value={s.payerPhone} onChange={(e) => update({ payerPhone: e.target.value })} /><V on={payOk} /></div>
+              <PhoneInput id="pp" value={s.payerPhone} placeholder="Même numéro que WhatsApp" onChange={(v) => update({ payerPhone: v })} />
               <p className="text-xs text-muted-foreground">Laissez vide pour utiliser votre numéro WhatsApp. En cas de remboursement, il sera effectué sur ce même numéro.</p>
             </div>
             <p className="text-lg">Montant : <strong>{order ? formatGNF(order.total_gnf) : serverTotal ? formatGNF(serverTotal.items + fee) : "…"}</strong></p>
