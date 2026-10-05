@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 const PERMS = ["orders", "private_info", "deliveries", "refunds", "messages", "stock", "products", "categories", "reports", "settings", "audit"] as const;
 export const INVITE_PATH = "/invitation";
 
-function inviteFailure(error: { status?: number; message: string }) {
+function inviteFailure(error: { status?: number | undefined; message: string }) {
   const reason = error.status === 429
     ? "trop d’envois récents, réessayez dans quelques minutes."
     : /invalid|format/i.test(error.message) ? "adresse e-mail invalide."
