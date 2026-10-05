@@ -26,6 +26,17 @@ export function HowItWorks() {
         </button>
         {open && (
           <div className="fade-up mt-6">
+            <div className="mb-6 aspect-video w-full overflow-hidden rounded-2xl border border-border bg-muted">
+              <iframe
+                className="h-full w-full"
+                src="https://www.youtube-nocookie.com/embed/qYHpuExb4RY?rel=0"
+                title="Comment ça marche ? — GuiLove Gifts"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            </div>
             <ol className="relative space-y-5">
               {STEPS.map(({ icon: Icon, t, d }, i) => (
                 <li key={t} className="flex gap-4">
