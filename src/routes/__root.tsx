@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { CartProvider } from "@/lib/cart";
 import { AccountGuard } from "@/components/AccountGuard";
+import { SiteFooter } from "@/components/SiteFooter";
 import appCss from "../styles.css?url";
 import { themeBootScript } from "@/lib/theme";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -123,7 +124,10 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <CartProvider>
-        <Outlet />
+        <div className="flex min-h-screen flex-col">
+          <div className="flex-1"><Outlet /></div>
+          <SiteFooter />
+        </div>
         <AccountGuard />
       </CartProvider>
       <Toaster />
