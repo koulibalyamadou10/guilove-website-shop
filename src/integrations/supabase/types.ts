@@ -439,7 +439,7 @@ export type Database = {
           id: string
           identity_mode: Database["public"]["Enums"]["gift_identity_mode"]
           items_total_gnf: number
-          message: string
+          message: string | null
           paid_at: string | null
           reference: string
           reservation_expires_at: string | null
@@ -462,7 +462,7 @@ export type Database = {
           id?: string
           identity_mode: Database["public"]["Enums"]["gift_identity_mode"]
           items_total_gnf: number
-          message: string
+          message?: string | null
           paid_at?: string | null
           reference: string
           reservation_expires_at?: string | null
@@ -485,7 +485,7 @@ export type Database = {
           id?: string
           identity_mode?: Database["public"]["Enums"]["gift_identity_mode"]
           items_total_gnf?: number
-          message?: string
+          message?: string | null
           paid_at?: string | null
           reference?: string
           reservation_expires_at?: string | null
