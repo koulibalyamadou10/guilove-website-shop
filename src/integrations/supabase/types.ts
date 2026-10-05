@@ -431,7 +431,11 @@ export type Database = {
           card_enabled: boolean
           card_template: string | null
           card_text: string | null
+          confirmation_email_attempts: number
+          confirmation_email_claimed_at: string | null
+          confirmation_email_last_error: string | null
           confirmation_email_sent_at: string | null
+          confirmation_email_status: string
           created_at: string
           delivery_date: string
           delivery_fee_gnf: number
@@ -455,7 +459,11 @@ export type Database = {
           card_enabled?: boolean
           card_template?: string | null
           card_text?: string | null
+          confirmation_email_attempts?: number
+          confirmation_email_claimed_at?: string | null
+          confirmation_email_last_error?: string | null
           confirmation_email_sent_at?: string | null
+          confirmation_email_status?: string
           created_at?: string
           delivery_date: string
           delivery_fee_gnf: number
@@ -479,7 +487,11 @@ export type Database = {
           card_enabled?: boolean
           card_template?: string | null
           card_text?: string | null
+          confirmation_email_attempts?: number
+          confirmation_email_claimed_at?: string | null
+          confirmation_email_last_error?: string | null
           confirmation_email_sent_at?: string | null
+          confirmation_email_status?: string
           created_at?: string
           delivery_date?: string
           delivery_fee_gnf?: number
