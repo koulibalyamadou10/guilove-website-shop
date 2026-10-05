@@ -137,7 +137,7 @@ export const startDjomyPayment = createServerFn({ method: "POST" })
     const base = getDjomyConfig().env === "live" ? "https://guilove.shop" : data.origin;
     try {
       const r = await createGatewayPayment({
-        amount: pay.amount_gnf, payerNumber: pay.payer_phone.replace(/\s/g, ""), reference: pay.reference,
+        amount: pay.amount_gnf, payerNumber: pay.payer_phone.replace(/\s/g, "").replace(/^\+224/, ""), reference: pay.reference,
         description: `GuiLove.shop commande ${order.reference}`,
         returnUrl: `${base}/paiement/${pay.reference}`,
         cancelUrl: `${base}/paiement/${pay.reference}`,
