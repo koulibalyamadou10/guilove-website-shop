@@ -31,8 +31,6 @@ export const COUNTRIES = [
 
 type Country = (typeof COUNTRIES)[number];
 const BY_DIAL = [...COUNTRIES].sort((a, b) => b.dial.length - a.dial.length);
-/** Djomy (GuiLove.shop merchant, countryCode GN) only processes Guinean Mobile Money: +224 6XXXXXXXX. */
-const DJOMY_RE = /^6\d{8}$/;
 
 /** Split a stored value ("+224627…" or legacy local "627 …") into country + national digits. */
 export function parsePhone(value: string): { c: Country; local: string } {
@@ -45,18 +43,18 @@ export function parsePhone(value: string): { c: Country; local: string } {
   return { c: COUNTRIES[0], local: v.replace(/\D/g, "") };
 }
 
-/** Valid E.164 number matching the selected country's numbering plan. */
+/** Soft check: international format (+ country code) and a plausible number of digits. No operator-prefix rules. */
 export function isValidPhone(value: string) {
   const v = (value || "").trim();
   if (!/^\+[1-9]\d{6,14}$/.test(v)) return false;
-  const { c, local } = parsePhone(v);
-  return c.re.test(local);
+  const { local } = parsePhone(v);
+  return local.length >= 6 && local.length <= 13;
 }
 
-/** Payable by Djomy: Guinean mobile number only. */
-export function isDjomyPayable(value: string) {
+/** ISO country + national digits, used to build the payer number sent to Djomy. */
+export function phoneParts(value: string) {
   const { c, local } = parsePhone(value);
-  return isValidPhone(value) && c.iso === "GN" && DJOMY_RE.test(local);
+  return { iso: c.iso as string, dial: c.dial as string, local };
 }
 
 export function PhoneInput({ id, value, onChange, invalid, placeholder, paymentOnly }: {
