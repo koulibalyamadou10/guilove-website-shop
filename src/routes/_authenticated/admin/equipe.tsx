@@ -24,10 +24,10 @@ function Page() {
   const save = async (e: string, p: Perm[]) => { try { await rpc("gift_admin_set_staff", { _email: e, _perms: p }); toast.success("Permissions enregistrées"); q.refetch(); } catch { /* toast */ } };
   const add = async () => {
     setBusy(true);
-    const r = await invite({ data: { email: email.trim(), perms, origin: window.location.origin } }).catch(() => ({ ok: false as const, error: "Envoi impossible, réessayez." }));
+    const r = await invite({ data: { email: email.trim(), perms, origin: window.location.origin } }).catch(() => ({ ok: false as const, error: "Échec de l’envoi de l’invitation : connexion au serveur impossible, réessayez." }));
     setBusy(false);
     if (!r.ok) { toast.error(r.error); return; }
-    toast.success(r.outcome === "invited" ? "Invitation envoyée par e-mail." : r.outcome === "reinvited" ? "Invitation renvoyée (nouveau lien)." : "Compte existant : permissions attribuées, aucun e-mail envoyé.");
+    toast.success(r.outcome === "invited" ? "Invitation envoyée par e-mail." : r.outcome === "reinvited" ? "Invitation renvoyée par e-mail." : "Utilisateur déjà inscrit. Les permissions d’équipe ont été ajoutées sans envoyer d’e-mail.");
     setEmail(""); setPerms([]); q.refetch();
   };
   const toggle = (arr: Perm[], p: Perm) => (arr.includes(p) ? arr.filter((x) => x !== p) : [...arr, p]);
