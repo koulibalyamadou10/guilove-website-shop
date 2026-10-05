@@ -74,7 +74,7 @@ function OrderDetail() {
             </ol>
             <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1 rounded-2xl border border-border bg-card p-4 text-sm">
               <dt className="text-muted-foreground">Identité</dt><dd>{IDENTITY_LABELS[o.identity_mode as keyof typeof IDENTITY_LABELS]}</dd>
-              <dt className="text-muted-foreground">Message</dt><dd className="whitespace-pre-line">{o.message}</dd>
+              {o.message && (<><dt className="text-muted-foreground">Message</dt><dd className="whitespace-pre-line">{o.message}</dd></>)}
               {o.card_enabled && (<><dt className="text-muted-foreground">Carte</dt><dd>« {o.card_text} »</dd></>)}
               {o.delivery_mode === "romantic" && (<><dt className="text-muted-foreground">Vidéo</dt><dd>{VIDEO_LABELS[o.video_status] ?? "—"}</dd></>)}
             </dl>

@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/commande")({
   head: () => ({
     meta: [
       { title: "Commande — GuiLove Gifts" },
-      { name: "description", content: "Destinataire, message, livraison et paiement de votre cadeau." },
+      { name: "description", content: "Destinataire, identité, livraison et paiement de votre cadeau." },
       { property: "og:title", content: "Commande — GuiLove Gifts" },
       { property: "og:description", content: "Finalisez votre cadeau." },
       { property: "og:type", content: "website" },
@@ -228,7 +228,7 @@ function Checkout() {
                 <Tick on={s.deliveryMode === "romantic"} />
                 <div className="flex justify-between gap-2"><p className="font-semibold">Livraison romantique</p><p className="text-accent">{formatGNF(fees.romantic)}</p></div>
                 <ul className="mt-1 list-inside list-disc text-xs text-muted-foreground">
-                  <li>Accompagnateur et présentation romantique</li><li>Musique douce et lecture de votre message</li>
+                  <li>Accompagnateur et présentation romantique</li><li>Musique douce et lecture de votre carte</li>
                   <li>Vidéo souvenir si le destinataire accepte</li><li>Carte personnalisée gratuite et facultative</li>
                 </ul>
               </button>
