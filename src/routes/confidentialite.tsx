@@ -34,16 +34,17 @@ function Page() {
       <section>
         <h2>Confidentialité des cadeaux</h2>
         <ul>
-          <li>Le choix « Anonyme » est respecté : votre identité n’est pas révélée au destinataire.</li>
-          <li>Le choix « Dévoilé après livraison » est respecté : votre identité n’est révélée qu’après la remise du cadeau.</li>
+          <li>« Totalement anonyme » : l’identité de l’expéditeur n’est pas communiquée au destinataire.</li>
+          <li>« Dévoilé après livraison » : l’identité n’est révélée qu’après la livraison.</li>
+          <li>« Dévoilé immédiatement » : l’identité peut être communiquée dès le traitement du cadeau.</li>
           <li>Les coordonnées et informations privées ne sont jamais communiquées à des personnes non autorisées.</li>
-          <li>L’adresse et les informations logistiques du destinataire ne sont pas visibles par l’expéditeur.</li>
-          <li>Administrateurs, livreurs et partenaires ne reçoivent que les informations nécessaires à leur mission.</li>
+          <li>L’adresse et le numéro du destinataire restent confidentiels et ne sont jamais communiqués à l’expéditeur sans l’autorisation du destinataire.</li>
+          <li>Administrateurs, livreurs et partenaires ne reçoivent que les informations strictement nécessaires à leur mission.</li>
         </ul>
       </section>
       <section>
         <h2>Vos droits</h2>
-        <p>Vous pouvez demander l’accès, la correction ou la suppression de vos données en contactant GuiLove Team via la page Contact.</p>
+        <p>Vous pouvez demander l’accès, la correction ou la suppression de vos données personnelles en contactant GuiLove Team via la page Contact, sous réserve des données que GuiLove Gifts doit conserver pour des raisons légales, comptables, de sécurité, de prévention de la fraude ou de traitement d’une commande. La suppression n’est donc pas automatique dans tous les cas.</p>
       </section>
     </LegalPage>
   );

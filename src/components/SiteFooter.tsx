@@ -18,6 +18,7 @@ export function SiteFooter() {
           ))}
         </nav>
         <p className="text-xs text-muted-foreground">© 2026 GuiLove Gifts — Tous droits réservés</p>
+        <p className="text-[11px] text-muted-foreground/70">GuiLove.shop</p>
       </div>
     </footer>
   );

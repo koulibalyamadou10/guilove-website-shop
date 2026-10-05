@@ -27,7 +27,7 @@ function Page() {
       </section>
       <section>
         <h2>Zone de livraison</h2>
-        <p>Conakry : Kaloum, Dixinn, Matam, Ratoma et Matoto.</p>
+        <p>Zone de livraison actuelle : Conakry, avec possibilité d’évolution ultérieure.</p>
       </section>
       <section>
         <h2>Sécurité</h2>
