@@ -150,8 +150,16 @@ function Checkout() {
     navigate({ to: "/paiement/$ref", params: { ref: o.payment_reference } });
   }
 
-  const choice = (active: boolean) => `relative w-full rounded-2xl border p-4 pr-12 text-left transition duration-200 active:scale-[0.98] ${active ? "-translate-y-0.5 border-primary bg-primary/10 shadow-[var(--shadow-glow)]" : "border-border bg-card hover:border-primary/50"}`;
-  const Tick = ({ on }: { on: boolean }) => on ? <span className="scale-in-soft absolute right-4 top-4 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="h-3.5 w-3.5" /></span> : null;
+  const choice = (active: boolean) => `relative w-full rounded-2xl border p-4 pr-12 text-left transition duration-200 active:scale-[0.98] ${active ? "-translate-y-0.5 border-success bg-success/10" : "border-border bg-card hover:border-primary/50"}`;
+  const Tick = ({ on }: { on: boolean }) => on ? <span className="scale-in-soft absolute right-4 top-4 grid h-6 w-6 place-items-center rounded-full bg-success text-success-foreground" aria-label="Choix enregistré"><Check className="h-3.5 w-3.5" /></span> : null;
+  const okCls = (on: boolean) => on ? "border-success pr-10 focus-visible:ring-success/40" : "";
+  const V = ({ on, top }: { on: boolean; top?: boolean }) => on ? <span className={`scale-in-soft pointer-events-none absolute right-3 grid h-5 w-5 place-items-center rounded-full bg-success text-success-foreground ${top ? "top-3" : "top-1/2 -translate-y-1/2"}`} aria-label="Validé"><Check className="h-3 w-3" /></span> : null;
+  const nameOk = s.recipientName.trim().length >= 2;
+  const phoneOk = PHONE_RE.test(s.recipientPhone.trim());
+  const msgOk = s.message.trim().length > 0;
+  const dateOk = !!s.deliveryDate && s.deliveryDate >= minDate;
+  const waOk = PHONE_RE.test(s.senderWhatsapp.trim());
+  const payOk = PHONE_RE.test((s.payerPhone || "").trim());
   const pick = (patch: Partial<CheckoutState>) => { haptic("tap"); update(patch); };
   const stepError = step < 6 ? validate(step, s, slotList) : null;
   const fieldErr = (bad: boolean) => touched && bad;
@@ -171,7 +179,7 @@ function Checkout() {
         </div>
         <ol className="mt-3 flex justify-between" aria-hidden>
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <li key={i} className={`grid h-6 w-6 place-items-center rounded-full text-[10px] font-bold transition-colors duration-300 ${i < step ? "bg-primary text-primary-foreground" : i === step ? "border-2 border-primary text-accent" : "bg-secondary text-muted-foreground"}`}>
+            <li key={i} className={`grid h-6 w-6 place-items-center rounded-full text-[10px] font-bold transition-colors duration-300 ${i < step ? "bg-success text-success-foreground" : i === step ? "border-2 border-primary text-accent" : "bg-secondary text-muted-foreground"}`}>
               {i < step ? <Check key={`c${i}`} className="scale-in-soft h-3 w-3" /> : i}
             </li>
           ))}
@@ -180,19 +188,20 @@ function Checkout() {
 
         {step === 2 && (
           <section className="mt-6 space-y-4">
-            <h1 className="text-3xl">Destinataire</h1>
-            <p className="text-sm text-muted-foreground">GuiLove Team contactera cette personne pour organiser la remise. Aucune adresse ne vous est demandée.</p>
-            <div className="space-y-1.5"><Label htmlFor="rn">Nom du destinataire</Label><Input id="rn" maxLength={100} aria-invalid={fieldErr(s.recipientName.trim().length < 2)} value={s.recipientName} onChange={(e) => update({ recipientName: e.target.value })} /><Err show={fieldErr(s.recipientName.trim().length < 2)}>Indiquez le nom du destinataire.</Err></div>
-            <div className="space-y-1.5"><Label htmlFor="rp">Numéro de téléphone</Label><Input id="rp" type="tel" inputMode="tel" placeholder="+224 6XX XX XX XX" aria-invalid={fieldErr(!PHONE_RE.test(s.recipientPhone.trim()))} value={s.recipientPhone} onChange={(e) => update({ recipientPhone: e.target.value })} /><Err show={fieldErr(!PHONE_RE.test(s.recipientPhone.trim()))}>Numéro invalide. Exemple : +224 6XX XX XX XX</Err></div>
+            <h1 className="text-3xl">À qui offrez-vous ce cadeau ?</h1>
+            <p className="text-sm text-muted-foreground">Indiquez simplement le nom et le numéro du destinataire. L’équipe GuiLove Gifts le contactera directement pour organiser la livraison en toute discrétion. Vous n’avez pas besoin de renseigner son adresse.</p>
+            <div className="space-y-1.5"><Label htmlFor="rn">Nom du destinataire</Label><div className="relative"><Input id="rn" maxLength={100} placeholder="Ex. : Aïssatou Bah" className={okCls(nameOk)} aria-invalid={fieldErr(!nameOk)} value={s.recipientName} onChange={(e) => update({ recipientName: e.target.value })} /><V on={nameOk} /></div><Err show={fieldErr(!nameOk)}>Merci d’indiquer le nom du destinataire (2 caractères minimum).</Err></div>
+            <div className="space-y-1.5"><Label htmlFor="rp">Numéro de téléphone du destinataire</Label><div className="relative"><Input id="rp" type="tel" inputMode="tel" placeholder="+224 6XX XX XX XX" className={okCls(phoneOk)} aria-invalid={fieldErr(!phoneOk)} value={s.recipientPhone} onChange={(e) => update({ recipientPhone: e.target.value })} /><V on={phoneOk} /></div><Err show={fieldErr(!phoneOk)}>Ce numéro semble incomplet. Exemple : +224 6XX XX XX XX</Err></div>
           </section>
         )}
 
         {step === 3 && (
           <section className="mt-6 space-y-4">
-            <h1 className="text-3xl">Message et identité</h1>
+            <h1 className="text-3xl">Votre message</h1>
+            <p className="text-sm text-muted-foreground">Écrivez quelques mots du cœur, puis choisissez comment votre identité sera présentée au destinataire.</p>
             <div className="space-y-1.5">
-              <Label htmlFor="msg">Votre message</Label>
-              <Textarea id="msg" rows={5} maxLength={1000} value={s.message} onChange={(e) => update({ message: e.target.value })} />
+              <Label htmlFor="msg">Message pour le destinataire</Label>
+              <div className="relative"><Textarea id="msg" rows={5} maxLength={1000} placeholder="Écrivez ici votre message…" className={okCls(msgOk)} value={s.message} onChange={(e) => update({ message: e.target.value })} /><V on={msgOk} top /></div>
               <p className="text-right text-xs text-muted-foreground">{s.message.length}/1000</p>
             </div>
             <div className="space-y-2" role="radiogroup" aria-label="Identité">
