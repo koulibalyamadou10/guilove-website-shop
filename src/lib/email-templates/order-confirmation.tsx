@@ -65,7 +65,7 @@ const OrderConfirmation = ({ reference = '—', customerName, items = [], itemsT
 
 export const template = {
   component: OrderConfirmation,
-  subject: (d: Record<string, any>) => `Commande ${d.reference ?? ''} confirmée — GuiLove Gifts`,
+  subject: (d: Record<string, any>) => `Commande ${d['reference'] ?? ''} confirmée — GuiLove Gifts`,
   displayName: 'Confirmation de commande',
   previewData: {
     reference: 'GLG-261005-04C5E2', customerName: 'Mamadou Diallo',
