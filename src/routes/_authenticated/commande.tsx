@@ -210,9 +210,9 @@ function Checkout() {
                   <Tick on={s.identityMode === k} />
                   <p className="font-semibold">{IDENTITY_LABELS[k]}</p>
                   <p className="text-xs text-muted-foreground">
-                    {k === "revealed" && "Le destinataire sait que le cadeau vient de vous."}
-                    {k === "anonymous" && "GuiLove Team ne révélera jamais votre identité."}
-                    {k === "revealed_after" && "Votre identité est dévoilée seulement à la fin de la remise."}
+                    {k === "revealed" && "Le destinataire saura dès la remise que ce cadeau vient de vous."}
+                    {k === "anonymous" && "Votre identité restera strictement confidentielle, à aucun moment elle ne sera révélée."}
+                    {k === "revealed_after" && "Laissez planer le mystère : votre nom sera dévoilé une fois le cadeau remis."}
                   </p>
                 </button>
               ))}
@@ -223,11 +223,12 @@ function Checkout() {
         {step === 4 && (
           <section className="mt-6 space-y-5">
             <h1 className="text-3xl">Livraison</h1>
+            <p className="text-sm text-muted-foreground">Choisissez la façon dont votre cadeau sera remis, puis la date et le créneau qui vous conviennent.</p>
             <div className="space-y-2">
               <button type="button" className={choice(s.deliveryMode === "simple")} role="radio" aria-checked={s.deliveryMode === "simple"} onClick={() => pick({ deliveryMode: "simple" })}>
                 <Tick on={s.deliveryMode === "simple"} />
                 <div className="flex justify-between gap-2"><p className="font-semibold">Livraison simple</p><p className="text-accent">{formatGNF(fees.simple)}</p></div>
-                <p className="text-xs text-muted-foreground">Remise normale par un livreur.</p>
+                <p className="text-xs text-muted-foreground">Votre cadeau est remis avec soin par un livreur GuiLove Gifts.</p>
               </button>
               <button type="button" className={choice(s.deliveryMode === "romantic")} role="radio" aria-checked={s.deliveryMode === "romantic"} onClick={() => pick({ deliveryMode: "romantic" })}>
                 <Tick on={s.deliveryMode === "romantic"} />
@@ -246,9 +247,9 @@ function Checkout() {
                 </label>
                 {s.cardEnabled && (<>
                   <div className="flex gap-2">{CARD_TEMPLATES.map((t) => (
-                    <button key={t.key} type="button" onClick={() => pick({ cardTemplate: t.key })} className={`flex-1 rounded-xl border p-2 text-xs transition active:scale-95 ${s.cardTemplate === t.key ? "border-primary bg-primary/10" : "border-border"}`}>{t.emoji} {t.label}</button>
+                    <button key={t.key} type="button" onClick={() => pick({ cardTemplate: t.key })} className={`flex-1 rounded-xl border p-2 text-xs transition active:scale-95 ${s.cardTemplate === t.key ? "border-success bg-success/10" : "border-border"}`}>{s.cardTemplate === t.key && <Check className="mr-1 inline h-3 w-3 text-success" />}{t.emoji} {t.label}</button>
                   ))}</div>
-                  <Textarea rows={3} maxLength={300} placeholder="Texte de la carte" value={s.cardText} onChange={(e) => update({ cardText: e.target.value })} />
+                  <div className="relative"><Textarea rows={3} maxLength={300} placeholder="Le texte qui figurera sur votre carte" className={okCls(!!s.cardText.trim())} value={s.cardText} onChange={(e) => update({ cardText: e.target.value })} /><V on={!!s.cardText.trim()} top /></div>
                   <div className="rounded-xl bg-gradient-to-br from-primary/30 to-accent/20 p-5 text-center" aria-label="Aperçu de la carte">
                     <p className="text-3xl">{CARD_TEMPLATES.find((t) => t.key === s.cardTemplate)?.emoji}</p>
                     <p className="mt-2 whitespace-pre-line font-display italic">{s.cardText || "Votre texte apparaîtra ici"}</p>
@@ -259,15 +260,17 @@ function Checkout() {
 
             <div className="space-y-1.5">
               <Label htmlFor="dd">Date de livraison</Label>
-              <Input id="dd" type="date" min={minDate} value={s.deliveryDate} onChange={(e) => update({ deliveryDate: e.target.value })} />
-              <p className="text-xs text-muted-foreground">Minimum 48 heures à l’avance (heure de Conakry).</p>
+              <div className="relative"><Input id="dd" type="date" min={minDate} className={okCls(dateOk)} value={s.deliveryDate} onChange={(e) => update({ deliveryDate: e.target.value })} /><V on={dateOk} /></div>
+              <p className="text-xs text-muted-foreground">Pour une préparation soignée, la livraison se programme au moins 48 heures à l’avance (heure de Conakry).</p>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {slotList.filter((x) => x.enabled).map((x) => {
                 const ok = !!s.deliveryDate && isSlotAllowed(s.deliveryDate, x.start);
+                const sel = s.deliverySlot === x.key && ok;
                 return (
-                  <button key={x.key} type="button" disabled={!ok} onClick={() => pick({ deliverySlot: x.key })} aria-pressed={s.deliverySlot === x.key && ok}
-                    className={`rounded-xl border p-2.5 text-xs transition duration-200 active:scale-95 disabled:opacity-40 ${s.deliverySlot === x.key && ok ? "-translate-y-0.5 border-primary bg-primary/10 shadow-[var(--shadow-glow)]" : "border-border"}`}>
+                  <button key={x.key} type="button" disabled={!ok} onClick={() => pick({ deliverySlot: x.key })} aria-pressed={sel}
+                    className={`relative rounded-xl border p-2.5 text-xs transition duration-200 active:scale-95 disabled:opacity-40 ${sel ? "-translate-y-0.5 border-success bg-success/10" : "border-border"}`}>
+                    {sel && <span className="scale-in-soft absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-success text-success-foreground"><Check className="h-3 w-3" /></span>}
                     <p className="font-semibold">{x.label}</p><p className="text-muted-foreground">{x.start}–{x.end}</p>
                   </button>
                 );
@@ -275,9 +278,9 @@ function Checkout() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="wa">Votre numéro WhatsApp</Label>
-              <Input id="wa" type="tel" inputMode="tel" placeholder="+224 6XX XX XX XX" aria-invalid={fieldErr(!PHONE_RE.test(s.senderWhatsapp.trim()))} value={s.senderWhatsapp} onChange={(e) => update({ senderWhatsapp: e.target.value })} />
-              <Err show={fieldErr(!PHONE_RE.test(s.senderWhatsapp.trim()))}>Votre numéro WhatsApp est obligatoire.</Err>
-              <p className="text-xs text-muted-foreground">Pour les informations de commande{s.deliveryMode === "romantic" ? " et la vidéo souvenir" : ""}.</p>
+              <div className="relative"><Input id="wa" type="tel" inputMode="tel" placeholder="+224 6XX XX XX XX" className={okCls(waOk)} aria-invalid={fieldErr(!waOk)} value={s.senderWhatsapp} onChange={(e) => update({ senderWhatsapp: e.target.value })} /><V on={waOk} /></div>
+              <Err show={fieldErr(!waOk)}>Merci d’indiquer un numéro WhatsApp valide.</Err>
+              <p className="text-xs text-muted-foreground">Nous vous tiendrons informé de chaque étape de votre commande{s.deliveryMode === "romantic" ? " et vous enverrons la vidéo souvenir" : ""}.</p>
             </div>
           </section>
         )}
@@ -313,11 +316,11 @@ function Checkout() {
 
         {step === 6 && (
           <section className="mt-6 space-y-4">
-            <h1 className="text-3xl">Paiement Djomy</h1>
+            <h1 className="text-3xl">Paiement sécurisé</h1>
             <div className="space-y-1.5">
-              <Label htmlFor="pp">Numéro Mobile Money payeur</Label>
-              <Input id="pp" type="tel" inputMode="tel" placeholder={s.senderWhatsapp} value={s.payerPhone} onChange={(e) => update({ payerPhone: e.target.value })} />
-              <p className="text-xs text-muted-foreground">En cas de remboursement, il sera effectué sur ce même numéro.</p>
+              <Label htmlFor="pp">Numéro Mobile Money du payeur</Label>
+              <div className="relative"><Input id="pp" type="tel" inputMode="tel" placeholder={s.senderWhatsapp} className={okCls(payOk)} value={s.payerPhone} onChange={(e) => update({ payerPhone: e.target.value })} /><V on={payOk} /></div>
+              <p className="text-xs text-muted-foreground">Laissez vide pour utiliser votre numéro WhatsApp. En cas de remboursement, il sera effectué sur ce même numéro.</p>
             </div>
             <p className="text-lg">Montant : <strong>{order ? formatGNF(order.total_gnf) : serverTotal ? formatGNF(serverTotal.items + fee) : "…"}</strong></p>
             <div className="rounded-2xl border border-warning/60 bg-warning/10 p-4">
