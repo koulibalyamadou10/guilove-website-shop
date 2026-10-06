@@ -1,14 +1,18 @@
-# Welcome to your Lovable project
+# GuiLove Gifts
+
+Créer le projet GuiLove Gifts selon le cahier des charges maître fourni en pièce jointe : boutique de cadeaux romantique indépendante liée à GuiLove, avec catalogue de produits, panier limité à 5 articles, personnalisation des cadeaux (message, anonyme ou non, carte, vidéo souvenir), options de livraison simple ou romantique avec date programmée, flux de consentement du destinataire (acceptation / refus avec remboursement), espace My Gifts de suivi des commandes et interface d'administration.
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://guiloveshop.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/cacf777e-cacd-465e-afe6-981e0e005245).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +24,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
