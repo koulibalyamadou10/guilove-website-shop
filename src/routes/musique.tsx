@@ -72,9 +72,11 @@ function MusicPage() {
   useEffect(() => { if (user?.email && !email) setEmail(user.email); }, [user, email]);
   const emailOk = /^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(email.trim());
   const [testBusy, setTestBusy] = useState(false);
+  const payerOk = /^\+?[0-9]{8,15}$/.test(payer.replace(/\s/g, "")) && payer.replace(/\D/g, "").length >= 9;
 
-  async function serverTest() {
+  async function payDjomy() {
     if (testBusy || !d.validatedLyrics) return;
+    if (!payerOk) { toast.error("Indiquez le numéro Mobile Money qui va payer."); return; }
     if (!emailOk) { toast.error("Indiquez une adresse e-mail valide pour recevoir votre musique."); return; }
     setTestBusy(true);
     try {
@@ -293,14 +295,15 @@ function MusicPage() {
         <p className="mt-1 text-xs text-muted-foreground">Paiement mobile via Djomy (Orange Money, MTN MoMo…)</p>
       </div>
       <p className="rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm"><strong>Important :</strong> après votre paiement, veuillez rester sur cette page jusqu’à la confirmation de votre commande et au lancement de la création de votre musique.</p>
-      <button type="button" onClick={pay} data-testid="music-pay" className="pressable w-full rounded-2xl bg-rose-gradient py-4 font-bold text-primary-foreground shadow-[var(--shadow-glow)]">Simuler le paiement (démo)</button>
-      <p className="text-center text-xs text-muted-foreground">Démonstration : aucun paiement réel, aucune génération réelle.</p>
       <label className="block space-y-1.5"><span className="text-sm font-medium">Adresse e-mail pour recevoir votre musique *</span>
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} autoComplete="email" placeholder="vous@exemple.com" data-testid="music-email"
           className={`h-12 w-full rounded-xl border bg-card px-4 outline-none focus:border-primary ${emailOk ? "border-success" : "border-border"}`} />
         <span className="text-xs text-muted-foreground">Aucun compte n’est nécessaire : vous recevrez un lien privé pour écouter et télécharger votre chanson.</span></label>
-      <input type="tel" value={payer} onChange={(e) => setPayer(e.target.value)} aria-label="Numéro du payeur" data-testid="music-payer" className="w-full rounded-2xl border border-border bg-card px-4 py-3" />
-      <button type="button" onClick={serverTest} disabled={testBusy || !emailOk} data-testid="music-server-test" className="pressable w-full rounded-2xl border border-border py-3 text-sm font-semibold disabled:opacity-50">{testBusy ? "Enregistrement…" : "Payer via Djomy (simulation serveur)"}</button>
+      <label className="block space-y-1.5"><span className="text-sm font-medium">Numéro Mobile Money qui paie *</span>
+        <input type="tel" value={payer} onChange={(e) => setPayer(e.target.value)} autoComplete="tel" placeholder="+224 6XX XX XX XX" data-testid="music-payer"
+          className={`h-12 w-full rounded-xl border bg-card px-4 outline-none focus:border-primary ${payerOk ? "border-success" : "border-border"}`} /></label>
+      <button type="button" onClick={payDjomy} disabled={testBusy || !emailOk || !payerOk} data-testid="music-pay"
+        className="pressable w-full rounded-2xl bg-rose-gradient py-4 font-bold text-primary-foreground shadow-[var(--shadow-glow)] disabled:opacity-50">{testBusy ? "Connexion sécurisée à Djomy…" : `Payer ${formatGNF(MUSIC_PRICE_GNF)} avec Djomy`}</button>
     </div>);
 
   return (
