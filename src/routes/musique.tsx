@@ -11,7 +11,7 @@ import {
 import { demoLyricsV2 } from "@/lib/music-lyrics-demo";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuthUser } from "@/hooks/use-auth";
-import { createMusicOrder, settleTestMusicPayment } from "@/lib/music.functions";
+import { createMusicOrder, initiateMusicPayment } from "@/lib/music.functions";
 
 export const Route = createFileRoute("/musique")({
   head: () => ({
@@ -49,7 +49,8 @@ function MusicPage() {
   const loaded = useRef(false);
   const { user } = useAuthUser();
   const createOrder = useServerFn(createMusicOrder);
-  const settleTest = useServerFn(settleTestMusicPayment);
+  const initPay = useServerFn(initiateMusicPayment);
+  const [payer, setPayer] = useState("+224");
   const [testBusy, setTestBusy] = useState(false);
 
   async function serverTest() {
@@ -57,9 +58,9 @@ function MusicPage() {
     setTestBusy(true);
     try {
       const o = await createOrder({ data: { occasion: occ?.label ?? "", name: d.name.trim(), style: styleLabel, voice: labelOf(VOICES, d.voice), language: labelOf(LANGUAGES, d.language), lyrics: d.validatedLyrics } });
-      const r = await settleTest({ data: { orderId: o.id } });
-      if (r.started) { sessionStorage.removeItem(DRAFT_KEY); toast.success("Commande test enregistrée (simulation, aucun fichier audio réel)."); window.location.assign("/mes-musiques"); }
-      else toast.error(r.reason === "DAILY_BUDGET_REACHED" ? "Le studio est complet pour aujourd’hui." : r.reason === "MUSIC_DISABLED" ? "Le studio musical est momentanément fermé." : "Création déjà en cours pour cette commande.");
+      const r = await initPay({ data: { orderId: o.id, payerPhone: payer.replace(/\s/g, "") } });
+      sessionStorage.removeItem(DRAFT_KEY);
+      window.location.assign(r.redirectUrl);
     } catch (e) { toast.error((e as Error).message); } finally { setTestBusy(false); }
   }
 
@@ -245,7 +246,8 @@ function MusicPage() {
       <p className="rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm"><strong>Important :</strong> après votre paiement, veuillez rester sur cette page jusqu’à la confirmation de votre commande et au lancement de la création de votre musique.</p>
       <button type="button" onClick={pay} data-testid="music-pay" className="pressable w-full rounded-2xl bg-rose-gradient py-4 font-bold text-primary-foreground shadow-[var(--shadow-glow)]">Simuler le paiement (démo)</button>
       <p className="text-center text-xs text-muted-foreground">Démonstration : aucun paiement réel, aucune génération réelle.</p>
-      {user && <button type="button" onClick={serverTest} disabled={testBusy} data-testid="music-server-test" className="pressable w-full rounded-2xl border border-border py-3 text-sm font-semibold disabled:opacity-50">{testBusy ? "Enregistrement…" : "Commande test enregistrée (simulation serveur)"}</button>}
+      {user && <input type="tel" value={payer} onChange={(e) => setPayer(e.target.value)} aria-label="Numéro du payeur" data-testid="music-payer" className="w-full rounded-2xl border border-border bg-card px-4 py-3" />}
+      {user && <button type="button" onClick={serverTest} disabled={testBusy} data-testid="music-server-test" className="pressable w-full rounded-2xl border border-border py-3 text-sm font-semibold disabled:opacity-50">{testBusy ? "Enregistrement…" : "Payer via Djomy (simulation serveur)"}</button>}
     </div>);
 
   return (
