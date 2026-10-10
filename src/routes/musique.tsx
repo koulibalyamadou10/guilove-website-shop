@@ -218,7 +218,9 @@ function MusicPage() {
         <div role="radiogroup" aria-label="Langue" className="grid grid-cols-2 gap-3">{LANGUAGES.map((l) => <OptionCard key={l.id} selected={d.language === l.id} onClick={() => set({ language: l.id })} icon={l.icon} label={l.label} />)}</div></div>
     </div>);
   if (step === 4) {
-    const validated = !!d.validatedLyrics && d.validatedLyrics === d.lyrics;
+    const fixed = lyricsIssue ? fixLyrics(d.lyrics) : null;
+    const canFix = !!fixed && fixed !== d.lyrics && !checkLyrics(fixed);
+    const lastProposal = d.versions?.[d.versions.length - 1];
     body = (
       <div className="space-y-5">
         <p role="note" data-testid="music-demo-banner" className="rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm"><strong>Mode démonstration :</strong> les paroles sont des propositions simulées, créées localement sans intelligence artificielle payante. Aucun véritable fichier audio n’est encore généré.</p>
@@ -226,19 +228,32 @@ function MusicPage() {
           <button type="button" onClick={generateLyrics} className="pressable flex w-full items-center justify-center gap-2 rounded-2xl bg-rose-gradient py-4 font-bold text-primary-foreground shadow-[var(--shadow-glow)]">
             <Sparkles className="h-5 w-5" /> Générer les paroles de ma chanson</button>
         ) : (<>
-          <p className="text-sm text-muted-foreground">Voici les paroles proposées pour votre chanson. Vous pouvez les lire et les modifier avant de payer.</p>
+          <div className="sticky top-2 z-10 space-y-2 rounded-2xl border border-border bg-background/95 p-3 backdrop-blur" aria-live="polite">
+            {checking ? (
+              <p data-testid="lyrics-status" className="flex items-center gap-2 text-sm text-muted-foreground"><RefreshCw className="h-4 w-4 animate-spin" /> Vérification automatique…</p>
+            ) : lyricsOk ? (
+              <p data-testid="lyrics-status" className="flex items-center gap-2 text-sm font-semibold text-success"><Check className="h-4 w-4" /> Paroles validées — Paroles prêtes ! Vous pouvez continuer.</p>
+            ) : (
+              <p data-testid="lyrics-status" className="text-sm text-destructive">{lyricsIssue}</p>
+            )}
+            <button type="button" disabled={!canNext} onClick={() => go(step + 1)} data-testid="music-next-top"
+              className="pressable inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-success font-semibold text-success-foreground disabled:opacity-40">Suivant <ArrowRight className="h-4 w-4" /></button>
+            {!checking && lyricsIssue && (
+              <div className="flex flex-wrap gap-2 text-xs">
+                {canFix && <button type="button" onClick={() => set({ lyrics: fixed! })} className="pressable rounded-full border border-success px-3 py-1.5 text-success">Corriger automatiquement</button>}
+                {lastProposal && lastProposal !== d.lyrics && <button type="button" onClick={() => set({ lyrics: lastProposal })} className="pressable rounded-full border border-border px-3 py-1.5">Rétablir la proposition</button>}
+              </div>)}
+          </div>
+          <p className="text-sm text-muted-foreground">Voici les paroles proposées. Vous pouvez les modifier librement : elles sont vérifiées automatiquement.</p>
           <div className="flex items-center justify-between text-xs"><span className="rounded-full bg-secondary px-3 py-1">Proposition {d.proposals} sur {MAX_LYRICS_PROPOSALS}</span>
             <button type="button" onClick={generateLyrics} disabled={d.proposals >= MAX_LYRICS_PROPOSALS} className="pressable inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 disabled:opacity-40"><RefreshCw className="h-3.5 w-3.5" /> {d.proposals >= MAX_LYRICS_PROPOSALS ? "3 propositions utilisées" : "Proposer une autre version"}</button></div>
           {(d.versions?.length ?? 0) > 1 && <div className="flex flex-wrap gap-2" role="group" aria-label="Versions">
-            {d.versions!.map((v, k) => <button key={k} type="button" onClick={() => set({ lyrics: v, accepted: false })}
+            {d.versions!.map((v, k) => <button key={k} type="button" onClick={() => set({ lyrics: v })}
               className={`pressable rounded-full border px-3 py-1 text-xs ${d.lyrics === v ? "border-primary bg-primary/10" : "border-border"}`}>Version {k + 1}</button>)}
             {d.versions!.includes(d.lyrics) ? null : <span className="rounded-full bg-secondary px-3 py-1 text-xs">Version modifiée</span>}</div>}
-          <textarea value={d.lyrics} onChange={(e) => set({ lyrics: e.target.value, accepted: false })} rows={16} aria-label="Paroles"
-            className={`w-full rounded-xl border bg-card p-4 font-mono text-sm leading-relaxed outline-none focus:border-primary ${validated ? "border-success" : "border-border"}`} />
-          {d.validatedLyrics && !validated && <p className="text-sm text-destructive">Vos paroles ont été modifiées : merci de les valider à nouveau.</p>}
-          {validated ? <p className="rounded-xl bg-success/10 p-3 text-sm text-success">✓ Vos paroles sont validées. Elles seront utilisées pour créer votre chanson après le paiement.</p> :
-            <button type="button" onClick={() => d.lyrics.trim().length >= 20 && set({ validatedLyrics: d.lyrics })} className="pressable w-full rounded-2xl border border-success py-3 font-semibold text-success">✅ Valider mes paroles</button>}
-          {validated && (
+          <textarea value={d.lyrics} onChange={(e) => set({ lyrics: e.target.value })} rows={16} aria-label="Paroles" maxLength={3000}
+            className={`w-full rounded-xl border bg-card p-4 font-mono text-sm leading-relaxed outline-none focus:border-primary ${lyricsOk ? "border-success" : lyricsIssue && !checking ? "border-destructive" : "border-border"}`} />
+          {lyricsOk && (
             <div className="rounded-2xl border border-border bg-card p-4 text-sm">
               <h3 className="mb-2 font-display text-lg">Récapitulatif</h3>
               <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
@@ -249,9 +264,7 @@ function MusicPage() {
                 <dt className="text-muted-foreground">Langue</dt><dd>{labelOf(LANGUAGES, d.language)}</dd>
                 <dt className="text-muted-foreground">Prix total</dt><dd className="font-semibold">{formatGNF(MUSIC_PRICE_GNF)}</dd>
               </dl>
-              <label className="mt-4 flex items-start gap-2.5"><input type="checkbox" checked={d.accepted} onChange={(e) => set({ accepted: e.target.checked })} className="mt-1 h-4 w-4 accent-[var(--success)]" />
-                <span>Je confirme mes informations, mes paroles et j’accepte les conditions de création de ma chanson personnalisée.</span></label>
-              <p className="mt-2 text-xs text-muted-foreground">L’IA musicale peut présenter des variations de prononciation, d’interprétation et de rendu vocal.</p>
+              <p className="mt-3 text-xs text-muted-foreground">En cliquant sur « Suivant », vous confirmez vos informations et vos paroles, et acceptez les conditions de création. L’IA musicale peut présenter des variations de prononciation, d’interprétation et de rendu vocal.</p>
             </div>)}
         </>)}
       </div>);
