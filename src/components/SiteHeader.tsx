@@ -1,5 +1,5 @@
 import { Link, useLocation, useRouter } from "@tanstack/react-router";
-import { ArrowLeft, Bell, ChevronRight, Home, ShoppingBag, UserRound } from "lucide-react";
+import { ArrowLeft, Bell, Music2, ChevronRight, Home, ShoppingBag, UserRound } from "lucide-react";
 import { useEffect } from "react";
 import logoAsset from "@/assets/guilove-shop-logo.png.asset.json";
 import { useUnreadCount } from "@/lib/orders";
@@ -47,6 +47,9 @@ export function SiteHeader() {
         </div>
         <nav className="flex items-center gap-0.5" aria-label="Navigation principale">
           <Link to="/boutique" className="hidden h-10 items-center rounded-full px-3 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground md:flex" activeProps={{ className: "nav-active" }}>Boutique</Link>
+          <Link to="/musique" aria-label="Musique" className="flex h-10 items-center gap-1 rounded-full px-2.5 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground sm:px-3" activeProps={{ className: "nav-active" }}>
+            <Music2 className="h-4 w-4 text-accent" /><span className="hidden sm:inline">Musique</span>
+          </Link>
           {staff && <Link to="/admin" className="hidden h-10 items-center rounded-full px-3 text-sm text-accent hover:bg-secondary sm:flex">Admin</Link>}
           <Link to="/panier" aria-label={`Panier, ${count} article(s)`}
             className="group relative flex h-11 items-center gap-1 rounded-full border border-primary/30 bg-gradient-to-b from-primary/15 to-primary/5 pl-3 pr-2.5 text-foreground shadow-sm transition-all duration-150 hover:border-primary/60 active:translate-y-px active:scale-[0.94] active:shadow-none"

@@ -106,10 +106,17 @@ function Profile() {
           </div>
         </header>
         <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 text-sm">
-          {[["#cadeaux", "Mes cadeaux"], ["#infos", "Mes informations"], ["#securite", "Sécurité"], ["#code", "Mon code"], ["#apparence", "Apparence"], ["#aide", "Assistance"]].map(([h, l]) => (
+          {[["#musiques", "🎵 Mes musiques"], ["#cadeaux", "Mes cadeaux"], ["#infos", "Mes informations"], ["#securite", "Sécurité"], ["#code", "Mon code"], ["#apparence", "Apparence"], ["#aide", "Assistance"]].map(([h, l]) => (
             <a key={h} href={h} className="pressable shrink-0 rounded-full border border-border bg-card px-4 py-2 text-muted-foreground hover:text-foreground">{l}</a>
           ))}
         </nav>
+
+        <section id="musiques" className={card}>
+          <div className="flex items-center justify-between"><h2 className="text-xl">🎵 Mes musiques</h2>
+            <Link to="/mes-musiques" className="text-sm font-medium text-accent">Tout voir</Link></div>
+          <p className="mt-3 text-sm text-muted-foreground">Retrouvez ici vos chansons personnalisées GuiLove Music.</p>
+          <Link to="/musique" className="mt-4 inline-flex rounded-full bg-secondary px-3 py-1.5 text-sm">Créer une musique</Link>
+        </section>
 
         <section id="cadeaux" className={card}>
           <div className="flex items-center justify-between"><h2 className="text-xl">Mes cadeaux</h2>
