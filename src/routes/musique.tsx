@@ -79,12 +79,26 @@ function MusicPage() {
   const occ = OCCASIONS.find((o) => o.id === d.occasion);
   const styleLabel = d.style === "autre" ? (d.customStyle.trim() || "Autre style") : labelOf(STYLES, d.style);
 
+  // Automatic lyrics check: same rules for generated and edited lyrics.
+  const lyricsIssue = checkLyrics(d.lyrics);
+  const [checking, setChecking] = useState(false);
+  useEffect(() => {
+    if (!d.lyrics || d.validatedLyrics === d.lyrics) { setChecking(false); return; }
+    setChecking(true);
+    const t = setTimeout(() => {
+      setChecking(false);
+      setD((x) => checkLyrics(x.lyrics) ? { ...x, validatedLyrics: null, accepted: false } : { ...x, validatedLyrics: x.lyrics, accepted: true });
+    }, 700);
+    return () => clearTimeout(t);
+  }, [d.lyrics, d.validatedLyrics]);
+  const lyricsOk = !checking && !!d.validatedLyrics && d.validatedLyrics === d.lyrics;
+
   const canNext = [
     !!d.occasion,
     d.name.trim().length >= 2 && d.text.trim().length >= 10,
     !!d.style && (d.style !== "autre" || d.customStyle.trim().length >= 2),
     !!d.voice && !!d.language,
-    !!d.validatedLyrics && d.validatedLyrics === d.lyrics && d.accepted,
+    lyricsOk && d.accepted,
     true,
   ][step];
 
