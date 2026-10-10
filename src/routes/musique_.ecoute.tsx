@@ -28,13 +28,26 @@ const GEN: Record<string, string> = {
 };
 
 function ListenPage() {
-  const { ref, t } = Route.useSearch();
+  const { ref, t: urlT } = Route.useSearch();
+  const [t, setT] = useState(urlT);
   const access = useServerFn(getMusicAccess);
   const resend = useServerFn(resendMusicEmail);
   const [a, setA] = useState<Access | null>(null);
   const [err, setErr] = useState("");
+  const [ready, setReady] = useState(false);
+
+  // Token from the link, otherwise from this device (saved at checkout). Saved back so the customer can return later.
+  useEffect(() => {
+    let tok = urlT;
+    try {
+      const k = `guilove-music-token:${ref}`;
+      if (tok) localStorage.setItem(k, tok); else tok = localStorage.getItem(k) ?? sessionStorage.getItem(k) ?? "";
+    } catch { /* ignore */ }
+    setT(tok); setReady(true);
+  }, [ref, urlT]);
 
   useEffect(() => {
+    if (!ready) return;
     if (!ref) { setErr("Lien invalide ou expiré."); return; }
     let stop = false; let n = 0;
     const run = () => access({ data: { reference: ref, token: t || undefined } })
@@ -42,7 +55,9 @@ function ListenPage() {
       .catch((e) => !stop && setErr((e as Error).message));
     run();
     return () => { stop = true; };
-  }, [ref, t, access]);
+  }, [ready, ref, t, access]);
+
+  const privateLink = t && typeof window !== "undefined" ? `${window.location.origin}/musique/ecoute?ref=${encodeURIComponent(ref)}&t=${t}` : "";
 
   return (
     <div className="min-h-screen pb-16"><SiteHeader />
