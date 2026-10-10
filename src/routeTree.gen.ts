@@ -17,6 +17,7 @@ import { Route as ConditionsRouteImport } from './routes/conditions'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as InvitationRouteImport } from './routes/invitation'
+import { Route as MusiqueRouteImport } from './routes/musique'
 import { Route as PanierRouteImport } from './routes/panier'
 import { Route as RemboursementRouteImport } from './routes/remboursement'
 import { Route as SsoRouteImport } from './routes/sso'
@@ -85,6 +86,11 @@ const ContactRoute = ContactRouteImport.update({
 const InvitationRoute = InvitationRouteImport.update({
   id: '/invitation',
   path: '/invitation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MusiqueRoute = MusiqueRouteImport.update({
+  id: '/musique',
+  path: '/musique',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PanierRoute = PanierRouteImport.update({
@@ -263,6 +269,7 @@ export interface FileRoutesByFullPath {
   '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/invitation': typeof InvitationRoute
+  '/musique': typeof MusiqueRoute
   '/panier': typeof PanierRoute
   '/remboursement': typeof RemboursementRoute
   '/sso': typeof SsoRoute
@@ -302,6 +309,7 @@ export interface FileRoutesByTo {
   '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/invitation': typeof InvitationRoute
+  '/musique': typeof MusiqueRoute
   '/panier': typeof PanierRoute
   '/remboursement': typeof RemboursementRoute
   '/sso': typeof SsoRoute
@@ -342,6 +350,7 @@ export interface FileRoutesById {
   '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/invitation': typeof InvitationRoute
+  '/musique': typeof MusiqueRoute
   '/panier': typeof PanierRoute
   '/remboursement': typeof RemboursementRoute
   '/sso': typeof SsoRoute
@@ -383,6 +392,7 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/contact'
     | '/invitation'
+    | '/musique'
     | '/panier'
     | '/remboursement'
     | '/sso'
@@ -422,6 +432,7 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/contact'
     | '/invitation'
+    | '/musique'
     | '/panier'
     | '/remboursement'
     | '/sso'
@@ -461,6 +472,7 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/contact'
     | '/invitation'
+    | '/musique'
     | '/panier'
     | '/remboursement'
     | '/sso'
@@ -502,6 +514,7 @@ export interface RootRouteChildren {
   ConfidentialiteRoute: typeof ConfidentialiteRoute
   ContactRoute: typeof ContactRoute
   InvitationRoute: typeof InvitationRoute
+  MusiqueRoute: typeof MusiqueRoute
   PanierRoute: typeof PanierRoute
   RemboursementRoute: typeof RemboursementRoute
   SsoRoute: typeof SsoRoute
@@ -568,6 +581,13 @@ declare module '@tanstack/react-router' {
       path: '/invitation'
       fullPath: '/invitation'
       preLoaderRoute: typeof InvitationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/musique': {
+      id: '/musique'
+      path: '/musique'
+      fullPath: '/musique'
+      preLoaderRoute: typeof MusiqueRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/panier': {
@@ -859,6 +879,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfidentialiteRoute: ConfidentialiteRoute,
   ContactRoute: ContactRoute,
   InvitationRoute: InvitationRoute,
+  MusiqueRoute: MusiqueRoute,
   PanierRoute: PanierRoute,
   RemboursementRoute: RemboursementRoute,
   SsoRoute: SsoRoute,

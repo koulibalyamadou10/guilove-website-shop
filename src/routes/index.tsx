@@ -64,14 +64,20 @@ function Home() {
           <p className="mx-auto mt-5 max-w-md text-muted-foreground">
             Composez jusqu’à 5 articles, programmez la livraison et laissez GuiLove Team créer la surprise.
           </p>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link to="/musique" data-testid="music-cta"
+            className="inline-flex items-center gap-2 rounded-full border border-primary/60 bg-background/40 px-5 py-3 text-sm font-semibold backdrop-blur transition [text-shadow:none] hover:-translate-y-0.5 hover:border-primary active:scale-[0.97]">
+            🎵 Créer une musique personnalisée à 45 000 FG
+          </Link>
           <Link to="/boutique" data-testid="compose-cta"
-            className="group mt-8 inline-flex items-center gap-4 rounded-full bg-rose-gradient py-3 pl-3 pr-7 text-left text-primary-foreground shadow-[var(--shadow-glow)] transition duration-300 [text-shadow:none] hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97]">
+            className="group inline-flex items-center gap-4 rounded-full bg-rose-gradient py-3 pl-3 pr-7 text-left text-primary-foreground shadow-[var(--shadow-glow)] transition duration-300 [text-shadow:none] hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97]">
             <span className="grid h-11 w-11 place-items-center rounded-full bg-primary-foreground/20 transition group-hover:rotate-[-8deg]"><Gift className="h-5 w-5" /></span>
             <span className="flex flex-col leading-tight">
               <span className="text-base font-bold">Composer un cadeau</span>
               <span className="text-xs opacity-85">Créez une attention unique</span>
             </span>
           </Link>
+          </div>
         </div>
       </section>
 
