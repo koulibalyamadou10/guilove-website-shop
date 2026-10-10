@@ -156,6 +156,12 @@ export const getMusicAccess = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { authoriseOrder, sendMusicReadyEmailOnce } = await import("./music-access.server");
     let o = await authoriseOrder(supabaseAdmin, data.reference, data.token, "reference, recipient_name, occasion, style, voice, language, lyrics, payment_status, generation_status, audio_path, email_status, customer_email, created_at");
+    if (o.payment_status === "paid" && o.generation_status === "ready") {
+      // Resume a paid order queued while live generation was off (atomic claim prevents duplicates).
+      const { startGeneration } = await import("./music.server");
+      try { await startGeneration(supabaseAdmin, o.id); } catch { /* retry on next view */ }
+      o = await authoriseOrder(supabaseAdmin, data.reference, data.token, "reference, recipient_name, occasion, style, voice, language, lyrics, payment_status, generation_status, audio_path, email_status, customer_email, created_at").catch(() => o);
+    }
     if (o.generation_status === "generating") {
       const { refreshGeneration } = await import("./music.server");
       try { await refreshGeneration(supabaseAdmin, o.id); } catch { /* retry on next view */ }
