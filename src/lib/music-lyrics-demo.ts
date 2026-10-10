@@ -49,5 +49,5 @@ export function demoLyricsV2(d: MusicDraft, version: number): string {
   if (version >= 2) parts.push("[Pont]", ...t.bridge.map((l) => fill(l, n)), "");
   parts.push("[Outro]", fill(t.outro, n));
   const out = parts.filter((l, k) => !(l === "" && parts[k - 1] === "") && !(l === "" && k === 1)).join("\n").replace(/\n{3,}/g, "\n\n");
-  return d.language === "en" ? `[Note démo : version anglaise simulée, paroles en français pour l’aperçu]\n\n${out}` : out;
+  return out;
 }

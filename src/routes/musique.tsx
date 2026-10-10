@@ -8,6 +8,7 @@ import {
   LANGUAGES, MAX_LYRICS_PROPOSALS, MUSIC_PRICE_GNF, OCCASIONS, STYLES, VOICES,
   demoLyrics, emptyDraft, labelOf, looksLikeLyrics, saveDemoSong, type MusicDraft,
 } from "@/lib/music";
+import { demoLyricsV2 } from "@/lib/music-lyrics-demo";
 
 export const Route = createFileRoute("/musique")({
   head: () => ({
@@ -70,8 +71,8 @@ function MusicPage() {
     if (d.lyrics && d.lyrics !== d.validatedLyrics && d.proposals > 0 &&
       !window.confirm("Remplacer vos paroles modifiées par une nouvelle proposition ?")) return;
     const v = d.proposals + 1;
-    const lyrics = v === 1 && looksLikeLyrics(d.text) ? d.text : demoLyrics(d, v);
-    set({ lyrics, proposals: v, validatedLyrics: null, accepted: false });
+    const lyrics = v === 1 && looksLikeLyrics(d.text) ? d.text : d.language === "en" ? demoLyrics(d, v) : demoLyricsV2(d, v);
+    set({ lyrics, proposals: v, versions: [...(d.versions ?? []), lyrics], validatedLyrics: null, accepted: false });
   }
 
   function pay() {
@@ -182,13 +183,18 @@ function MusicPage() {
     const validated = !!d.validatedLyrics && d.validatedLyrics === d.lyrics;
     body = (
       <div className="space-y-5">
+        <p role="note" data-testid="music-demo-banner" className="rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm"><strong>Mode démonstration :</strong> les paroles sont des propositions simulées, créées localement sans intelligence artificielle payante. Aucun véritable fichier audio n’est encore généré.</p>
         {!d.lyrics ? (
           <button type="button" onClick={generateLyrics} className="pressable flex w-full items-center justify-center gap-2 rounded-2xl bg-rose-gradient py-4 font-bold text-primary-foreground shadow-[var(--shadow-glow)]">
             <Sparkles className="h-5 w-5" /> Générer les paroles de ma chanson</button>
         ) : (<>
           <p className="text-sm text-muted-foreground">Voici les paroles proposées pour votre chanson. Vous pouvez les lire et les modifier avant de payer.</p>
           <div className="flex items-center justify-between text-xs"><span className="rounded-full bg-secondary px-3 py-1">Proposition {d.proposals} sur {MAX_LYRICS_PROPOSALS}</span>
-            <button type="button" onClick={generateLyrics} disabled={d.proposals >= MAX_LYRICS_PROPOSALS} className="pressable inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 disabled:opacity-40"><RefreshCw className="h-3.5 w-3.5" /> Proposer une autre version</button></div>
+            <button type="button" onClick={generateLyrics} disabled={d.proposals >= MAX_LYRICS_PROPOSALS} className="pressable inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 disabled:opacity-40"><RefreshCw className="h-3.5 w-3.5" /> {d.proposals >= MAX_LYRICS_PROPOSALS ? "3 propositions utilisées" : "Proposer une autre version"}</button></div>
+          {(d.versions?.length ?? 0) > 1 && <div className="flex flex-wrap gap-2" role="group" aria-label="Versions">
+            {d.versions!.map((v, k) => <button key={k} type="button" onClick={() => set({ lyrics: v, accepted: false })}
+              className={`pressable rounded-full border px-3 py-1 text-xs ${d.lyrics === v ? "border-primary bg-primary/10" : "border-border"}`}>Version {k + 1}</button>)}
+            {d.versions!.includes(d.lyrics) ? null : <span className="rounded-full bg-secondary px-3 py-1 text-xs">Version modifiée</span>}</div>}
           <textarea value={d.lyrics} onChange={(e) => set({ lyrics: e.target.value, accepted: false })} rows={16} aria-label="Paroles"
             className={`w-full rounded-xl border bg-card p-4 font-mono text-sm leading-relaxed outline-none focus:border-primary ${validated ? "border-success" : "border-border"}`} />
           {d.validatedLyrics && !validated && <p className="text-sm text-destructive">Vos paroles ont été modifiées : merci de les valider à nouveau.</p>}

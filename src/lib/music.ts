@@ -40,12 +40,12 @@ export const LANGUAGES = [
 export type MusicDraft = {
   occasion: string; name: string; text: string; style: string; customStyle: string;
   voice: string; language: string; lyrics: string; validatedLyrics: string | null;
-  proposals: number; accepted: boolean;
+  proposals: number; accepted: boolean; versions?: string[];
 };
 
 export const emptyDraft: MusicDraft = {
   occasion: "", name: "", text: "", style: "", customStyle: "", voice: "", language: "",
-  lyrics: "", validatedLyrics: null, proposals: 0, accepted: false,
+  lyrics: "", validatedLyrics: null, proposals: 0, accepted: false, versions: [],
 };
 
 export const labelOf = (list: readonly { id: string; label: string }[], id: string) => list.find((x) => x.id === id)?.label ?? "—";
