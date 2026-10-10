@@ -51,14 +51,19 @@ function MusicPage() {
   const createOrder = useServerFn(createMusicOrder);
   const initPay = useServerFn(initiateMusicPayment);
   const [payer, setPayer] = useState("+224");
+  const [email, setEmail] = useState("");
+  useEffect(() => { if (user?.email && !email) setEmail(user.email); }, [user, email]);
+  const emailOk = /^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(email.trim());
   const [testBusy, setTestBusy] = useState(false);
 
   async function serverTest() {
     if (testBusy || !d.validatedLyrics) return;
+    if (!emailOk) { toast.error("Indiquez une adresse e-mail valide pour recevoir votre musique."); return; }
     setTestBusy(true);
     try {
-      const o = await createOrder({ data: { occasion: occ?.label ?? "", name: d.name.trim(), style: styleLabel, voice: labelOf(VOICES, d.voice), language: labelOf(LANGUAGES, d.language), lyrics: d.validatedLyrics } });
-      const r = await initPay({ data: { orderId: o.id, payerPhone: payer.replace(/\s/g, "") } });
+      const o = await createOrder({ data: { occasion: occ?.label ?? "", name: d.name.trim(), style: styleLabel, voice: labelOf(VOICES, d.voice), language: labelOf(LANGUAGES, d.language), lyrics: d.validatedLyrics, email: email.trim() } });
+      sessionStorage.setItem(`guilove-music-token:${o.reference}`, o.accessToken);
+      const r = await initPay({ data: { reference: o.reference, token: o.accessToken, payerPhone: payer.replace(/\s/g, "") } });
       sessionStorage.removeItem(DRAFT_KEY);
       window.location.assign(r.redirectUrl);
     } catch (e) { toast.error((e as Error).message); } finally { setTestBusy(false); }
@@ -246,8 +251,12 @@ function MusicPage() {
       <p className="rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm"><strong>Important :</strong> après votre paiement, veuillez rester sur cette page jusqu’à la confirmation de votre commande et au lancement de la création de votre musique.</p>
       <button type="button" onClick={pay} data-testid="music-pay" className="pressable w-full rounded-2xl bg-rose-gradient py-4 font-bold text-primary-foreground shadow-[var(--shadow-glow)]">Simuler le paiement (démo)</button>
       <p className="text-center text-xs text-muted-foreground">Démonstration : aucun paiement réel, aucune génération réelle.</p>
-      {user && <input type="tel" value={payer} onChange={(e) => setPayer(e.target.value)} aria-label="Numéro du payeur" data-testid="music-payer" className="w-full rounded-2xl border border-border bg-card px-4 py-3" />}
-      {user && <button type="button" onClick={serverTest} disabled={testBusy} data-testid="music-server-test" className="pressable w-full rounded-2xl border border-border py-3 text-sm font-semibold disabled:opacity-50">{testBusy ? "Enregistrement…" : "Payer via Djomy (simulation serveur)"}</button>}
+      <label className="block space-y-1.5"><span className="text-sm font-medium">Adresse e-mail pour recevoir votre musique *</span>
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} autoComplete="email" placeholder="vous@exemple.com" data-testid="music-email"
+          className={`h-12 w-full rounded-xl border bg-card px-4 outline-none focus:border-primary ${emailOk ? "border-success" : "border-border"}`} />
+        <span className="text-xs text-muted-foreground">Aucun compte n’est nécessaire : vous recevrez un lien privé pour écouter et télécharger votre chanson.</span></label>
+      <input type="tel" value={payer} onChange={(e) => setPayer(e.target.value)} aria-label="Numéro du payeur" data-testid="music-payer" className="w-full rounded-2xl border border-border bg-card px-4 py-3" />
+      <button type="button" onClick={serverTest} disabled={testBusy || !emailOk} data-testid="music-server-test" className="pressable w-full rounded-2xl border border-border py-3 text-sm font-semibold disabled:opacity-50">{testBusy ? "Enregistrement…" : "Payer via Djomy (simulation serveur)"}</button>
     </div>);
 
   return (

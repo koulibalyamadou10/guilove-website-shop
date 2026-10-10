@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { MusicSongCard } from "@/components/music/MusicSongCard";
 import { loadDemoSongs, type DemoSong } from "@/lib/music";
 import { useServerFn } from "@tanstack/react-start";
-import { getMyMusicOrders, getMusicAudioUrl, type MusicOrderRow } from "@/lib/music.functions";
+import { claimMyMusicOrders, getMyMusicOrders, getMusicAudioUrl, type MusicOrderRow } from "@/lib/music.functions";
 import { formatGNF } from "@/lib/format";
 
 const GEN_LABEL: Record<string, string> = {
@@ -17,7 +17,8 @@ function ServerOrders() {
   const audio = useServerFn(getMusicAudioUrl);
   const [rows, setRows] = useState<MusicOrderRow[]>([]);
   const [src, setSrc] = useState<Record<string, string>>({});
-  useEffect(() => { list().then(setRows).catch(() => {}); }, [list]);
+  const claim = useServerFn(claimMyMusicOrders);
+  useEffect(() => { claim().catch(() => null).finally(() => list().then(setRows).catch(() => {})); }, [list, claim]);
   if (!rows.length) return null;
   return (
     <ul className="mt-6 space-y-3" data-testid="music-server-orders">
