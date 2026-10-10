@@ -226,7 +226,7 @@ function MusicPage() {
     const lastProposal = d.versions?.[d.versions.length - 1];
     body = (
       <div className="space-y-5">
-        <p role="note" data-testid="music-demo-banner" className="rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm"><strong>Mode démonstration :</strong> les paroles sont des propositions simulées, créées localement sans intelligence artificielle payante. Aucun véritable fichier audio n’est encore généré.</p>
+        <p role="note" data-testid="music-demo-banner" className="rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm"><strong>Paroles proposées :</strong> modifiez-les librement. La chanson réelle sera créée uniquement après la confirmation de votre paiement Djomy.</p>
         {!d.lyrics ? (
           <button type="button" onClick={generateLyrics} className="pressable flex w-full items-center justify-center gap-2 rounded-2xl bg-rose-gradient py-4 font-bold text-primary-foreground shadow-[var(--shadow-glow)]">
             <Sparkles className="h-5 w-5" /> Générer les paroles de ma chanson</button>
