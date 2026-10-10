@@ -27,8 +27,8 @@ import { Route as AuthenticatedCreerCodeRouteImport } from './routes/_authentica
 import { Route as AuthenticatedMesMusiquesRouteImport } from './routes/_authenticated/mes-musiques'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
-import { Route as MusiqueEcouteRouteImport } from './routes/musique.ecoute'
-import { Route as MusiqueRetourRouteImport } from './routes/musique.retour'
+import { Route as MusiqueEcouteRouteImport } from './routes/musique_.ecoute'
+import { Route as MusiqueRetourRouteImport } from './routes/musique_.retour'
 import { Route as ProduitsSlugRouteImport } from './routes/produits.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminCategoriesRouteImport } from './routes/_authenticated/admin/categories'
@@ -143,14 +143,14 @@ const AuthenticatedProfilRoute = AuthenticatedProfilRouteImport.update({
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const MusiqueEcouteRoute = MusiqueEcouteRouteImport.update({
-  id: '/ecoute',
-  path: '/ecoute',
-  getParentRoute: () => MusiqueRoute,
+  id: '/musique_/ecoute',
+  path: '/musique/ecoute',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const MusiqueRetourRoute = MusiqueRetourRouteImport.update({
-  id: '/retour',
-  path: '/retour',
-  getParentRoute: () => MusiqueRoute,
+  id: '/musique_/retour',
+  path: '/musique/retour',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ProduitsSlugRoute = ProduitsSlugRouteImport.update({
   id: '/produits/$slug',
@@ -281,7 +281,7 @@ export interface FileRoutesByFullPath {
   '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/invitation': typeof InvitationRoute
-  '/musique': typeof MusiqueRouteWithChildren
+  '/musique': typeof MusiqueRoute
   '/panier': typeof PanierRoute
   '/remboursement': typeof RemboursementRoute
   '/sso': typeof SsoRoute
@@ -323,7 +323,7 @@ export interface FileRoutesByTo {
   '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/invitation': typeof InvitationRoute
-  '/musique': typeof MusiqueRouteWithChildren
+  '/musique': typeof MusiqueRoute
   '/panier': typeof PanierRoute
   '/remboursement': typeof RemboursementRoute
   '/sso': typeof SsoRoute
@@ -366,7 +366,7 @@ export interface FileRoutesById {
   '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/invitation': typeof InvitationRoute
-  '/musique': typeof MusiqueRouteWithChildren
+  '/musique': typeof MusiqueRoute
   '/panier': typeof PanierRoute
   '/remboursement': typeof RemboursementRoute
   '/sso': typeof SsoRoute
@@ -376,8 +376,8 @@ export interface FileRoutesById {
   '/_authenticated/mes-musiques': typeof AuthenticatedMesMusiquesRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
-  '/musique/ecoute': typeof MusiqueEcouteRoute
-  '/musique/retour': typeof MusiqueRetourRoute
+  '/musique_/ecoute': typeof MusiqueEcouteRoute
+  '/musique_/retour': typeof MusiqueRetourRoute
   '/produits/$slug': typeof ProduitsSlugRoute
   '/_authenticated/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/_authenticated/admin/equipe': typeof AuthenticatedAdminEquipeRoute
@@ -504,8 +504,8 @@ export interface FileRouteTypes {
     | '/_authenticated/mes-musiques'
     | '/_authenticated/notifications'
     | '/_authenticated/profil'
-    | '/musique/ecoute'
-    | '/musique/retour'
+    | '/musique_/ecoute'
+    | '/musique_/retour'
     | '/produits/$slug'
     | '/_authenticated/admin/categories'
     | '/_authenticated/admin/equipe'
@@ -538,10 +538,12 @@ export interface RootRouteChildren {
   ConfidentialiteRoute: typeof ConfidentialiteRoute
   ContactRoute: typeof ContactRoute
   InvitationRoute: typeof InvitationRoute
-  MusiqueRoute: typeof MusiqueRouteWithChildren
+  MusiqueRoute: typeof MusiqueRoute
   PanierRoute: typeof PanierRoute
   RemboursementRoute: typeof RemboursementRoute
   SsoRoute: typeof SsoRoute
+  MusiqueEcouteRoute: typeof MusiqueEcouteRoute
+  MusiqueRetourRoute: typeof MusiqueRetourRoute
   ProduitsSlugRoute: typeof ProduitsSlugRoute
   ApiPublicDjomyWebhookRoute: typeof ApiPublicDjomyWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -677,19 +679,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfilRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/musique/ecoute': {
-      id: '/musique/ecoute'
-      path: '/ecoute'
+    '/musique_/ecoute': {
+      id: '/musique_/ecoute'
+      path: '/musique/ecoute'
       fullPath: '/musique/ecoute'
       preLoaderRoute: typeof MusiqueEcouteRouteImport
-      parentRoute: typeof MusiqueRoute
+      parentRoute: typeof rootRouteImport
     }
-    '/musique/retour': {
-      id: '/musique/retour'
-      path: '/retour'
+    '/musique_/retour': {
+      id: '/musique_/retour'
+      path: '/musique/retour'
       fullPath: '/musique/retour'
       preLoaderRoute: typeof MusiqueRetourRouteImport
-      parentRoute: typeof MusiqueRoute
+      parentRoute: typeof rootRouteImport
     }
     '/produits/$slug': {
       id: '/produits/$slug'
@@ -908,19 +910,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
-interface MusiqueRouteChildren {
-  MusiqueEcouteRoute: typeof MusiqueEcouteRoute
-  MusiqueRetourRoute: typeof MusiqueRetourRoute
-}
-
-const MusiqueRouteChildren: MusiqueRouteChildren = {
-  MusiqueEcouteRoute: MusiqueEcouteRoute,
-  MusiqueRetourRoute: MusiqueRetourRoute,
-}
-
-const MusiqueRouteWithChildren =
-  MusiqueRoute._addFileChildren(MusiqueRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
@@ -930,10 +919,12 @@ const rootRouteChildren: RootRouteChildren = {
   ConfidentialiteRoute: ConfidentialiteRoute,
   ContactRoute: ContactRoute,
   InvitationRoute: InvitationRoute,
-  MusiqueRoute: MusiqueRouteWithChildren,
+  MusiqueRoute: MusiqueRoute,
   PanierRoute: PanierRoute,
   RemboursementRoute: RemboursementRoute,
   SsoRoute: SsoRoute,
+  MusiqueEcouteRoute: MusiqueEcouteRoute,
+  MusiqueRetourRoute: MusiqueRetourRoute,
   ProduitsSlugRoute: ProduitsSlugRoute,
   ApiPublicDjomyWebhookRoute: ApiPublicDjomyWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,

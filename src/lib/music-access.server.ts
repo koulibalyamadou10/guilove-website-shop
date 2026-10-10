@@ -36,7 +36,7 @@ export async function optionalUserId(admin: Admin): Promise<string | null> {
   } catch { return null; }
 }
 
-export type AccessOrder = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+export type AccessOrder = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 /**
  * Authorises access to one Music order: owner (signed-in, user_id match) OR a valid, unexpired, unrevoked guest token.
