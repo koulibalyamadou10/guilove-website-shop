@@ -98,12 +98,12 @@ function MusicPage() {
 
   // Automatic lyrics check: same rules for generated and edited lyrics.
   const lyricsIssue = checkLyrics(d.lyrics);
-  const [checking, setChecking] = useState(false);
+  const [checkedText, setCheckedText] = useState<string | null>(null);
+  const checking = !!d.lyrics && checkedText !== d.lyrics && d.validatedLyrics !== d.lyrics;
   useEffect(() => {
-    if (!d.lyrics || d.validatedLyrics === d.lyrics) { setChecking(false); return; }
-    setChecking(true);
+    if (!d.lyrics || d.validatedLyrics === d.lyrics) return;
     const t = setTimeout(() => {
-      setChecking(false);
+      setCheckedText(d.lyrics);
       setD((x) => checkLyrics(x.lyrics) ? { ...x, validatedLyrics: null, accepted: false } : { ...x, validatedLyrics: x.lyrics, accepted: true });
     }, 700);
     return () => clearTimeout(t);
