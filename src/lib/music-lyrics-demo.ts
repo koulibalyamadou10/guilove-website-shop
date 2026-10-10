@@ -29,9 +29,9 @@ function keyPhrase(text: string): string | null {
 
 export function demoLyricsV2(d: MusicDraft, version: number): string {
   const n = d.name.trim() || "toi";
-  const t = FR[d.occasion] ?? FR.autre;
+  const t: Theme = FR[d.occasion] ?? (FR["autre"] as Theme);
   const i = (version - 1) % 3;
-  const h = fill(t.hooks[i], n);
+  const h = fill(t.hooks[i] ?? "", n);
   const tag = STYLE_TAG[d.style] ?? (d.customStyle.trim() ? `Style ${d.customStyle.trim()}` : "");
   const phrase = keyPhrase(d.text);
   const rot = <T,>(a: T[]) => [...a.slice(i % a.length), ...a.slice(0, i % a.length)];
