@@ -132,22 +132,6 @@ function MusicPage() {
     set({ lyrics, proposals: v, versions: [...(d.versions ?? []), lyrics], validatedLyrics: null, accepted: false });
   }
 
-  function pay() {
-    setPhase("generating"); setElapsed(0);
-    const t = setInterval(() => setElapsed((e) => e + 1), 1000);
-    setTimeout(() => {
-      clearInterval(t);
-      saveDemoSong({
-        id: crypto.randomUUID(), reference: `DEMO-${Date.now().toString(36).toUpperCase()}`,
-        title: `Chanson pour ${d.name.trim()}`, occasion: occ?.label ?? "", created_at: new Date().toISOString(),
-        price_gnf: MUSIC_PRICE_GNF, payment_status: "demo", generation_status: "completed",
-        style: styleLabel, voice: labelOf(VOICES, d.voice), language: labelOf(LANGUAGES, d.language), lyrics: d.validatedLyrics ?? "",
-      });
-      sessionStorage.removeItem(DRAFT_KEY);
-      setPhase("done");
-    }, 6000);
-  }
-
   const demoToast = () => toast.info("Aperçu de démonstration : aucun fichier MP3 réel n’est encore généré.");
 
   if (!started) {
@@ -166,7 +150,7 @@ function MusicPage() {
           <div><button type="button" onClick={() => setStarted(true)} data-testid="music-start"
             className="pressable mt-8 inline-flex items-center gap-2 rounded-full bg-rose-gradient px-7 py-3.5 font-bold text-primary-foreground shadow-[var(--shadow-glow)]">
             Créer ma musique <ArrowRight className="h-4 w-4" /></button></div>
-          <p className="mt-4 text-xs text-muted-foreground">Version de démonstration — aucun paiement ni génération réelle.</p>
+          <p className="mt-4 text-xs text-muted-foreground">Paiement sécurisé via Djomy (Orange Money, MTN MoMo…).</p>
         </section>
       </div>
     );
@@ -303,7 +287,7 @@ function MusicPage() {
         <input type="tel" value={payer} onChange={(e) => setPayer(e.target.value)} autoComplete="tel" placeholder="+224 6XX XX XX XX" data-testid="music-payer"
           className={`h-12 w-full rounded-xl border bg-card px-4 outline-none focus:border-primary ${payerOk ? "border-success" : "border-border"}`} /></label>
       <button type="button" onClick={payDjomy} disabled={testBusy || !emailOk || !payerOk} data-testid="music-pay"
-        className="pressable w-full rounded-2xl bg-rose-gradient py-4 font-bold text-primary-foreground shadow-[var(--shadow-glow)] disabled:opacity-50">{testBusy ? "Connexion sécurisée à Djomy…" : `Payer ${formatGNF(MUSIC_PRICE_GNF)} avec Djomy`}</button>
+        className="pressable w-full rounded-2xl bg-rose-gradient py-4 font-bold text-primary-foreground shadow-[var(--shadow-glow)] disabled:opacity-50">{testBusy ? "Connexion sécurisée à Djomy…" : "Payer 45 000 GNF avec Djomy"}</button>
     </div>);
 
   return (
