@@ -77,11 +77,20 @@ function ListenPage() {
             </div>
             {a.listenUrl ? (
               <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+                <p className="text-sm font-semibold">Écouter ma musique</p>
                 <audio controls src={a.listenUrl} className="w-full" data-testid="music-audio" />
-                {a.downloadUrl && <a href={a.downloadUrl} className="pressable flex items-center justify-center gap-2 rounded-2xl bg-rose-gradient py-3 font-semibold text-primary-foreground"><Download className="h-4 w-4" /> Télécharger le MP3</a>}
+                {a.downloadUrl && <a id="telecharger" href={a.downloadUrl} data-testid="music-download" className="pressable flex items-center justify-center gap-2 rounded-2xl bg-rose-gradient py-3 font-semibold text-primary-foreground"><Download className="h-4 w-4" /> Télécharger ma musique</a>}
               </div>
             ) : <p className="rounded-2xl border border-border bg-card p-4 text-center text-sm" data-testid="music-listen-status">{GEN[a.generation] ?? a.generation}</p>}
-            {a.generation === "completed" && (
+            {privateLink && (
+              <div className="rounded-2xl border border-primary/40 bg-primary/10 p-4 text-sm space-y-2" data-testid="music-private-link">
+                <p className="font-semibold">Conservez votre lien privé</p>
+                <p className="text-muted-foreground">Ce lien est le seul moyen de retrouver votre chanson depuis un autre appareil{a.emailMasked ? "" : " (aucun e-mail n’a été indiqué)"}. Il est aussi gardé sur cet appareil. Ne le partagez qu’avec qui vous voulez.</p>
+                <button type="button" className="pressable rounded-full border border-border px-4 py-1.5"
+                  onClick={() => navigator.clipboard.writeText(privateLink).then(() => toast.success("Lien copié.")).catch(() => toast.error("Copie impossible."))}>Copier le lien</button>
+                <a className="ml-2 underline" href={`https://wa.me/?text=${encodeURIComponent(`Ma chanson GuiLove : ${privateLink}`)}`} target="_blank" rel="noreferrer">M’envoyer sur WhatsApp</a>
+              </div>)}
+            {a.generation === "completed" && a.emailMasked && (
               <div className="rounded-2xl border border-border p-4 text-sm">
                 <p className="flex items-center gap-2"><Mail className="h-4 w-4" /> E-mail ({a.emailMasked}) : {a.emailStatus === "sent" ? "envoyé" : a.emailStatus === "failed" ? "échec d’envoi" : a.emailStatus === "sending" ? "en cours d’envoi" : "en attente"}</p>
                 {a.emailStatus === "failed" && <button type="button" className="pressable mt-2 rounded-full border border-border px-4 py-1.5"
