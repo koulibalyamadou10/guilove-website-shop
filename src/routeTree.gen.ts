@@ -23,6 +23,7 @@ import { Route as SsoRouteImport } from './routes/sso'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedCommandeRouteImport } from './routes/_authenticated/commande'
 import { Route as AuthenticatedCreerCodeRouteImport } from './routes/_authenticated/creer-code'
+import { Route as AuthenticatedMesMusiquesRouteImport } from './routes/_authenticated/mes-musiques'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
 import { Route as ProduitsSlugRouteImport } from './routes/produits.$slug'
@@ -116,6 +117,12 @@ const AuthenticatedCreerCodeRoute = AuthenticatedCreerCodeRouteImport.update({
   path: '/creer-code',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMesMusiquesRoute =
+  AuthenticatedMesMusiquesRouteImport.update({
+    id: '/mes-musiques',
+    path: '/mes-musiques',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedNotificationsRoute =
   AuthenticatedNotificationsRouteImport.update({
     id: '/notifications',
@@ -262,6 +269,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/commande': typeof AuthenticatedCommandeRoute
   '/creer-code': typeof AuthenticatedCreerCodeRoute
+  '/mes-musiques': typeof AuthenticatedMesMusiquesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/produits/$slug': typeof ProduitsSlugRoute
@@ -299,6 +307,7 @@ export interface FileRoutesByTo {
   '/sso': typeof SsoRoute
   '/commande': typeof AuthenticatedCommandeRoute
   '/creer-code': typeof AuthenticatedCreerCodeRoute
+  '/mes-musiques': typeof AuthenticatedMesMusiquesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/produits/$slug': typeof ProduitsSlugRoute
@@ -339,6 +348,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/commande': typeof AuthenticatedCommandeRoute
   '/_authenticated/creer-code': typeof AuthenticatedCreerCodeRoute
+  '/_authenticated/mes-musiques': typeof AuthenticatedMesMusiquesRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/produits/$slug': typeof ProduitsSlugRoute
@@ -379,6 +389,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/commande'
     | '/creer-code'
+    | '/mes-musiques'
     | '/notifications'
     | '/profil'
     | '/produits/$slug'
@@ -416,6 +427,7 @@ export interface FileRouteTypes {
     | '/sso'
     | '/commande'
     | '/creer-code'
+    | '/mes-musiques'
     | '/notifications'
     | '/profil'
     | '/produits/$slug'
@@ -455,6 +467,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/commande'
     | '/_authenticated/creer-code'
+    | '/_authenticated/mes-musiques'
     | '/_authenticated/notifications'
     | '/_authenticated/profil'
     | '/produits/$slug'
@@ -597,6 +610,13 @@ declare module '@tanstack/react-router' {
       path: '/creer-code'
       fullPath: '/creer-code'
       preLoaderRoute: typeof AuthenticatedCreerCodeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/mes-musiques': {
+      id: '/_authenticated/mes-musiques'
+      path: '/mes-musiques'
+      fullPath: '/mes-musiques'
+      preLoaderRoute: typeof AuthenticatedMesMusiquesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/notifications': {
@@ -807,6 +827,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedCommandeRoute: typeof AuthenticatedCommandeRoute
   AuthenticatedCreerCodeRoute: typeof AuthenticatedCreerCodeRoute
+  AuthenticatedMesMusiquesRoute: typeof AuthenticatedMesMusiquesRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedProfilRoute: typeof AuthenticatedProfilRoute
   AuthenticatedMesCadeauxReferenceRoute: typeof AuthenticatedMesCadeauxReferenceRoute
@@ -818,6 +839,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedCommandeRoute: AuthenticatedCommandeRoute,
   AuthenticatedCreerCodeRoute: AuthenticatedCreerCodeRoute,
+  AuthenticatedMesMusiquesRoute: AuthenticatedMesMusiquesRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedProfilRoute: AuthenticatedProfilRoute,
   AuthenticatedMesCadeauxReferenceRoute: AuthenticatedMesCadeauxReferenceRoute,
