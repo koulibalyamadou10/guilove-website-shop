@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1791652376370,
+      "tag": "0000_music_phase3_foundation",
+      "breakpoints": true
+    }
+  ]
+}

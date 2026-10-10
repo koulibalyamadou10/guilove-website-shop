@@ -1021,6 +1021,155 @@ export type Database = {
         }
         Relationships: []
       }
+      music_generations: {
+        Row: {
+          attempt: number
+          cost_usd: number
+          created_at: string
+          error: string | null
+          fal_request_id: string | null
+          finished_at: string | null
+          id: string
+          mode: string
+          order_id: string
+          status: string
+        }
+        Insert: {
+          attempt: number
+          cost_usd?: number
+          created_at?: string
+          error?: string | null
+          fal_request_id?: string | null
+          finished_at?: string | null
+          id?: string
+          mode: string
+          order_id: string
+          status?: string
+        }
+        Update: {
+          attempt?: number
+          cost_usd?: number
+          created_at?: string
+          error?: string | null
+          fal_request_id?: string | null
+          finished_at?: string | null
+          id?: string
+          mode?: string
+          order_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "music_generations_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "music_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      music_orders: {
+        Row: {
+          audio_path: string | null
+          created_at: string
+          fal_request_id: string | null
+          generation_status: string
+          id: string
+          is_test: boolean
+          language: string
+          last_error: string | null
+          lyrics: string
+          occasion: string
+          paid_at: string | null
+          payment_status: string
+          price_gnf: number
+          recipient_name: string
+          reference: string
+          style: string
+          updated_at: string
+          user_id: string
+          voice: string
+        }
+        Insert: {
+          audio_path?: string | null
+          created_at?: string
+          fal_request_id?: string | null
+          generation_status?: string
+          id?: string
+          is_test?: boolean
+          language: string
+          last_error?: string | null
+          lyrics: string
+          occasion: string
+          paid_at?: string | null
+          payment_status?: string
+          price_gnf: number
+          recipient_name: string
+          reference: string
+          style: string
+          updated_at?: string
+          user_id: string
+          voice: string
+        }
+        Update: {
+          audio_path?: string | null
+          created_at?: string
+          fal_request_id?: string | null
+          generation_status?: string
+          id?: string
+          is_test?: boolean
+          language?: string
+          last_error?: string | null
+          lyrics?: string
+          occasion?: string
+          paid_at?: string | null
+          payment_status?: string
+          price_gnf?: number
+          recipient_name?: string
+          reference?: string
+          style?: string
+          updated_at?: string
+          user_id?: string
+          voice?: string
+        }
+        Relationships: []
+      }
+      music_settings: {
+        Row: {
+          cost_per_generation_usd: number
+          daily_budget_usd: number
+          generation_enabled: boolean
+          id: boolean
+          live_generation_enabled: boolean
+          live_payment_enabled: boolean
+          model: string
+          price_gnf: number
+          updated_at: string
+        }
+        Insert: {
+          cost_per_generation_usd?: number
+          daily_budget_usd?: number
+          generation_enabled?: boolean
+          id?: boolean
+          live_generation_enabled?: boolean
+          live_payment_enabled?: boolean
+          model?: string
+          price_gnf?: number
+          updated_at?: string
+        }
+        Update: {
+          cost_per_generation_usd?: number
+          daily_budget_usd?: number
+          generation_enabled?: boolean
+          id?: boolean
+          live_generation_enabled?: boolean
+          live_payment_enabled?: boolean
+          model?: string
+          price_gnf?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -1252,6 +1401,35 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      music_claim_generation: { Args: { _order: string }; Returns: Json }
+      music_create_order: {
+        Args: {
+          _language: string
+          _lyrics: string
+          _name: string
+          _occasion: string
+          _style: string
+          _voice: string
+        }
+        Returns: Json
+      }
+      music_finish_generation: {
+        Args: {
+          _audio_path: string
+          _error: string
+          _generation: string
+          _success: boolean
+        }
+        Returns: undefined
+      }
+      music_record_request: {
+        Args: { _generation: string; _request_id: string }
+        Returns: undefined
+      }
+      music_settle_payment: {
+        Args: { _amount_gnf: number; _reference: string; _success: boolean }
+        Returns: Json
       }
     }
     Enums: {
