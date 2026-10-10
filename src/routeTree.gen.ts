@@ -39,6 +39,7 @@ import { Route as AuthenticatedAdminRemboursementsRouteImport } from './routes/_
 import { Route as AuthenticatedAdminStockRouteImport } from './routes/_authenticated/admin/stock'
 import { Route as AuthenticatedMesCadeauxIndexRouteImport } from './routes/_authenticated/mes-cadeaux.index'
 import { Route as AuthenticatedMesCadeauxReferenceRouteImport } from './routes/_authenticated/mes-cadeaux.$reference'
+import { Route as AuthenticatedMusiqueRetourRouteImport } from './routes/_authenticated/musique.retour'
 import { Route as AuthenticatedPaiementRefRouteImport } from './routes/_authenticated/paiement.$ref'
 import { Route as AuthenticatedAdminCommandesIndexRouteImport } from './routes/_authenticated/admin/commandes.index'
 import { Route as AuthenticatedAdminCommandesIdRouteImport } from './routes/_authenticated/admin/commandes.$id'
@@ -209,6 +210,12 @@ const AuthenticatedMesCadeauxReferenceRoute =
     path: '/mes-cadeaux/$reference',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMusiqueRetourRoute =
+  AuthenticatedMusiqueRetourRouteImport.update({
+    id: '/musique/retour',
+    path: '/musique/retour',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPaiementRefRoute =
   AuthenticatedPaiementRefRouteImport.update({
     id: '/paiement/$ref',
@@ -289,6 +296,7 @@ export interface FileRoutesByFullPath {
   '/admin/remboursements': typeof AuthenticatedAdminRemboursementsRoute
   '/admin/stock': typeof AuthenticatedAdminStockRoute
   '/mes-cadeaux/$reference': typeof AuthenticatedMesCadeauxReferenceRoute
+  '/musique/retour': typeof AuthenticatedMusiqueRetourRoute
   '/paiement/$ref': typeof AuthenticatedPaiementRefRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/mes-cadeaux/': typeof AuthenticatedMesCadeauxIndexRoute
@@ -328,6 +336,7 @@ export interface FileRoutesByTo {
   '/admin/remboursements': typeof AuthenticatedAdminRemboursementsRoute
   '/admin/stock': typeof AuthenticatedAdminStockRoute
   '/mes-cadeaux/$reference': typeof AuthenticatedMesCadeauxReferenceRoute
+  '/musique/retour': typeof AuthenticatedMusiqueRetourRoute
   '/paiement/$ref': typeof AuthenticatedPaiementRefRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/mes-cadeaux': typeof AuthenticatedMesCadeauxIndexRoute
@@ -370,6 +379,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/remboursements': typeof AuthenticatedAdminRemboursementsRoute
   '/_authenticated/admin/stock': typeof AuthenticatedAdminStockRoute
   '/_authenticated/mes-cadeaux/$reference': typeof AuthenticatedMesCadeauxReferenceRoute
+  '/_authenticated/musique/retour': typeof AuthenticatedMusiqueRetourRoute
   '/_authenticated/paiement/$ref': typeof AuthenticatedPaiementRefRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/mes-cadeaux/': typeof AuthenticatedMesCadeauxIndexRoute
@@ -412,6 +422,7 @@ export interface FileRouteTypes {
     | '/admin/remboursements'
     | '/admin/stock'
     | '/mes-cadeaux/$reference'
+    | '/musique/retour'
     | '/paiement/$ref'
     | '/admin/'
     | '/mes-cadeaux/'
@@ -451,6 +462,7 @@ export interface FileRouteTypes {
     | '/admin/remboursements'
     | '/admin/stock'
     | '/mes-cadeaux/$reference'
+    | '/musique/retour'
     | '/paiement/$ref'
     | '/admin'
     | '/mes-cadeaux'
@@ -492,6 +504,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/remboursements'
     | '/_authenticated/admin/stock'
     | '/_authenticated/mes-cadeaux/$reference'
+    | '/_authenticated/musique/retour'
     | '/_authenticated/paiement/$ref'
     | '/_authenticated/admin/'
     | '/_authenticated/mes-cadeaux/'
@@ -737,6 +750,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMesCadeauxReferenceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/musique/retour': {
+      id: '/_authenticated/musique/retour'
+      path: '/musique/retour'
+      fullPath: '/musique/retour'
+      preLoaderRoute: typeof AuthenticatedMusiqueRetourRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/paiement/$ref': {
       id: '/_authenticated/paiement/$ref'
       path: '/paiement/$ref'
@@ -851,6 +871,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedProfilRoute: typeof AuthenticatedProfilRoute
   AuthenticatedMesCadeauxReferenceRoute: typeof AuthenticatedMesCadeauxReferenceRoute
+  AuthenticatedMusiqueRetourRoute: typeof AuthenticatedMusiqueRetourRoute
   AuthenticatedPaiementRefRoute: typeof AuthenticatedPaiementRefRoute
   AuthenticatedMesCadeauxIndexRoute: typeof AuthenticatedMesCadeauxIndexRoute
 }
@@ -863,6 +884,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedProfilRoute: AuthenticatedProfilRoute,
   AuthenticatedMesCadeauxReferenceRoute: AuthenticatedMesCadeauxReferenceRoute,
+  AuthenticatedMusiqueRetourRoute: AuthenticatedMusiqueRetourRoute,
   AuthenticatedPaiementRefRoute: AuthenticatedPaiementRefRoute,
   AuthenticatedMesCadeauxIndexRoute: AuthenticatedMesCadeauxIndexRoute,
 }
