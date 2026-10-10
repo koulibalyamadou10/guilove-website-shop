@@ -30,6 +30,23 @@ export const Route = createFileRoute("/musique")({
 const DRAFT_KEY = "guilove-music-draft";
 const STEPS = ["Occasion", "Personnalisation", "Style", "Voix & langue", "Paroles", "Paiement"];
 
+/** Returns a plain-French problem description, or null when lyrics are valid. */
+function checkLyrics(raw: string): string | null {
+  const t = raw.trim();
+  if (!t) return "Les paroles sont vides : écrivez quelques lignes ou rétablissez la proposition.";
+  if (t.replace(/\s/g, "").length < 20) return "Les paroles sont trop courtes : ajoutez au moins une ou deux phrases.";
+  const lines = t.split("\n").filter((l) => l.trim());
+  if (lines.length < 2) return "Écrivez vos paroles sur au moins deux lignes (allez à la ligne entre les phrases).";
+  if (t.length > 3000) return "Les paroles sont trop longues : 3 000 caractères maximum.";
+  return null;
+}
+/** Suggested tidy-up (applied only when the client clicks). */
+function fixLyrics(raw: string): string {
+  let t = raw.replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
+  if (t.split("\n").filter((l) => l.trim()).length < 2) t = t.split(/(?<=[.!?,;])\s+/).join("\n");
+  return t.slice(0, 3000);
+}
+
 function OptionCard({ selected, onClick, icon, label }: { selected: boolean; onClick: () => void; icon: string; label: string }) {
   return (
     <button type="button" role="radio" aria-checked={selected} onClick={onClick}
