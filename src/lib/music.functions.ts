@@ -134,7 +134,7 @@ export const verifyMusicPayment = createServerFn({ method: "POST" })
         payment = await reconcileMusicDjomyPayment(supabaseAdmin, o.reference);
       }
     }
-    let gen: { started: boolean; reason?: string; mode?: string } | null = null;
+    let gen: { started: boolean; reason?: string | undefined; mode?: string | undefined } | null = null;
     if (payment === "paid") {
       const { startGeneration } = await import("./music.server");
       gen = await startGeneration(supabaseAdmin, o.id); // claim is atomic: replays return claimed=false
