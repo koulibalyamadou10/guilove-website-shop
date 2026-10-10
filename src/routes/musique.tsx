@@ -84,7 +84,8 @@ function MusicPage() {
       sessionStorage.setItem(`guilove-music-token:${o.reference}`, o.accessToken);
       const r = await initPay({ data: { reference: o.reference, token: o.accessToken, payerPhone: payer.replace(/\s/g, "") } });
       sessionStorage.removeItem(DRAFT_KEY);
-      window.location.assign(r.redirectUrl);
+      // Djomy forbids being shown inside a frame (CSP frame-ancestors): always open it in the top window.
+      try { (window.top ?? window).location.href = r.redirectUrl; } catch { window.open(r.redirectUrl, "_top"); }
     } catch (e) { toast.error((e as Error).message); } finally { setTestBusy(false); }
   }
 

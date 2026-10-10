@@ -108,12 +108,13 @@ export const initiateMusicPayment = createServerFn({ method: "POST" })
     let cfg;
     try { cfg = getDjomyConfig(); } catch { throw new Error("Le paiement Djomy n’est pas disponible pour le moment. Aucun montant n’a été prélevé."); }
     if (!cfg.enabled || cfg.env !== "live") throw new Error("Le paiement Djomy n’est pas disponible pour le moment. Aucun montant n’a été prélevé.");
-    const local = data.payerPhone.replace(/^\+?224/, "");
+    const { phoneParts } = await import("@/components/PhoneInput");
+    const { iso, local } = phoneParts(data.payerPhone.replace(/\s/g, ""));
     let r;
     try {
       r = await createGatewayPayment({
-        amount: o.price_gnf, payerNumber: local, countryCode: "GN", reference: o.reference,
-        description: "GuiLove Music — chanson personnalisée",
+        amount: o.price_gnf, payerNumber: local, countryCode: iso, reference: o.reference,
+        description: `GuiLove Music commande ${o.reference}`,
         returnUrl: `https://guilove.shop${returnPath}`, cancelUrl: `https://guilove.shop${returnPath}`,
       });
     } catch (e) {
