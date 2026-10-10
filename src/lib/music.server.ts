@@ -41,6 +41,13 @@ type Admin = SupabaseClient;
 
 /** Claims (atomic, budget-checked) then submits once. Never re-submits if a request id exists. */
 export async function startGeneration(admin: Admin, orderId: string) {
+  // A real (non-test) paid order must never receive a simulated song: keep it queued ("ready")
+  // until live generation is enabled, so no paying customer is told a fake track is done.
+  const [{ data: ord }, { data: st }] = await Promise.all([
+    admin.from("music_orders").select("is_test").eq("id", orderId).single(),
+    admin.from("music_settings").select("live_generation_enabled").eq("id", true).single(),
+  ]);
+  if (ord && !ord.is_test && !st?.live_generation_enabled) return { started: false, reason: "AWAITING_LIVE_GENERATION" };
   const { data: claim, error } = await admin.rpc("music_claim_generation" as never, { _order: orderId } as never);
   if (error) throw new Error(error.message);
   const c = claim as { claimed: boolean; reason?: string; generation_id?: string; mode?: string };
