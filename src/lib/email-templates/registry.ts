@@ -18,9 +18,11 @@ export interface TemplateEntry {
  *   // then add to TEMPLATES: 'welcome': welcomeTemplate
  */
 import { template as orderConfirmation } from './order-confirmation'
+import { template as musicDelivery } from './music-delivery'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'order-confirmation': orderConfirmation,
+  'music-delivery': musicDelivery,
   // Add templates here as they are created, e.g.:
   // 'welcome': welcomeTemplate,
 }

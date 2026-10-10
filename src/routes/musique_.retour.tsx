@@ -5,7 +5,7 @@ import { z } from "zod";
 import { SiteHeader } from "@/components/SiteHeader";
 import { verifyMusicPayment } from "@/lib/music.functions";
 
-export const Route = createFileRoute("/_authenticated/musique/retour")({
+export const Route = createFileRoute("/musique_/retour")({
   validateSearch: z.object({ ref: z.string().catch("") }),
   head: () => ({ meta: [
     { title: "Vérification du paiement — GuiLove Music" },
@@ -13,6 +13,7 @@ export const Route = createFileRoute("/_authenticated/musique/retour")({
     { property: "og:title", content: "Vérification du paiement — GuiLove Music" },
     { property: "og:description", content: "Vérification sécurisée du paiement GuiLove Music." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" }, { name: "referrer", content: "no-referrer" },
   ] }),
   component: ReturnPage,
 });
@@ -31,16 +32,20 @@ function ReturnPage() {
   const verify = useServerFn(verifyMusicPayment);
   const [r, setR] = useState<{ payment: string; generation: string; reason: string | null } | null>(null);
   const [err, setErr] = useState("");
+  const [token, setToken] = useState<string | undefined>();
   const tries = useRef(0);
 
   useEffect(() => {
     if (!ref) { setErr("Référence manquante."); return; }
+    const t = sessionStorage.getItem(`guilove-music-token:${ref}`) ?? undefined;
+    setToken(t);
     let stop = false;
     const run = async () => {
       try {
-        const x = await verify({ data: { reference: ref } });
+        const x = await verify({ data: { reference: ref, token: t } });
         if (stop) return; setR(x);
-        if ((x.payment === "pending" || x.payment === "verifying") && tries.current++ < 24) setTimeout(run, Math.min(5000 + tries.current * 1000, 15000));
+        const again = x.payment === "pending" || x.payment === "verifying" || x.generation === "generating";
+        if (again && tries.current++ < 24) setTimeout(run, Math.min(5000 + tries.current * 1000, 15000));
       } catch (e) { if (!stop) setErr((e as Error).message); }
     };
     run();
@@ -56,9 +61,12 @@ function ReturnPage() {
             <p className="font-semibold" data-testid="music-payment-status">{LABEL[r.payment] ?? r.payment}</p>
             {r.payment === "paid" && <p className="text-sm text-muted-foreground" data-testid="music-generation-status">
               {r.reason === "DAILY_BUDGET_REACHED" ? "Le studio est complet pour aujourd’hui ; votre création sera lancée dès que possible." : GEN[r.generation] ?? r.generation}</p>}
+            {r.generation === "completed" && <p className="text-sm">Un e-mail contenant votre lien privé vous a été envoyé.</p>}
             <p className="text-xs text-muted-foreground">Référence : {ref}</p>
           </div>)}
-        <Link to="/mes-musiques" className="pressable mt-6 inline-block rounded-2xl bg-rose-gradient px-6 py-3 font-semibold text-primary-foreground">Voir mes musiques</Link>
+        {r?.payment === "paid" && ref && (
+          <Link to="/musique/ecoute" search={{ ref, t: token ?? "" }} data-testid="music-open-listen"
+            className="pressable mt-6 inline-block rounded-2xl bg-rose-gradient px-6 py-3 font-semibold text-primary-foreground">Ouvrir ma chanson</Link>)}
       </main>
     </div>);
 }

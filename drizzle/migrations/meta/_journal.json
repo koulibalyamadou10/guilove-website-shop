@@ -15,6 +15,13 @@
       "when": 1791653634644,
       "tag": "0001_music_djomy_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791654449391,
+      "tag": "0002_music_guest_checkout",
+      "breakpoints": true
     }
   ]
 }

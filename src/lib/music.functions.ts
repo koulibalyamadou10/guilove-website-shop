@@ -11,17 +11,25 @@ export type MusicOrderRow = {
 const orderInput = z.object({
   occasion: z.string().max(60), name: z.string().min(2).max(80), style: z.string().max(80),
   voice: z.string().max(20), language: z.string().max(10), lyrics: z.string().min(20).max(3500),
+  email: z.string().trim().toLowerCase().email().max(254),
 });
+const refInput = { reference: z.string().startsWith("guilove_music_").max(120), token: z.string().regex(/^[0-9a-f]{64}$/).optional() };
 
+/** Public: guests and signed-in users. Access token minted server-side (256 bits), only its hash is stored. */
 export const createMusicOrder = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((d) => orderInput.parse(d))
-  .handler(async ({ data, context }) => {
-    const { data: r, error } = await context.supabase.rpc("music_create_order", {
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { optionalUserId, newAccessToken, hashAccessToken } = await import("./music-access.server");
+    const uid = await optionalUserId(supabaseAdmin);
+    const token = newAccessToken();
+    const { data: r, error } = await supabaseAdmin.rpc("music_create_order_v2", {
+      _user: uid as string, _email: data.email, _token_hash: await hashAccessToken(token),
       _occasion: data.occasion, _name: data.name, _style: data.style, _voice: data.voice, _language: data.language, _lyrics: data.lyrics,
     });
-    if (error) throw new Error(error.message.includes("MUSIC_DISABLED") ? "Le studio musical est momentanément fermé." : "Commande impossible.");
-    return r as { id: string; reference: string; reused: boolean };
+    if (error) throw new Error(error.message.includes("MUSIC_DISABLED") ? "Le studio musical est momentanément fermé." : error.message.includes("INVALID_EMAIL") ? "Adresse e-mail invalide." : "Commande impossible.");
+    const o = r as { id: string; reference: string; reused: boolean };
+    return { ...o, accessToken: token };
   });
 
 /**
@@ -76,15 +84,12 @@ export const getMusicAudioUrl = createServerFn({ method: "POST" })
  * Live: creates the Djomy gateway payment and stores transactionId + reference before redirecting.
  */
 export const initiateMusicPayment = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ orderId: z.string().uuid(), payerPhone: z.string().regex(/^\+?[0-9]{8,15}$/) }).parse(d))
-  .handler(async ({ data, context }) => {
-    // RLS: caller can only read their own order.
-    const { data: o } = await context.supabase.from("music_orders")
-      .select("id, reference, price_gnf, is_test, payment_status, djomy_transaction_id").eq("id", data.orderId).maybeSingle();
-    if (!o) throw new Error("Commande introuvable.");
-    if (o.payment_status !== "pending") throw new Error("Cette commande n’attend plus de paiement.");
+  .inputValidator((d) => z.object({ ...refInput, payerPhone: z.string().regex(/^\+?[0-9]{8,15}$/) }).parse(d))
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { authoriseOrder } = await import("./music-access.server");
+    const o = await authoriseOrder(supabaseAdmin, data.reference, data.token, "reference, price_gnf, is_test, payment_status, djomy_transaction_id");
+    if (o.payment_status !== "pending") throw new Error("Cette commande n’attend plus de paiement.");
     const { data: s } = await supabaseAdmin.from("music_settings").select("live_payment_enabled, price_gnf").eq("id", true).single();
     if (!s || o.price_gnf !== s.price_gnf) throw new Error("Montant incohérent.");
     const returnPath = `/musique/retour?ref=${encodeURIComponent(o.reference)}`;
@@ -115,13 +120,11 @@ export const initiateMusicPayment = createServerFn({ method: "POST" })
  * asks Djomy directly. Only a server-confirmed `paid` order triggers the (budget-checked, once-only) generation.
  */
 export const verifyMusicPayment = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ reference: z.string().startsWith("guilove_music_").max(120) }).parse(d))
-  .handler(async ({ data, context }) => {
-    const { data: o } = await context.supabase.from("music_orders")
-      .select("id, reference, price_gnf, is_test, payment_status, generation_status, djomy_transaction_id").eq("reference", data.reference).maybeSingle();
-    if (!o) throw new Error("Commande introuvable.");
+  .inputValidator((d) => z.object(refInput).parse(d))
+  .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { authoriseOrder } = await import("./music-access.server");
+    const o = await authoriseOrder(supabaseAdmin, data.reference, data.token, "reference, price_gnf, is_test, payment_status, generation_status, djomy_transaction_id");
     let payment = o.payment_status;
     if (payment === "pending" && o.djomy_transaction_id) {
       const { data: s } = await supabaseAdmin.from("music_settings").select("live_payment_enabled").eq("id", true).single();
@@ -139,6 +142,61 @@ export const verifyMusicPayment = createServerFn({ method: "POST" })
       const { startGeneration } = await import("./music.server");
       gen = await startGeneration(supabaseAdmin, o.id); // claim is atomic: replays return claimed=false
     }
-    const { data: fresh } = await context.supabase.from("music_orders").select("payment_status, generation_status").eq("id", o.id).single();
+    const { data: fresh } = await supabaseAdmin.from("music_orders").select("payment_status, generation_status").eq("id", o.id).single();
     return { payment: fresh?.payment_status ?? payment, generation: fresh?.generation_status ?? o.generation_status, reason: gen?.reason ?? null };
+  });
+
+
+const GEN_DONE = new Set(["completed", "completed_simulated", "failed", "blocked"]);
+
+/** Private listening page: owner or valid guest token. Signed URLs are short-lived (10 min) and only for a real file. */
+export const getMusicAccess = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object(refInput).parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { authoriseOrder, sendMusicReadyEmailOnce } = await import("./music-access.server");
+    let o = await authoriseOrder(supabaseAdmin, data.reference, data.token, "reference, recipient_name, occasion, style, voice, language, lyrics, payment_status, generation_status, audio_path, email_status, customer_email, created_at");
+    if (o.generation_status === "generating") {
+      const { refreshGeneration } = await import("./music.server");
+      try { await refreshGeneration(supabaseAdmin, o.id); } catch { /* retry on next view */ }
+      o = await authoriseOrder(supabaseAdmin, data.reference, data.token, "reference, recipient_name, occasion, style, voice, language, lyrics, payment_status, generation_status, audio_path, email_status, customer_email, created_at").catch(() => o);
+    }
+    if (o.generation_status === "completed" && o.audio_path && o.email_status === "pending") await sendMusicReadyEmailOnce(supabaseAdmin, o.id);
+    let listenUrl: string | null = null, downloadUrl: string | null = null;
+    if (o.generation_status === "completed" && o.audio_path) {
+      const b = supabaseAdmin.storage.from("music-tracks");
+      listenUrl = (await b.createSignedUrl(o.audio_path, 600)).data?.signedUrl ?? null;
+      downloadUrl = (await b.createSignedUrl(o.audio_path, 600, { download: `GuiLove-Music-${String(o.recipient_name).replace(/[^\p{L}0-9]+/gu, "-")}.mp3` })).data?.signedUrl ?? null;
+    }
+    const em = String(o.customer_email ?? "");
+    return {
+      reference: o.reference as string, recipientName: o.recipient_name as string, occasion: o.occasion as string, style: o.style as string,
+      lyrics: o.lyrics as string, payment: o.payment_status as string, generation: o.generation_status as string,
+      emailStatus: o.email_status as string, emailMasked: em ? em.replace(/^(.).*(@.*)$/, "$1•••$2") : "",
+      listenUrl, downloadUrl, finished: GEN_DONE.has(o.generation_status),
+    };
+  });
+
+/** Retry the delivery e-mail only if it failed (never sends a duplicate once `sent`). */
+export const resendMusicEmail = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object(refInput).parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { authoriseOrder, sendMusicReadyEmailOnce } = await import("./music-access.server");
+    const o = await authoriseOrder(supabaseAdmin, data.reference, data.token, "email_status");
+    if (o.email_status === "sent") return { result: "already_sent" as const };
+    return { result: await sendMusicReadyEmailOnce(supabaseAdmin, o.id) };
+  });
+
+/** Links guest orders to the signed-in account — only when the account e-mail is confirmed. */
+export const claimMyMusicOrders = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: u } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+    const email = u.user?.email?.toLowerCase();
+    if (!email || !u.user?.email_confirmed_at) return { linked: 0, reason: "email_not_confirmed" };
+    const { data: rows } = await supabaseAdmin.from("music_orders").update({ user_id: context.userId })
+      .is("user_id", null).eq("customer_email", email).select("id");
+    return { linked: rows?.length ?? 0 };
   });

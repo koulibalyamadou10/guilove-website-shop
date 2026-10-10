@@ -1070,9 +1070,18 @@ export type Database = {
       }
       music_orders: {
         Row: {
+          access_expires_at: string | null
+          access_revoked_at: string | null
+          access_token_hash: string | null
           audio_path: string | null
           created_at: string
+          customer_email: string | null
           djomy_transaction_id: string | null
+          email_attempts: number
+          email_claimed_at: string | null
+          email_error: string | null
+          email_sent_at: string | null
+          email_status: string
           fal_request_id: string | null
           generation_status: string
           id: string
@@ -1089,13 +1098,22 @@ export type Database = {
           reference: string
           style: string
           updated_at: string
-          user_id: string
+          user_id: string | null
           voice: string
         }
         Insert: {
+          access_expires_at?: string | null
+          access_revoked_at?: string | null
+          access_token_hash?: string | null
           audio_path?: string | null
           created_at?: string
+          customer_email?: string | null
           djomy_transaction_id?: string | null
+          email_attempts?: number
+          email_claimed_at?: string | null
+          email_error?: string | null
+          email_sent_at?: string | null
+          email_status?: string
           fal_request_id?: string | null
           generation_status?: string
           id?: string
@@ -1112,13 +1130,22 @@ export type Database = {
           reference: string
           style: string
           updated_at?: string
-          user_id: string
+          user_id?: string | null
           voice: string
         }
         Update: {
+          access_expires_at?: string | null
+          access_revoked_at?: string | null
+          access_token_hash?: string | null
           audio_path?: string | null
           created_at?: string
+          customer_email?: string | null
           djomy_transaction_id?: string | null
+          email_attempts?: number
+          email_claimed_at?: string | null
+          email_error?: string | null
+          email_sent_at?: string | null
+          email_status?: string
           fal_request_id?: string | null
           generation_status?: string
           id?: string
@@ -1135,7 +1162,7 @@ export type Database = {
           reference?: string
           style?: string
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
           voice?: string
         }
         Relationships: []
@@ -1416,6 +1443,20 @@ export type Database = {
           _name: string
           _occasion: string
           _style: string
+          _voice: string
+        }
+        Returns: Json
+      }
+      music_create_order_v2: {
+        Args: {
+          _email: string
+          _language: string
+          _lyrics: string
+          _name: string
+          _occasion: string
+          _style: string
+          _token_hash: string
+          _user: string
           _voice: string
         }
         Returns: Json
