@@ -27,6 +27,8 @@ import { Route as AuthenticatedCreerCodeRouteImport } from './routes/_authentica
 import { Route as AuthenticatedMesMusiquesRouteImport } from './routes/_authenticated/mes-musiques'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
+import { Route as MusiqueEcouteRouteImport } from './routes/musique.ecoute'
+import { Route as MusiqueRetourRouteImport } from './routes/musique.retour'
 import { Route as ProduitsSlugRouteImport } from './routes/produits.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminCategoriesRouteImport } from './routes/_authenticated/admin/categories'
@@ -39,7 +41,6 @@ import { Route as AuthenticatedAdminRemboursementsRouteImport } from './routes/_
 import { Route as AuthenticatedAdminStockRouteImport } from './routes/_authenticated/admin/stock'
 import { Route as AuthenticatedMesCadeauxIndexRouteImport } from './routes/_authenticated/mes-cadeaux.index'
 import { Route as AuthenticatedMesCadeauxReferenceRouteImport } from './routes/_authenticated/mes-cadeaux.$reference'
-import { Route as AuthenticatedMusiqueRetourRouteImport } from './routes/_authenticated/musique.retour'
 import { Route as AuthenticatedPaiementRefRouteImport } from './routes/_authenticated/paiement.$ref'
 import { Route as AuthenticatedAdminCommandesIndexRouteImport } from './routes/_authenticated/admin/commandes.index'
 import { Route as AuthenticatedAdminCommandesIdRouteImport } from './routes/_authenticated/admin/commandes.$id'
@@ -141,6 +142,16 @@ const AuthenticatedProfilRoute = AuthenticatedProfilRouteImport.update({
   path: '/profil',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const MusiqueEcouteRoute = MusiqueEcouteRouteImport.update({
+  id: '/ecoute',
+  path: '/ecoute',
+  getParentRoute: () => MusiqueRoute,
+} as any)
+const MusiqueRetourRoute = MusiqueRetourRouteImport.update({
+  id: '/retour',
+  path: '/retour',
+  getParentRoute: () => MusiqueRoute,
+} as any)
 const ProduitsSlugRoute = ProduitsSlugRouteImport.update({
   id: '/produits/$slug',
   path: '/produits/$slug',
@@ -210,12 +221,6 @@ const AuthenticatedMesCadeauxReferenceRoute =
     path: '/mes-cadeaux/$reference',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedMusiqueRetourRoute =
-  AuthenticatedMusiqueRetourRouteImport.update({
-    id: '/musique/retour',
-    path: '/musique/retour',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedPaiementRefRoute =
   AuthenticatedPaiementRefRouteImport.update({
     id: '/paiement/$ref',
@@ -276,7 +281,7 @@ export interface FileRoutesByFullPath {
   '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/invitation': typeof InvitationRoute
-  '/musique': typeof MusiqueRoute
+  '/musique': typeof MusiqueRouteWithChildren
   '/panier': typeof PanierRoute
   '/remboursement': typeof RemboursementRoute
   '/sso': typeof SsoRoute
@@ -286,6 +291,8 @@ export interface FileRoutesByFullPath {
   '/mes-musiques': typeof AuthenticatedMesMusiquesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/profil': typeof AuthenticatedProfilRoute
+  '/musique/ecoute': typeof MusiqueEcouteRoute
+  '/musique/retour': typeof MusiqueRetourRoute
   '/produits/$slug': typeof ProduitsSlugRoute
   '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/admin/equipe': typeof AuthenticatedAdminEquipeRoute
@@ -296,7 +303,6 @@ export interface FileRoutesByFullPath {
   '/admin/remboursements': typeof AuthenticatedAdminRemboursementsRoute
   '/admin/stock': typeof AuthenticatedAdminStockRoute
   '/mes-cadeaux/$reference': typeof AuthenticatedMesCadeauxReferenceRoute
-  '/musique/retour': typeof AuthenticatedMusiqueRetourRoute
   '/paiement/$ref': typeof AuthenticatedPaiementRefRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/mes-cadeaux/': typeof AuthenticatedMesCadeauxIndexRoute
@@ -317,7 +323,7 @@ export interface FileRoutesByTo {
   '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/invitation': typeof InvitationRoute
-  '/musique': typeof MusiqueRoute
+  '/musique': typeof MusiqueRouteWithChildren
   '/panier': typeof PanierRoute
   '/remboursement': typeof RemboursementRoute
   '/sso': typeof SsoRoute
@@ -326,6 +332,8 @@ export interface FileRoutesByTo {
   '/mes-musiques': typeof AuthenticatedMesMusiquesRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/profil': typeof AuthenticatedProfilRoute
+  '/musique/ecoute': typeof MusiqueEcouteRoute
+  '/musique/retour': typeof MusiqueRetourRoute
   '/produits/$slug': typeof ProduitsSlugRoute
   '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/admin/equipe': typeof AuthenticatedAdminEquipeRoute
@@ -336,7 +344,6 @@ export interface FileRoutesByTo {
   '/admin/remboursements': typeof AuthenticatedAdminRemboursementsRoute
   '/admin/stock': typeof AuthenticatedAdminStockRoute
   '/mes-cadeaux/$reference': typeof AuthenticatedMesCadeauxReferenceRoute
-  '/musique/retour': typeof AuthenticatedMusiqueRetourRoute
   '/paiement/$ref': typeof AuthenticatedPaiementRefRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/mes-cadeaux': typeof AuthenticatedMesCadeauxIndexRoute
@@ -359,7 +366,7 @@ export interface FileRoutesById {
   '/confidentialite': typeof ConfidentialiteRoute
   '/contact': typeof ContactRoute
   '/invitation': typeof InvitationRoute
-  '/musique': typeof MusiqueRoute
+  '/musique': typeof MusiqueRouteWithChildren
   '/panier': typeof PanierRoute
   '/remboursement': typeof RemboursementRoute
   '/sso': typeof SsoRoute
@@ -369,6 +376,8 @@ export interface FileRoutesById {
   '/_authenticated/mes-musiques': typeof AuthenticatedMesMusiquesRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
+  '/musique/ecoute': typeof MusiqueEcouteRoute
+  '/musique/retour': typeof MusiqueRetourRoute
   '/produits/$slug': typeof ProduitsSlugRoute
   '/_authenticated/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/_authenticated/admin/equipe': typeof AuthenticatedAdminEquipeRoute
@@ -379,7 +388,6 @@ export interface FileRoutesById {
   '/_authenticated/admin/remboursements': typeof AuthenticatedAdminRemboursementsRoute
   '/_authenticated/admin/stock': typeof AuthenticatedAdminStockRoute
   '/_authenticated/mes-cadeaux/$reference': typeof AuthenticatedMesCadeauxReferenceRoute
-  '/_authenticated/musique/retour': typeof AuthenticatedMusiqueRetourRoute
   '/_authenticated/paiement/$ref': typeof AuthenticatedPaiementRefRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/mes-cadeaux/': typeof AuthenticatedMesCadeauxIndexRoute
@@ -412,6 +420,8 @@ export interface FileRouteTypes {
     | '/mes-musiques'
     | '/notifications'
     | '/profil'
+    | '/musique/ecoute'
+    | '/musique/retour'
     | '/produits/$slug'
     | '/admin/categories'
     | '/admin/equipe'
@@ -422,7 +432,6 @@ export interface FileRouteTypes {
     | '/admin/remboursements'
     | '/admin/stock'
     | '/mes-cadeaux/$reference'
-    | '/musique/retour'
     | '/paiement/$ref'
     | '/admin/'
     | '/mes-cadeaux/'
@@ -452,6 +461,8 @@ export interface FileRouteTypes {
     | '/mes-musiques'
     | '/notifications'
     | '/profil'
+    | '/musique/ecoute'
+    | '/musique/retour'
     | '/produits/$slug'
     | '/admin/categories'
     | '/admin/equipe'
@@ -462,7 +473,6 @@ export interface FileRouteTypes {
     | '/admin/remboursements'
     | '/admin/stock'
     | '/mes-cadeaux/$reference'
-    | '/musique/retour'
     | '/paiement/$ref'
     | '/admin'
     | '/mes-cadeaux'
@@ -494,6 +504,8 @@ export interface FileRouteTypes {
     | '/_authenticated/mes-musiques'
     | '/_authenticated/notifications'
     | '/_authenticated/profil'
+    | '/musique/ecoute'
+    | '/musique/retour'
     | '/produits/$slug'
     | '/_authenticated/admin/categories'
     | '/_authenticated/admin/equipe'
@@ -504,7 +516,6 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/remboursements'
     | '/_authenticated/admin/stock'
     | '/_authenticated/mes-cadeaux/$reference'
-    | '/_authenticated/musique/retour'
     | '/_authenticated/paiement/$ref'
     | '/_authenticated/admin/'
     | '/_authenticated/mes-cadeaux/'
@@ -527,7 +538,7 @@ export interface RootRouteChildren {
   ConfidentialiteRoute: typeof ConfidentialiteRoute
   ContactRoute: typeof ContactRoute
   InvitationRoute: typeof InvitationRoute
-  MusiqueRoute: typeof MusiqueRoute
+  MusiqueRoute: typeof MusiqueRouteWithChildren
   PanierRoute: typeof PanierRoute
   RemboursementRoute: typeof RemboursementRoute
   SsoRoute: typeof SsoRoute
@@ -666,6 +677,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfilRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/musique/ecoute': {
+      id: '/musique/ecoute'
+      path: '/ecoute'
+      fullPath: '/musique/ecoute'
+      preLoaderRoute: typeof MusiqueEcouteRouteImport
+      parentRoute: typeof MusiqueRoute
+    }
+    '/musique/retour': {
+      id: '/musique/retour'
+      path: '/retour'
+      fullPath: '/musique/retour'
+      preLoaderRoute: typeof MusiqueRetourRouteImport
+      parentRoute: typeof MusiqueRoute
+    }
     '/produits/$slug': {
       id: '/produits/$slug'
       path: '/produits/$slug'
@@ -748,13 +773,6 @@ declare module '@tanstack/react-router' {
       path: '/mes-cadeaux/$reference'
       fullPath: '/mes-cadeaux/$reference'
       preLoaderRoute: typeof AuthenticatedMesCadeauxReferenceRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/musique/retour': {
-      id: '/_authenticated/musique/retour'
-      path: '/musique/retour'
-      fullPath: '/musique/retour'
-      preLoaderRoute: typeof AuthenticatedMusiqueRetourRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/paiement/$ref': {
@@ -871,7 +889,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedProfilRoute: typeof AuthenticatedProfilRoute
   AuthenticatedMesCadeauxReferenceRoute: typeof AuthenticatedMesCadeauxReferenceRoute
-  AuthenticatedMusiqueRetourRoute: typeof AuthenticatedMusiqueRetourRoute
   AuthenticatedPaiementRefRoute: typeof AuthenticatedPaiementRefRoute
   AuthenticatedMesCadeauxIndexRoute: typeof AuthenticatedMesCadeauxIndexRoute
 }
@@ -884,13 +901,25 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedProfilRoute: AuthenticatedProfilRoute,
   AuthenticatedMesCadeauxReferenceRoute: AuthenticatedMesCadeauxReferenceRoute,
-  AuthenticatedMusiqueRetourRoute: AuthenticatedMusiqueRetourRoute,
   AuthenticatedPaiementRefRoute: AuthenticatedPaiementRefRoute,
   AuthenticatedMesCadeauxIndexRoute: AuthenticatedMesCadeauxIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
+interface MusiqueRouteChildren {
+  MusiqueEcouteRoute: typeof MusiqueEcouteRoute
+  MusiqueRetourRoute: typeof MusiqueRetourRoute
+}
+
+const MusiqueRouteChildren: MusiqueRouteChildren = {
+  MusiqueEcouteRoute: MusiqueEcouteRoute,
+  MusiqueRetourRoute: MusiqueRetourRoute,
+}
+
+const MusiqueRouteWithChildren =
+  MusiqueRoute._addFileChildren(MusiqueRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -901,7 +930,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfidentialiteRoute: ConfidentialiteRoute,
   ContactRoute: ContactRoute,
   InvitationRoute: InvitationRoute,
-  MusiqueRoute: MusiqueRoute,
+  MusiqueRoute: MusiqueRouteWithChildren,
   PanierRoute: PanierRoute,
   RemboursementRoute: RemboursementRoute,
   SsoRoute: SsoRoute,

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { SiteHeader } from "@/components/SiteHeader";
 import { verifyMusicPayment } from "@/lib/music.functions";
 
-export const Route = createFileRoute("/musique/retour")({
+export const Route = createFileRoute("/musique_/retour")({
   validateSearch: z.object({ ref: z.string().catch("") }),
   head: () => ({ meta: [
     { title: "Vérification du paiement — GuiLove Music" },

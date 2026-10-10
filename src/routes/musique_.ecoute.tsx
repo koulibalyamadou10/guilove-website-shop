@@ -7,7 +7,7 @@ import { z } from "zod";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getMusicAccess, resendMusicEmail } from "@/lib/music.functions";
 
-export const Route = createFileRoute("/musique/ecoute")({
+export const Route = createFileRoute("/musique_/ecoute")({
   validateSearch: z.object({ ref: z.string().catch(""), t: z.string().catch("") }),
   head: () => ({ meta: [
     { title: "Ma chanson — GuiLove Music" },
