@@ -1072,6 +1072,7 @@ export type Database = {
         Row: {
           audio_path: string | null
           created_at: string
+          djomy_transaction_id: string | null
           fal_request_id: string | null
           generation_status: string
           id: string
@@ -1081,6 +1082,7 @@ export type Database = {
           lyrics: string
           occasion: string
           paid_at: string | null
+          payer_phone: string | null
           payment_status: string
           price_gnf: number
           recipient_name: string
@@ -1093,6 +1095,7 @@ export type Database = {
         Insert: {
           audio_path?: string | null
           created_at?: string
+          djomy_transaction_id?: string | null
           fal_request_id?: string | null
           generation_status?: string
           id?: string
@@ -1102,6 +1105,7 @@ export type Database = {
           lyrics: string
           occasion: string
           paid_at?: string | null
+          payer_phone?: string | null
           payment_status?: string
           price_gnf: number
           recipient_name: string
@@ -1114,6 +1118,7 @@ export type Database = {
         Update: {
           audio_path?: string | null
           created_at?: string
+          djomy_transaction_id?: string | null
           fal_request_id?: string | null
           generation_status?: string
           id?: string
@@ -1123,6 +1128,7 @@ export type Database = {
           lyrics?: string
           occasion?: string
           paid_at?: string | null
+          payer_phone?: string | null
           payment_status?: string
           price_gnf?: number
           recipient_name?: string
