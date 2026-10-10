@@ -37,7 +37,8 @@ function ReturnPage() {
 
   useEffect(() => {
     if (!ref) { setErr("Référence manquante."); return; }
-    const t = sessionStorage.getItem(`guilove-music-token:${ref}`) ?? undefined;
+    let t = sessionStorage.getItem(`guilove-music-token:${ref}`) ?? undefined;
+    if (!t) { try { t = localStorage.getItem(`guilove-music-token:${ref}`) ?? undefined; } catch { /* ignore */ } }
     setToken(t);
     let stop = false;
     const run = async () => {
@@ -61,10 +62,17 @@ function ReturnPage() {
             <p className="font-semibold" data-testid="music-payment-status">{LABEL[r.payment] ?? r.payment}</p>
             {r.payment === "paid" && <p className="text-sm text-muted-foreground" data-testid="music-generation-status">
               {r.reason === "DAILY_BUDGET_REACHED" ? "Le studio est complet pour aujourd’hui ; votre création sera lancée dès que possible." : GEN[r.generation] ?? r.generation}</p>}
-            {r.generation === "completed" && <p className="text-sm">Un e-mail contenant votre lien privé vous a été envoyé.</p>}
+            {r.generation === "completed" && <p className="text-sm">Si vous avez indiqué un e-mail, un lien privé vous a aussi été envoyé.</p>}
             <p className="text-xs text-muted-foreground">Référence : {ref}</p>
           </div>)}
-        {r?.payment === "paid" && ref && (
+        {r?.payment === "paid" && r.generation === "completed" && ref ? (
+          <div className="mt-6 grid gap-3">
+            <Link to="/musique/ecoute" search={{ ref, t: token ?? "" }} data-testid="music-open-listen"
+              className="pressable rounded-2xl bg-rose-gradient px-6 py-3 font-semibold text-primary-foreground">Écouter ma musique</Link>
+            <Link to="/musique/ecoute" search={{ ref, t: token ?? "" }} hash="telecharger" data-testid="music-open-download"
+              className="pressable rounded-2xl border border-border px-6 py-3 font-semibold">Télécharger ma musique</Link>
+          </div>
+        ) : r?.payment === "paid" && ref && (
           <Link to="/musique/ecoute" search={{ ref, t: token ?? "" }} data-testid="music-open-listen"
             className="pressable mt-6 inline-block rounded-2xl bg-rose-gradient px-6 py-3 font-semibold text-primary-foreground">Ouvrir ma chanson</Link>)}
       </main>
