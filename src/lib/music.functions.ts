@@ -156,6 +156,12 @@ export const verifyMusicPayment = createServerFn({ method: "POST" })
       const { startGeneration } = await import("./music.server");
       gen = await startGeneration(supabaseAdmin, o.id); // claim is atomic: replays return claimed=false
     }
+    // Poll the existing fal.ai request (free, never re-submits) so the return page can complete delivery.
+    const { data: cur } = await supabaseAdmin.from("music_orders").select("generation_status").eq("id", o.id).single();
+    if (cur?.generation_status === "generating") {
+      const { refreshGeneration } = await import("./music.server");
+      try { await refreshGeneration(supabaseAdmin, o.id); } catch { /* retry on next poll */ }
+    }
     const { data: fresh } = await supabaseAdmin.from("music_orders").select("payment_status, generation_status").eq("id", o.id).single();
     return { payment: fresh?.payment_status ?? payment, generation: fresh?.generation_status ?? o.generation_status, reason: gen?.reason ?? null };
   });
