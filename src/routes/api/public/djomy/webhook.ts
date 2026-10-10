@@ -18,13 +18,19 @@ export const Route = createFileRoute("/api/public/djomy/webhook")({
         const tx = w.transactionId;
         const eventId = w.eventId || `${tx}:${w.eventType}:${w.status}`;
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const handled = ref.startsWith(GIFT_REF_PREFIX) ? "gift" : "ignored";
+        const handled = ref.startsWith(GIFT_REF_PREFIX) ? "gift" : ref.startsWith("guilove_music_") ? "music" : "ignored";
         const { error: dup } = await supabaseAdmin.from("gift_payment_events").insert({
           event_id: eventId.slice(0, 200), event_type: `${w.version}:${w.eventType}`.slice(0, 60),
           merchant_reference: ref.slice(0, 120), transaction_id: tx.slice(0, 120), handled, payload: body as never,
         });
         if (dup) return new Response("ok", { status: 200 }); // already received
         if (handled === "ignored") { console.log("[djomy webhook] ignored foreign reference"); return new Response("ok"); }
+        if (handled === "music") {
+          const { reconcileMusicDjomyPayment } = await import("@/lib/music.server");
+          const { data: mo } = await supabaseAdmin.from("music_orders").select("djomy_transaction_id").eq("reference", ref).maybeSingle();
+          if (mo && mo.djomy_transaction_id === tx) await reconcileMusicDjomyPayment(supabaseAdmin, ref);
+          return new Response("ok");
+        }
 
         const { data: pay } = await supabaseAdmin.from("gift_payments")
           .select("reference, amount_gnf, currency, status, djomy_transaction_id").eq("reference", ref).maybeSingle();

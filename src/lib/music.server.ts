@@ -89,3 +89,35 @@ export async function refreshGeneration(admin: Admin, orderId: string) {
   if (error) return;
   await admin.rpc("music_finish_generation" as never, { _generation: g.id, _success: true, _audio_path: path, _error: null } as never);
 }
+
+export const MUSIC_REF_PREFIX = "guilove_music_";
+
+/**
+ * Music-only Djomy reconciliation. Asks Djomy directly (GET status); never trusts the browser or webhook payload.
+ * Settles only if reference, transaction id, exact amount (order price, 45 000 GNF) and GNF currency match.
+ * Network errors or mismatches keep the order pending. Idempotent via music_settle_payment row lock.
+ */
+export async function reconcileMusicDjomyPayment(admin: Admin, reference: string): Promise<string> {
+  if (!reference.startsWith(MUSIC_REF_PREFIX)) return "ignored";
+  const { data: o } = await admin.from("music_orders")
+    .select("reference, price_gnf, payment_status, djomy_transaction_id, is_test").eq("reference", reference).maybeSingle();
+  if (!o) return "unknown";
+  if (o.payment_status !== "pending" || !o.djomy_transaction_id || o.is_test) return o.payment_status;
+  const { data: s } = await admin.from("music_settings").select("live_payment_enabled").eq("id", true).single();
+  if (!s?.live_payment_enabled) return "live_payment_disabled";
+
+  const { getPaymentStatusFromDjomy, mapDjomyStatus } = await import("./djomy.server");
+  let d;
+  try { d = await getPaymentStatusFromDjomy(o.djomy_transaction_id); }
+  catch { return "pending"; }
+  if (d.merchantPaymentReference !== o.reference || d.transactionId !== o.djomy_transaction_id) return "pending";
+  const st = mapDjomyStatus(d.status);
+  if (st === "pending") return "pending";
+  if (st === "success") {
+    if (Number(d.paidAmount) !== o.price_gnf || (d.currency ?? "GNF").toUpperCase() !== "GNF") return "verifying";
+    await admin.rpc("music_settle_payment" as never, { _reference: o.reference, _success: true, _amount_gnf: o.price_gnf } as never);
+    return "paid";
+  }
+  await admin.rpc("music_settle_payment" as never, { _reference: o.reference, _success: false, _amount_gnf: 0 } as never);
+  return st;
+}
