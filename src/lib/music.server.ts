@@ -88,6 +88,9 @@ export async function refreshGeneration(admin: Admin, orderId: string) {
   const { error } = await admin.storage.from("music-tracks").upload(path, await mp3.arrayBuffer(), { contentType: "audio/mpeg", upsert: true });
   if (error) return;
   await admin.rpc("music_finish_generation" as never, { _generation: g.id, _success: true, _audio_path: path, _error: null } as never);
+  // Real audio now exists → deliver by e-mail exactly once.
+  const { sendMusicReadyEmailOnce } = await import("./music-access.server");
+  await sendMusicReadyEmailOnce(admin, orderId);
 }
 
 export const MUSIC_REF_PREFIX = "guilove_music_";
