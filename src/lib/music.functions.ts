@@ -11,7 +11,8 @@ export type MusicOrderRow = {
 const orderInput = z.object({
   occasion: z.string().max(60), name: z.string().min(2).max(80), style: z.string().max(80),
   voice: z.string().max(20), language: z.string().max(10), lyrics: z.string().min(20).max(3500),
-  email: z.string().trim().toLowerCase().email().max(254),
+  // Optional: the song is always delivered on-site; e-mail is an extra copy of the private link.
+  email: z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? undefined : v), z.string().trim().toLowerCase().email().max(254).optional()),
 });
 const refInput = { reference: z.string().startsWith("guilove_music_").max(120), token: z.string().regex(/^[0-9a-f]{64}$/).optional() };
 
@@ -24,7 +25,7 @@ export const createMusicOrder = createServerFn({ method: "POST" })
     const uid = await optionalUserId(supabaseAdmin);
     const token = newAccessToken();
     const { data: r, error } = await supabaseAdmin.rpc("music_create_order_v2", {
-      _user: uid as string, _email: data.email, _token_hash: await hashAccessToken(token),
+      _user: uid as string, _email: data.email ?? "", _token_hash: await hashAccessToken(token),
       _occasion: data.occasion, _name: data.name, _style: data.style, _voice: data.voice, _language: data.language, _lyrics: data.lyrics,
     });
     if (error) throw new Error(error.message.includes("MUSIC_DISABLED") ? "Le studio musical est momentanément fermé." : error.message.includes("INVALID_EMAIL") ? "Adresse e-mail invalide." : "Commande impossible.");

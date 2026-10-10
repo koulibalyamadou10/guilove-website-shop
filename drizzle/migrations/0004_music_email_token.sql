@@ -1,0 +1,2 @@
+ALTER TABLE public.music_orders ADD COLUMN IF NOT EXISTS email_token_hash text;
+COMMENT ON COLUMN public.music_orders.email_token_hash IS 'SHA-256 hash of the private link sent by e-mail; kept separate so the on-page link saved by the customer stays valid.';

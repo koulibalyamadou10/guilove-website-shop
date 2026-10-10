@@ -1082,6 +1082,7 @@ export type Database = {
           email_error: string | null
           email_sent_at: string | null
           email_status: string
+          email_token_hash: string | null
           fal_request_id: string | null
           generation_status: string
           id: string
@@ -1114,6 +1115,7 @@ export type Database = {
           email_error?: string | null
           email_sent_at?: string | null
           email_status?: string
+          email_token_hash?: string | null
           fal_request_id?: string | null
           generation_status?: string
           id?: string
@@ -1146,6 +1148,7 @@ export type Database = {
           email_error?: string | null
           email_sent_at?: string | null
           email_status?: string
+          email_token_hash?: string | null
           fal_request_id?: string | null
           generation_status?: string
           id?: string

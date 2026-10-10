@@ -44,15 +44,17 @@ export type AccessOrder = any; // eslint-disable-line @typescript-eslint/no-expl
  */
 export async function authoriseOrder(admin: Admin, reference: string, token: string | undefined, cols: string): Promise<AccessOrder> {
   const { data: o } = await admin.from("music_orders")
-    .select(`id, user_id, access_token_hash, access_expires_at, access_revoked_at, ${cols}`).eq("reference", reference).maybeSingle();
+    .select(`id, user_id, access_token_hash, email_token_hash, access_expires_at, access_revoked_at, ${cols}`).eq("reference", reference).maybeSingle();
   const deny = new Error("Lien invalide ou expiré.");
   if (!o) throw deny;
   const row = o as AccessOrder;
   const uid = await optionalUserId(admin);
   if (uid && row.user_id === uid) return row;
-  if (!token || !/^[0-9a-f]{64}$/.test(token) || !row.access_token_hash) throw deny;
+  if (!token || !/^[0-9a-f]{64}$/.test(token) || (!row.access_token_hash && !row.email_token_hash)) throw deny;
   if (row.access_revoked_at || (row.access_expires_at && new Date(row.access_expires_at) < new Date())) throw deny;
-  if (!safeEqual(await hashAccessToken(token), row.access_token_hash)) throw deny;
+  const h = await hashAccessToken(token);
+  const ok = (row.access_token_hash && safeEqual(h, row.access_token_hash)) || (row.email_token_hash && safeEqual(h, row.email_token_hash));
+  if (!ok) throw deny;
   return row;
 }
 
@@ -79,7 +81,8 @@ export async function sendMusicReadyEmailOnce(admin: Admin, orderId: string, opt
   try {
     if (opts.forceFail) throw new Error("forced_test_failure");
     const token = newAccessToken();
-    await finish({ access_token_hash: await hashAccessToken(token), access_expires_at: new Date(Date.now() + ACCESS_DAYS * 864e5).toISOString(), access_revoked_at: null });
+    // Separate e-mail token: the on-page private link the customer already saved stays valid.
+    await finish({ email_token_hash: await hashAccessToken(token) });
     const send = opts.send ?? (await import("@/lib/email-templates/send-email")).sendTemplateEmail;
     const r = await send("music-delivery", cur.customer_email, {
       templateData: {

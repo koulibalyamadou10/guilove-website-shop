@@ -70,18 +70,21 @@ function MusicPage() {
   const [payer, setPayer] = useState("+224");
   const [email, setEmail] = useState("");
   useEffect(() => { if (user?.email && !email) setEmail(user.email); }, [user, email]);
-  const emailOk = /^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(email.trim());
+  const emailFilled = email.trim().length > 0;
+  const emailOk = !emailFilled || /^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(email.trim());
   const [testBusy, setTestBusy] = useState(false);
   const payerOk = /^\+?[0-9]{8,15}$/.test(payer.replace(/\s/g, "")) && payer.replace(/\D/g, "").length >= 9;
 
   async function payDjomy() {
     if (testBusy || !d.validatedLyrics) return;
     if (!payerOk) { toast.error("Indiquez le numéro Mobile Money qui va payer."); return; }
-    if (!emailOk) { toast.error("Indiquez une adresse e-mail valide pour recevoir votre musique."); return; }
+    if (!emailOk) { toast.error("Adresse e-mail invalide. Corrigez-la ou laissez le champ vide."); return; }
     setTestBusy(true);
     try {
       const o = await createOrder({ data: { occasion: occ?.label ?? "", name: d.name.trim(), style: styleLabel, voice: labelOf(VOICES, d.voice), language: labelOf(LANGUAGES, d.language), lyrics: d.validatedLyrics, email: email.trim() } });
       sessionStorage.setItem(`guilove-music-token:${o.reference}`, o.accessToken);
+      // Kept on this device so the customer can come back to the song after leaving the page.
+      try { localStorage.setItem(`guilove-music-token:${o.reference}`, o.accessToken); } catch { /* private mode */ }
       const r = await initPay({ data: { reference: o.reference, token: o.accessToken, payerPhone: payer.replace(/\s/g, "") } });
       sessionStorage.removeItem(DRAFT_KEY);
       // Djomy forbids being shown inside a frame (CSP frame-ancestors): always open it in the top window.
@@ -280,10 +283,10 @@ function MusicPage() {
         <p className="mt-1 text-xs text-muted-foreground">Paiement mobile via Djomy (Orange Money, MTN MoMo…)</p>
       </div>
       <p className="rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm"><strong>Important :</strong> après votre paiement, veuillez rester sur cette page jusqu’à la confirmation de votre commande et au lancement de la création de votre musique.</p>
-      <label className="block space-y-1.5"><span className="text-sm font-medium">Adresse e-mail pour recevoir votre musique *</span>
+      <label className="block space-y-1.5"><span className="text-sm font-medium">Adresse e-mail <span className="text-muted-foreground">(facultatif)</span></span>
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} autoComplete="email" placeholder="vous@exemple.com" data-testid="music-email"
-          className={`h-12 w-full rounded-xl border bg-card px-4 outline-none focus:border-primary ${emailOk ? "border-success" : "border-border"}`} />
-        <span className="text-xs text-muted-foreground">Aucun compte n’est nécessaire : vous recevrez un lien privé pour écouter et télécharger votre chanson.</span></label>
+          className={`h-12 w-full rounded-xl border bg-card px-4 outline-none focus:border-primary ${emailFilled ? (emailOk ? "border-success" : "border-destructive") : "border-border"}`} />
+        <span className="text-xs text-muted-foreground">Votre musique sera livrée directement ici, avec écoute et téléchargement. Avec un e-mail, vous recevrez aussi un lien privé pour la retrouver.</span></label>
       <label className="block space-y-1.5"><span className="text-sm font-medium">Numéro Mobile Money qui paie *</span>
         <input type="tel" value={payer} onChange={(e) => setPayer(e.target.value)} autoComplete="tel" placeholder="+224 6XX XX XX XX" data-testid="music-payer"
           className={`h-12 w-full rounded-xl border bg-card px-4 outline-none focus:border-primary ${payerOk ? "border-success" : "border-border"}`} /></label>
