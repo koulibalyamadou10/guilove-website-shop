@@ -72,9 +72,11 @@ function MusicPage() {
   useEffect(() => { if (user?.email && !email) setEmail(user.email); }, [user, email]);
   const emailOk = /^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(email.trim());
   const [testBusy, setTestBusy] = useState(false);
+  const payerOk = /^\+?[0-9]{8,15}$/.test(payer.replace(/\s/g, "")) && payer.replace(/\D/g, "").length >= 9;
 
-  async function serverTest() {
+  async function payDjomy() {
     if (testBusy || !d.validatedLyrics) return;
+    if (!payerOk) { toast.error("Indiquez le numéro Mobile Money qui va payer."); return; }
     if (!emailOk) { toast.error("Indiquez une adresse e-mail valide pour recevoir votre musique."); return; }
     setTestBusy(true);
     try {
@@ -130,22 +132,6 @@ function MusicPage() {
     set({ lyrics, proposals: v, versions: [...(d.versions ?? []), lyrics], validatedLyrics: null, accepted: false });
   }
 
-  function pay() {
-    setPhase("generating"); setElapsed(0);
-    const t = setInterval(() => setElapsed((e) => e + 1), 1000);
-    setTimeout(() => {
-      clearInterval(t);
-      saveDemoSong({
-        id: crypto.randomUUID(), reference: `DEMO-${Date.now().toString(36).toUpperCase()}`,
-        title: `Chanson pour ${d.name.trim()}`, occasion: occ?.label ?? "", created_at: new Date().toISOString(),
-        price_gnf: MUSIC_PRICE_GNF, payment_status: "demo", generation_status: "completed",
-        style: styleLabel, voice: labelOf(VOICES, d.voice), language: labelOf(LANGUAGES, d.language), lyrics: d.validatedLyrics ?? "",
-      });
-      sessionStorage.removeItem(DRAFT_KEY);
-      setPhase("done");
-    }, 6000);
-  }
-
   const demoToast = () => toast.info("Aperçu de démonstration : aucun fichier MP3 réel n’est encore généré.");
 
   if (!started) {
@@ -164,7 +150,7 @@ function MusicPage() {
           <div><button type="button" onClick={() => setStarted(true)} data-testid="music-start"
             className="pressable mt-8 inline-flex items-center gap-2 rounded-full bg-rose-gradient px-7 py-3.5 font-bold text-primary-foreground shadow-[var(--shadow-glow)]">
             Créer ma musique <ArrowRight className="h-4 w-4" /></button></div>
-          <p className="mt-4 text-xs text-muted-foreground">Version de démonstration — aucun paiement ni génération réelle.</p>
+          <p className="mt-4 text-xs text-muted-foreground">Paiement sécurisé via Djomy (Orange Money, MTN MoMo…).</p>
         </section>
       </div>
     );
@@ -240,7 +226,7 @@ function MusicPage() {
     const lastProposal = d.versions?.[d.versions.length - 1];
     body = (
       <div className="space-y-5">
-        <p role="note" data-testid="music-demo-banner" className="rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm"><strong>Mode démonstration :</strong> les paroles sont des propositions simulées, créées localement sans intelligence artificielle payante. Aucun véritable fichier audio n’est encore généré.</p>
+        <p role="note" data-testid="music-demo-banner" className="rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm"><strong>Paroles proposées :</strong> modifiez-les librement. La chanson réelle sera créée uniquement après la confirmation de votre paiement Djomy.</p>
         {!d.lyrics ? (
           <button type="button" onClick={generateLyrics} className="pressable flex w-full items-center justify-center gap-2 rounded-2xl bg-rose-gradient py-4 font-bold text-primary-foreground shadow-[var(--shadow-glow)]">
             <Sparkles className="h-5 w-5" /> Générer les paroles de ma chanson</button>
@@ -293,14 +279,15 @@ function MusicPage() {
         <p className="mt-1 text-xs text-muted-foreground">Paiement mobile via Djomy (Orange Money, MTN MoMo…)</p>
       </div>
       <p className="rounded-xl border border-primary/40 bg-primary/10 p-3 text-sm"><strong>Important :</strong> après votre paiement, veuillez rester sur cette page jusqu’à la confirmation de votre commande et au lancement de la création de votre musique.</p>
-      <button type="button" onClick={pay} data-testid="music-pay" className="pressable w-full rounded-2xl bg-rose-gradient py-4 font-bold text-primary-foreground shadow-[var(--shadow-glow)]">Simuler le paiement (démo)</button>
-      <p className="text-center text-xs text-muted-foreground">Démonstration : aucun paiement réel, aucune génération réelle.</p>
       <label className="block space-y-1.5"><span className="text-sm font-medium">Adresse e-mail pour recevoir votre musique *</span>
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} autoComplete="email" placeholder="vous@exemple.com" data-testid="music-email"
           className={`h-12 w-full rounded-xl border bg-card px-4 outline-none focus:border-primary ${emailOk ? "border-success" : "border-border"}`} />
         <span className="text-xs text-muted-foreground">Aucun compte n’est nécessaire : vous recevrez un lien privé pour écouter et télécharger votre chanson.</span></label>
-      <input type="tel" value={payer} onChange={(e) => setPayer(e.target.value)} aria-label="Numéro du payeur" data-testid="music-payer" className="w-full rounded-2xl border border-border bg-card px-4 py-3" />
-      <button type="button" onClick={serverTest} disabled={testBusy || !emailOk} data-testid="music-server-test" className="pressable w-full rounded-2xl border border-border py-3 text-sm font-semibold disabled:opacity-50">{testBusy ? "Enregistrement…" : "Payer via Djomy (simulation serveur)"}</button>
+      <label className="block space-y-1.5"><span className="text-sm font-medium">Numéro Mobile Money qui paie *</span>
+        <input type="tel" value={payer} onChange={(e) => setPayer(e.target.value)} autoComplete="tel" placeholder="+224 6XX XX XX XX" data-testid="music-payer"
+          className={`h-12 w-full rounded-xl border bg-card px-4 outline-none focus:border-primary ${payerOk ? "border-success" : "border-border"}`} /></label>
+      <button type="button" onClick={payDjomy} disabled={testBusy || !emailOk || !payerOk} data-testid="music-pay"
+        className="pressable w-full rounded-2xl bg-rose-gradient py-4 font-bold text-primary-foreground shadow-[var(--shadow-glow)] disabled:opacity-50">{testBusy ? "Connexion sécurisée à Djomy…" : "Payer 45 000 GNF avec Djomy"}</button>
     </div>);
 
   return (

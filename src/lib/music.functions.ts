@@ -104,15 +104,28 @@ export const initiateMusicPayment = createServerFn({ method: "POST" })
       return { mode: "simulated", redirectUrl: returnPath };
     }
 
-    const { createGatewayPayment } = await import("./djomy.server");
+    const { createGatewayPayment, getDjomyConfig } = await import("./djomy.server");
+    let cfg;
+    try { cfg = getDjomyConfig(); } catch { throw new Error("Le paiement Djomy n’est pas disponible pour le moment. Aucun montant n’a été prélevé."); }
+    if (!cfg.enabled || cfg.env !== "live") throw new Error("Le paiement Djomy n’est pas disponible pour le moment. Aucun montant n’a été prélevé.");
     const local = data.payerPhone.replace(/^\+?224/, "");
-    const r = await createGatewayPayment({
-      amount: o.price_gnf, payerNumber: local, countryCode: "GN", reference: o.reference,
-      description: "GuiLove Music — chanson personnalisée",
-      returnUrl: `https://guilove.shop${returnPath}`, cancelUrl: `https://guilove.shop${returnPath}`,
-    });
-    await supabaseAdmin.from("music_orders").update({ djomy_transaction_id: r.transactionId, payer_phone: data.payerPhone }).eq("id", o.id);
-    return { mode: "live", redirectUrl: r.redirectUrl ?? r.paymentUrl ?? returnPath };
+    let r;
+    try {
+      r = await createGatewayPayment({
+        amount: o.price_gnf, payerNumber: local, countryCode: "GN", reference: o.reference,
+        description: "GuiLove Music — chanson personnalisée",
+        returnUrl: `https://guilove.shop${returnPath}`, cancelUrl: `https://guilove.shop${returnPath}`,
+      });
+    } catch (e) {
+      console.error("[music-djomy] create", String(e).slice(0, 160));
+      throw new Error("Djomy n’a pas pu créer le paiement. Vérifiez le numéro et réessayez. Aucun montant n’a été prélevé.");
+    }
+    const url = r.redirectUrl ?? r.paymentUrl;
+    if (!r.transactionId || !url) throw new Error("Djomy n’a pas renvoyé de page de paiement. Réessayez dans quelques instants.");
+    const { data: saved } = await supabaseAdmin.from("music_orders")
+      .update({ djomy_transaction_id: r.transactionId, payer_phone: data.payerPhone }).eq("id", o.id).is("djomy_transaction_id", null).select("id");
+    if (!saved?.length) return { mode: "live", redirectUrl: returnPath };
+    return { mode: "live", redirectUrl: url };
   });
 
 /**
