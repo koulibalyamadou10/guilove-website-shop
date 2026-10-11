@@ -12,6 +12,7 @@ import { demoLyricsV2 } from "@/lib/music-lyrics-demo";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuthUser } from "@/hooks/use-auth";
 import { createMusicOrder, initiateMusicPayment } from "@/lib/music.functions";
+import { MusicDemos } from "@/components/music/MusicDemos";
 
 export const Route = createFileRoute("/musique")({
   head: () => ({
@@ -155,6 +156,7 @@ function MusicPage() {
             className="pressable mt-8 inline-flex items-center gap-2 rounded-full bg-rose-gradient px-7 py-3.5 font-bold text-primary-foreground shadow-[var(--shadow-glow)]">
             Créer ma musique <ArrowRight className="h-4 w-4" /></button></div>
           <p className="mt-4 text-xs text-muted-foreground">Paiement sécurisé via Djomy (Orange Money, MTN MoMo…).</p>
+          <MusicDemos />
         </section>
       </div>
     );
