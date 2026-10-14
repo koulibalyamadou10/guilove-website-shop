@@ -12,7 +12,7 @@ const pay = { reference: "guilove_gift_abc", amount_gnf: 210000, currency: "GNF"
 const admin = { rpc: (...a: unknown[]) => rpc(...a) };
 
 beforeEach(() => { rpc.mockReset(); rpc.mockResolvedValue({ error: null }); statusFromDjomy.mockReset();
-  process.env.DJOMY_CLIENT_ID = "id"; process.env.DJOMY_CLIENT_SECRET = "secret"; });
+  process.env["DJOMY_CLIENT_ID"] = "id"; process.env["DJOMY_CLIENT_SECRET"] = "secret"; });
 
 function mockDjomy(d: Record<string, unknown>) {
   vi.stubGlobal("fetch", vi.fn(async (url: string) => {
@@ -53,7 +53,7 @@ describe("Réconciliation Djomy (serveur)", () => {
   it("paiement échoué → libération via gift_fail_payment, pas de règlement", async () => {
     mockDjomy({ transactionId: "tx1", status: "FAILED", paidAmount: 0, currency: "GNF", merchantPaymentReference: pay.reference });
     expect(await djomy.reconcileDjomyPayment(admin, pay)).toBe("failed");
-    expect(settled()).toBe(false); expect(rpc.mock.calls[0][0]).toBe("gift_fail_payment");
+    expect(settled()).toBe(false); expect(rpc.mock.calls[0]?.[0]).toBe("gift_fail_payment");
   });
   it("Djomy indisponible → statut conservé, jamais succès", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("net"); }));
