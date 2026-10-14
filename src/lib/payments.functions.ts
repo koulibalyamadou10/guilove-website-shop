@@ -75,17 +75,19 @@ export const startSimulatedPayment = createServerFn({ method: "POST" })
     const { data: pay } = await context.supabase
       .from("gift_payments").select("reference, amount_gnf, currency, is_simulated, status").eq("reference", data.paymentReference).maybeSingle();
     if (!pay) return { ok: false as const, error: "Paiement introuvable" };
-    if (!pay.is_simulated) return { ok: false as const, error: "Simulateur indisponible" };
+    if (!pay.is_simulated || pay.status !== "initiated") return { ok: false as const, error: "Simulateur indisponible" };
     const { getDjomyConfig } = await import("./djomy.server");
     if (getDjomyConfig().enabled) return { ok: false as const, error: "Simulateur désactivé : Djomy est configuré." };
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.rpc("gift_mark_payment_pending", { _payment_reference: pay.reference });
     const s = data.scenario as Scenario;
-    if (s === "pending") {
-      // uncertain: provider still processing; the status reader resolves it later server-side
-      await supabaseAdmin.rpc("gift_mark_payment_verifying", { _payment_reference: pay.reference });
-      return { ok: true as const };
+    // SECURITY: a browser request can never prove a payment. Only staff with the "orders"
+    // permission may simulate a success/pending outcome (test environment without Djomy).
+    if (s === "success" || s === "pending") {
+      const { data: can } = await context.supabase.rpc("gift_can", { _perm: "orders" });
+      if (can !== true) return { ok: false as const, error: "Simulation de paiement réservée à l’équipe." };
     }
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (s === "pending") return { ok: false as const, error: "Scénario indisponible." };
+    await supabaseAdmin.rpc("gift_mark_payment_pending", { _payment_reference: pay.reference });
     const res = await settle(supabaseAdmin, pay, s);
     return res ? { ok: true as const } : { ok: false as const, error: "Vérification du paiement impossible" };
   });
@@ -176,10 +178,8 @@ export const getPaymentStatus = createServerFn({ method: "POST" })
       .from("gift_payments").select("reference, amount_gnf, currency, is_simulated, status, updated_at, order_id, djomy_transaction_id").eq("reference", data.paymentReference).maybeSingle();
     if (!pay) return null;
     let status = pay.status as string;
-    if (pay.is_simulated && status === "verifying" && Date.now() - new Date(pay.updated_at).getTime() > SIM_PENDING_RESOLVE_MS) {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      if (await settle(supabaseAdmin, pay, "success")) status = "success";
-    } else if (!pay.is_simulated && pay.djomy_transaction_id) {
+    // SECURITY: polling never settles a payment by itself; only a Djomy-verified status can.
+    if (!pay.is_simulated && pay.djomy_transaction_id) {
       // Never trust the browser return: ask Djomy directly.
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { reconcileDjomyPayment } = await import("./djomy.server");
