@@ -82,7 +82,7 @@ export const startSimulatedPayment = createServerFn({ method: "POST" })
     // SECURITY: a browser request can never prove a payment. Only staff with the "orders"
     // permission may simulate a success/pending outcome (test environment without Djomy).
     if (s === "success" || s === "pending") {
-      const { data: can } = await context.supabase.rpc("gift_can", { perm: "orders" } as never);
+      const { data: can } = await context.supabase.rpc("gift_can", { _perm: "orders" });
       if (can !== true) return { ok: false as const, error: "Simulation de paiement réservée à l’équipe." };
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
