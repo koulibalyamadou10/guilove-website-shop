@@ -1,5 +1,5 @@
 import { Link, useLocation, useRouter } from "@tanstack/react-router";
-import { ArrowLeft, Bell, Music2, ChevronRight, Home, ShoppingBag, UserRound } from "lucide-react";
+import { ArrowLeft, Bell, Music2, ChevronRight, ShoppingBag, UserRound } from "lucide-react";
 import { useEffect } from "react";
 import logoAsset from "@/assets/guilove-shop-logo.png.asset.json";
 import { useUnreadCount } from "@/lib/orders";
@@ -23,32 +23,31 @@ export function SiteHeader() {
   useEffect(() => { if (user) syncThemeFromAccount(user.user_metadata); }, [user]);
 
   function goBack() {
-    if (window.history.length > 1) router.history.back();
-    else router.navigate({ to: "/" });
+    // Back only when an in-app previous page exists; deep links from the GuiLove app open with no history.
+    const idx = (window.history.state as { __TSR_index?: number } | null)?.__TSR_index ?? 0;
+    if (idx > 0) router.history.back();
+    else router.navigate({ to: "/", replace: true });
   }
 
   return (
     <header className="sticky top-0 z-30 border-b border-primary/15 bg-background/80 shadow-[0_6px_20px_-16px_var(--primary)] backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-4">
-        <div className="flex min-w-0 items-center gap-1">
-          {!isHome && (
-            <button type="button" onClick={goBack} aria-label="Retour" className={iconBtn}>
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-          )}
+      <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-2 px-3 py-1 sm:px-4">
+        <div className="flex min-w-0 flex-col items-start">
           <Link to="/" className="flex shrink-0 items-center gap-2 pr-1" aria-label="GuiLove Gifts — accueil">
             <img src={logoAsset.url} alt="" width={36} height={36} className="h-9 w-9 rounded-xl" />
             <span className="hidden font-display text-lg sm:inline">GuiLove <em className="text-accent">Gifts</em></span>
           </Link>
-          <Link to="/" className="pressable flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
-            activeOptions={{ exact: true }} activeProps={{ className: "nav-active" }}>
-            <Home className="h-4 w-4" /> Accueil
-          </Link>
+          {!isHome && (
+            <button type="button" onClick={goBack} aria-label="Retour" data-testid="header-back"
+              className="pressable -ml-0.5 mt-0.5 flex h-6 items-center gap-0.5 rounded-full px-1.5 text-[11px] text-muted-foreground hover:bg-secondary hover:text-foreground">
+              <ArrowLeft className="h-3.5 w-3.5" /> Retour
+            </button>
+          )}
         </div>
-        <nav className="flex items-center gap-0.5" aria-label="Navigation principale">
+        <nav className="flex items-center gap-1.5 sm:gap-2" aria-label="Navigation principale">
           <Link to="/boutique" className="hidden h-10 items-center rounded-full px-3 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground md:flex" activeProps={{ className: "nav-active" }}>Boutique</Link>
-          <Link to="/musique" aria-label="Musique" className="flex h-10 items-center gap-1 rounded-full px-2.5 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground sm:px-3" activeProps={{ className: "nav-active" }}>
-            <Music2 className="h-4 w-4 text-accent" /><span className="hidden sm:inline">Musique</span>
+          <Link to="/musique" aria-label="Musique" className="flex h-11 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground sm:px-3" activeProps={{ className: "nav-active" }}>
+            <Music2 className="h-4 w-4 text-accent" /><span className="hidden min-[400px]:inline">Musique</span>
           </Link>
           {staff && <Link to="/admin" className="hidden h-10 items-center rounded-full px-3 text-sm text-accent hover:bg-secondary sm:flex">Admin</Link>}
           <Link to="/panier" aria-label={`Panier, ${count} article(s)`}
