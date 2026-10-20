@@ -48,15 +48,19 @@ function SsoPage() {
     ran.current = true;
     const code = new URLSearchParams(window.location.search).get("code") ?? searchCode;
     window.history.replaceState(null, "", "/sso");
-    if (!code) { setFailed(true); return; }
+    // Never stay on an endless spinner (slow WebView / network).
+    const withTimeout = <T,>(p: Promise<T>) => Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), 15_000))]);
     (async () => {
       try {
-        const r = await exchange({ data: { code } });
+        const { data: s } = await withTimeout(supabase.auth.getSession());
+        if (!code) { if (s.session) navigate({ to: "/", replace: true }); else setFailed(true); return; }
+        const r = await withTimeout(exchange({ data: { code } }));
         if (r.ok) {
-          const { error } = await supabase.auth.verifyOtp({ type: "magiclink", token_hash: r.tokenHash });
-          if (error) { setFailed(true); return; }
+          const { error } = await withTimeout(supabase.auth.verifyOtp({ type: "magiclink", token_hash: r.tokenHash }));
+          if (error) { if (s.session) navigate({ to: "/", replace: true }); else setFailed(true); return; }
           navigate({ to: "/", replace: true });
         } else if ("needEmail" in r) setPending({ pending: r.pending, firstName: r.firstName, lastName: r.lastName });
+        else if (s.session) navigate({ to: "/", replace: true }); // already signed in: open the shop
         else setFailed(true);
       } catch { setFailed(true); }
     })();
@@ -96,6 +100,7 @@ function SsoPage() {
             <p className="text-lg">La connexion automatique n’a pas pu être terminée.</p>
             <div className="mt-6 space-y-3">
               <Button asChild className="w-full"><a href="https://guilove.lovable.app">Réessayer depuis GuiLove</a></Button>
+              <Button asChild variant="outline" className="w-full"><Link to="/">Continuer vers la boutique</Link></Button>
               <Button asChild variant="outline" className="w-full"><Link to="/auth">Se connecter normalement</Link></Button>
             </div>
           </div>
