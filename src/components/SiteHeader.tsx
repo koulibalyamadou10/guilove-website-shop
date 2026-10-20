@@ -47,7 +47,7 @@ export function SiteHeader() {
         <nav className="flex items-center gap-1.5 sm:gap-2" aria-label="Navigation principale">
           <Link to="/boutique" className="hidden h-10 items-center rounded-full px-3 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground md:flex" activeProps={{ className: "nav-active" }}>Boutique</Link>
           <Link to="/musique" aria-label="Musique" className="flex h-11 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground sm:px-3" activeProps={{ className: "nav-active" }}>
-            <Music2 className="h-4 w-4 text-accent" /><span className="hidden min-[400px]:inline">Musique</span>
+            <Music2 className="h-4 w-4 text-accent" /><span>Musique</span>
           </Link>
           {staff && <Link to="/admin" className="hidden h-10 items-center rounded-full px-3 text-sm text-accent hover:bg-secondary sm:flex">Admin</Link>}
           <Link to="/panier" aria-label={`Panier, ${count} article(s)`}
